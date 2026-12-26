@@ -24,7 +24,7 @@
  S.place='基地';ok(collectGen('刷石机')===1728&&fits(),'回基地收取');accrue(2);S=readSave(JSON.stringify(S));accrue(1);ok(genMax('刷石机')===1,'保存不足一周期的进度');
  for(let k of ['甘蔗田','橡胶林','仙人掌园']){addAll(best(k).cost);make(k);accrue(gens[k].period);ok(collectGen(k)===1,'收成：'+k)}
  let old=empty();old.version=2;delete old.gen;delete old.genT;delete old.day;old.inv={铁锭:12};S=readSave(JSON.stringify(old));
- ok(S.version===3&&have('铁锭')===12&&S.day===0,'v2 存档迁移');
+ ok(S.version===4&&have('铁锭')===12&&S.day===0,'v2 存档迁移');
  ok(new Set(Object.values(zones).flat()).size===Object.keys(land).length&&gate('深层矿洞'),'地图完整与深层门槛');
  S.made.钢锭=1;put('铁镐',1);ok(!gate('深层矿洞')&&fieldInfo(sites.深层矿洞[2]).error,'钻石采掘等级');
  put('青铜镐',1);ok(!fieldInfo(sites.深层矿洞[2]).error,'四级镐采钻石');

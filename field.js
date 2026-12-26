@@ -14,11 +14,11 @@ spot('深层矿洞','开采金脉','镐',3,4.8,{金矿:6,铁矿:2,圆石:2});spo
 spot('海洋','拾取漂流物','手',0,1.8,{燧石:1,原木:2,棉花:7});spot('海洋','挖海滩','铲',1,1.45,{沙子:7,黏土球:3});spot('海洋','敲沉积岩','镐',2,2.6,{石膏粉:7,方解石粉:3});
 spot('下界','开采硫脉','镐',3,3.9,{硫粉:8,红石粉:2});spot('下界','舀熔岩','桶',0,2.8,{岩浆桶:1});
 const tools={},packs=['挖掘背包','矿工背包'],liquids=['水桶','岩浆桶','混凝土桶'],unit=n=>liquids.includes(n)?64:1;
-const category=n=>['泥土','沙子','砂砾','黏土球','圆石','燧石','泥炭'].includes(n)?0:['铁矿','锡矿','铜矿','金矿','煤炭','红石粉','青金石','钻石','硫粉','方解石粉','石膏粉'].includes(n)?1:-1;
-function routes(n){return Object.values(sites).flat().filter(a=>a.loot[n]).sort((a,b)=>prob(b,n)-prob(a,n))}
+const category=n=>wildMinerals.has(n)?1:['泥土','沙子','砂砾','黏土球','圆石','燧石','泥炭'].includes(n)?0:['铁矿','锡矿','铜矿','金矿','煤炭','红石粉','青金石','钻石','硫粉','方解石粉','石膏粉'].includes(n)?1:-1;
+function routes(n){return Object.values(sites).flat().filter(a=>a.loot[n]).sort((a,b)=>Number(!!a.mode)-Number(!!b.mode)||prob(b,n)-prob(a,n))}
 function prob(a,n){return (a.loot[n]||0)/Object.values(a.loot).reduce((x,y)=>x+y,0)}
 function installField(){
- group=0;for(let n of new Set(Object.values(sites).flatMap(z=>z.flatMap(a=>Object.keys(a.loot))))){let list=routes(n);map[n]=list.map(a=>a.area).filter((x,i,l)=>l.indexOf(x)===i).join(' / ');let r=add(n,1,{},'',0,0,'','采集');Object.defineProperty(r,'req',{get(){let a=list.find(x=>x.level===0&&x.type!=='桶')||list[0],req=a.area==='下界'?['下界传送门']:[];if(a.type==='桶')return [...req,'空桶'];if(a.level)req.push(equip(a,true)||Object.keys(tools).find(t=>tools[t].type===a.type&&tools[t].level>=a.level));return req}})}
+ group=0;for(let n of new Set(Object.values(sites).flatMap(z=>z.flatMap(a=>Object.keys(a.loot))))){let list=routes(n);map[n]=list.map(a=>a.area).filter((x,i,l)=>l.indexOf(x)===i).join(' / ');let r=add(n,1,{},'',0,0,'','采集');Object.defineProperty(r,'req',{get(){return requirementsForSite(list,n)}})}
  group=groups.push('行装')-1;
  for(let [mat,ing,l,max,speed] of [['燧石','燧石',1,32,1],['石','圆石',2,96,1.45],['铁','铁锭',3,250,2.3],['青铜','青铜锭',4,400,2.9],['钢','钢锭',5,640,3.8]])for(let type of ['镐','铲','斧']){
  let n=mat+type;tools[n]={type,level:l,max,speed};if(n==='燧石镐')continue;add(n,1,{[ing]:type==='铲'?1:3,木棍:2},'工作台')}
@@ -34,7 +34,7 @@ function capacity(){let normal=0,aux=[0,0],store=0;for(let n in S.inv){if(instal
 function room(n){let c=capacity(),i=category(n);return Math.floor((2304-c.load+(i>=0&&have(packs[i])?960-c.used[i]:0))/unit(n))}
 function fits(){let c=capacity();return c.load<=2304&&c.free>=0}
 function carry(n,q,toChest){if(!here()||!book[n]||installed(n))return 0;let amount=Math.min(q,toChest?bag(n):stored(n),toChest?Math.floor(capacity().free/unit(n)):room(n));if(amount>0)S.chest[n]=stored(n)+(toChest?amount:-amount);return amount}
-function discard(n,q,pour=false){if(S.action||installed(n)||!bag(n))return;let v=Math.min(bag(n),q);put(n,-v);if(pour&&liquids.includes(n))put('空桶',v);if(tools[n])delete S.wear[n];record((pour?'倒空':'丢弃')+' · '+n+' ×'+v)}
+function discard(n,q,pour=false){if(dragonLock()||S.action||installed(n)||!bag(n))return;let v=Math.min(bag(n),q);put(n,-v);if(pour&&liquids.includes(n))put('空桶',v);if(tools[n])delete S.wear[n];record((pour?'倒空':'丢弃')+' · '+n+' ×'+v)}
 // 同名工具共享耐久池。整把优先入箱，零头留在随身池；全部入箱时零头也随之转移。
 function durability(n,where='全部'){
  const total=have(n)*tools[n].max-(S.wear[n]||0);
@@ -43,14 +43,14 @@ function durability(n,where='全部'){
 }
 function wear(n,q){let total=(S.wear[n]||0)+q,max=tools[n].max,broken=Math.floor(total/max);S.wear[n]=total%max;if(broken){put(n,-broken);S.chest[n]=Math.min(stored(n),have(n));record(n+' 损坏 ×'+broken)}return broken}
 function equip(a,all=false){if(a.type==='手'||a.type==='桶')return '';let valid=Object.keys(tools).filter(t=>(all?have(t):bag(t))&&tools[t].type===a.type&&tools[t].level>=a.level);return valid.sort((x,y)=>tools[y].level-tools[x].level)[0]||''}
-function gate(z){if(!Object.hasOwn(land,z))return '未知目的地';if(z==='末地')return 'HV · 末影之眼与末地门（超出试玩范围）';if(z==='下界'&&!have('下界传送门'))return '先建下界门框，用打火石点火';if(z==='矿洞'&&!hist('熔炉'))return '先建造熔炉';if(z==='深层矿洞'&&!hist('钢锭'))return '先在砖高炉炼出钢锭';if(z==='峡谷'&&!hist('燧石镐'))return '先做一把燧石镐';if(z==='海洋'&&!have('工作台'))return '先搭工作台';return ''}
+function gate(z){if(!Object.hasOwn(land,z))return '未知目的地';if(locks[z]&&!have(locks[z]))return '需先建造'+locks[z];if(z==='下界'&&!have('下界传送门'))return '先建下界门框，用打火石点火';if(z==='矿洞'&&!hist('熔炉'))return '先建造熔炉';if(z==='深层矿洞'&&!hist('钢锭'))return '先在砖高炉炼出钢锭';if(z==='峡谷'&&!hist('燧石镐'))return '先做一把燧石镐';if(z==='海洋'&&!have('工作台'))return '先搭工作台';return ''}
 function travelTime(z){return land[z][0]+land[S.place][0]-(z!=='基地'&&S.place!=='基地'?2:0)}
-function travel(z){if(gate(z)||S.action||S.place===z)return false;let sec=travelTime(z);S.action={dest:z,sec,end:Date.now()+sec*1000};return true}
+function travel(z){if(dragonLock()||gate(z)||S.action||S.place===z)return false;let sec=travelTime(z);S.action={dest:z,sec,end:Date.now()+sec*1000};return true}
 function fieldInfo(a,bare=false){let tool=bare&&a.type==='斧'?'':equip(a),bucket=a.type==='桶',sec=a.sec/(tool?tools[tool].speed:1),n=Object.keys(a.loot)[0],q=bucket?Math.min(16,bag('空桶'),Math.floor((2304-capacity().load)/63)):1;
  let error=gate(a.area)||(a.level&&!tool?`需 ${a.level} 级${a.type}`:bucket&&!bag('空桶')?'需随身空桶':!q||(!bucket&&!Object.keys(a.loot).some(x=>room(x)>0))?'背包已满':'');return {tool,sec,q,error}}
 const miningModes=[1,10,100,0]; // 0 表示持久，存档无需特殊数值。
 function gather(i,bare=false,limit=S.mode??1){
- const a=sites[S.place]?.[i];if(S.action||!a||!miningModes.includes(limit))return false;
+ const a=sites[S.place]?.[i];if(dragonLock()||S.action||!a||a.mode||!miningModes.includes(limit))return false;
  const {error,sec,tool,q}=fieldInfo(a,bare);if(error)return false;
  S.action={i,tool,q,sec,limit,done:0,end:Date.now()+sec*1000};return true
 }
@@ -60,7 +60,7 @@ function stopGather(reason){
 }
 function settle(now=Date.now()){
  const t=S.action;if(!t||now<t.end)return '';
- if(t.dest){S.place=t.dest;S.action=null;S.last='抵达'+S.place;record(S.last);return S.last}
+ if(t.dest){S.hunt={};S.place=t.dest;S.action=null;S.last='抵达'+S.place;record(S.last);return S.last}
  const a=sites[S.place][t.i],names=Object.keys(a.loot);
  // 从上次截止点续算；后台限频或重开页面也只按真实经过时间逐次结算。
  while(t.end<=now){
@@ -85,7 +85,7 @@ function settle(now=Date.now()){
 // 入库采用事务：先尝试随身放置，放不下的才存箱。外出时机器只能向箱内出货。
 function receive(n,q,machine=false){if(installed(n)){put(n,q);return true}let toBag=machine&&!here()?0:Math.min(room(n),q);if((q-toBag)*unit(n)>capacity().free)return false;put(n,q);S.chest[n]=stored(n)+q-toBag;return true}
 function take(n,q){let fromBag=Math.min(q,bag(n));S.chest[n]=stored(n)-(q-fromBag);put(n,-q)}
-function change(r,k,commit){if(!here()||map[r.out]||!hasTools(r)||!Number.isInteger(k)||k<1||k>4096||([...packs,'下界门框','下界传送门',...Object.keys(gens)].includes(r.out)&&(have(r.out)||k>1)))return false;
+function change(r,k,commit){if(!here()||map[r.out]||!hasTools(r)||!Number.isInteger(k)||k<1||k>4096||([...packs,...uniqueBuilds,'下界门框','下界传送门',...Object.keys(gens)].includes(r.out)&&(have(r.out)||k>1)))return false;
  let c=costs(r,k);if((c.木箱||0)*1728>capacity().free||Object.entries(c).some(([n,v])=>have(n)<v)||r.req.some(n=>tools[n]&&durability(n)<k))return false;
  let inv=S.inv,chest=S.chest;S.inv={...inv};S.chest={...chest};for(let [n,v] of Object.entries(c))take(n,v);
  let returned=Math.max(0,Object.keys(c).filter(n=>liquids.includes(n)).reduce((v,n)=>v+c[n],0)-(liquids.includes(r.out)?k:0));
@@ -116,5 +116,5 @@ function loadFuel(){
  const q=Math.min(32,have('煤炭')),spring=springReady();
  if(!here()||!have('小型燃煤锅炉')||!q||(!spring&&!have('水桶')))return false;
  take('煤炭',q);if(spring)S.gen.无限水--;else{take('水桶',1);receive('空桶',1)}
- S.reserve+=q*4800;record('装炉 · 煤炭 ×'+q+(spring?' / 无限水供水':' / 返还空桶'));return true
+ S.reserve+=q*boiler().yield;record('装炉 · 煤炭 ×'+q+(spring?' / 无限水供水':' / 返还空桶'));return true
 }
