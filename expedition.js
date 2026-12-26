@@ -69,6 +69,7 @@ function readSave(text,local=false){let t=JSON.parse(text),prev=S,num=x=>Number.
    t.genT[k]=t.gen[k]<g.cap&&num(r)&&r<g.period?r:0
   }
   if([2,3].includes(t.version))Object.assign(t,{version:4,dragon:0,fed:0,hunt:{},claimed:[]});
+  t.admin=t.admin===true;if(!t.admin)t.speed=1;
   ok(whole(t.dragon)&&t.dragon<=300&&whole(t.fed)&&t.fed<=12&&Array.isArray(t.claimed)&&t.claimed.every(n=>sides.some(g=>g[0]===n))&&t.hunt&&Object.entries(t.hunt).every(([n,v])=>animalsAt(t.place).includes(n)&&whole(v)&&v>0&&v<fauna[n][0]));
   ok(!dragonLock()||!t.action);
   ok(t.version===4&&!gate(t.place)&&Object.entries(t.chest).every(([n,v])=>items.includes(n)&&whole(v)&&v<=have(n)&&(!v||!installed(n)))&&Object.entries(t.wear).every(([n,v])=>Object.hasOwn(tools,n)&&whole(v)&&v<tools[n].max)&&fits());t.last=typeof t.last==='string'&&!/[<>]/.test(t.last)?t.last:'';

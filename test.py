@@ -10,6 +10,8 @@ with sync_playwright() as pw:
  ev=page.evaluate
  assert 'v0.1.0' in page.locator('header').inner_text()
  page.locator('header [data-a=changelog]').click();t=page.locator('#modal').inner_text();assert '更新日志' in t and '开发中' in t and '0.1.0' in t;page.locator('dialog [data-a=close]').click()
+ assert ev('S.speed')==1
+ page.select_option('#speed','60');assert ev('S.speed')==1;assert '管理员密码' in page.locator('#modal').inner_text();page.locator('dialog [data-a=close]').click()
  print(ev((p/'mining.test.js').read_text('utf8')))
  print(ev((p/'facility.test.js').read_text('utf8')))
  page.get_by_text('我的工厂',exact=True).first.click()
@@ -40,7 +42,7 @@ with sync_playwright() as pw:
  page.locator('[data-a=log]').click();t=page.locator('#modal').inner_text();assert '圆石 +1 ×3' in t and '圆石 +1 ×2' in t and '燧石 +1' in t;page.locator('dialog [data-a=close]').click()
  page.locator('#center .gold').click();page.screenshot(path=str(p/'tmp/map.png'))
  page.locator('[data-a=travel]').first.click();page.reload();assert ev('S.action.dest')=='森林'
- page.select_option('#speed','600');assert ev('S.place')=='基地'
+ ev('S.admin=true;resetView();let s=$("speed");s.value="600";s.dispatchEvent(new Event("change"))');page.wait_for_function('S.place==="基地"')
  ev('S.action.end=0;tick()');page.locator('[data-a=gather]').first.click();assert ev('!gather(0)&&!have("原木")')
  ev('S.action.end=0;tick()');assert ev('have("原木")+have("树脂")')==1
  page.set_viewport_size({'width':390,'height':844});page.screenshot(path=str(p/'tmp/mobile.png'));assert ev('document.body.scrollWidth<=document.documentElement.clientWidth')
@@ -53,6 +55,7 @@ with sync_playwright() as pw:
  S=empty();put('原木',2304);S.place='森林';ok(!gather(0),'满包');discard('原木',1);ok(gather(0),'腾空');S.action.end=0;settle();ok(capacity().load===2304,'满容量');S.place='基地';ok(!carry('原木',1,true),'无箱');put('木箱',1);ok(carry('原木',3000,true)===1728&&capacity().free===0,'箱满');put('矿工背包',1);ok(room('铁矿')===room('原木')+960,'分类背包');
  S=empty();put('熔炉',2);put('煤炭',50);put('铁矿',50);ok(act('铁锭_0',3),'投料');advance(5);ok(!have('铁锭'),'不能提前出料');advance(5);ok(have('铁锭')===2,'同时两份');advance(10);ok(have('铁锭')===3,'第三份');act('铁锭_0',1);act('铁锭_0',2);advance(10);ok(have('铁锭')===5&&S.jobs.length===1,'跨工单');S.place='森林';advance(10);ok(S.jobs[0].block,'野外停机');S.place='基地';advance(.1);ok(have('铁锭')===6,'回家出料');
  let t=empty();delete t.version;t.inv={铁矿:5000,熔炉:1};t.jobs=[{uid:1,id:'铁锭_0',p:3,left:1,start:1}];S=readSave(JSON.stringify(t));ok(fits()&&have('铁矿')===5000&&S.jobs[0].slots[0]===3,'旧档迁移');
+ let o=empty();delete o.admin;o.speed=60;S=readSave(JSON.stringify(o));ok(S.speed===1&&S.admin===false,'旧版倍速回退');o.admin=true;o.speed=600;S=readSave(JSON.stringify(o));ok(S.speed===600&&S.admin===true,'授权倍速保留');
  S=empty();S.speed=1;put('熔炉',2);put('煤炭',100);put('铁矿',500);for(let i=0;i<12;i++)act('铁锭_0',20);resetView();let q=$('queue');q.scrollTop=290;window.prevQ=q;window.prevJob=q.lastChild;return [q.scrollTop,q.scrollHeight]}'''))
  page.wait_for_function('S.jobs[0].slots[0]>.5');assert ev('prevQ===$("queue")&&prevJob===$("queue").lastChild&&prevQ.scrollTop===290')
  x,y=ev('''()=>{let q=$('queue'),r=q.getBoundingClientRect();return [r.right-6,r.top+(q.scrollTop+q.clientHeight/2)*q.clientHeight/q.scrollHeight]}''')
