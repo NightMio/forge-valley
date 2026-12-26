@@ -18,7 +18,14 @@ function icon(n,size=28){if(!sprites[n]){
  else if(n==='原木'){frame(3,2,14,16);box(5,3,10,5,'#e7b474');box(7,4,6,3,'#9a5c38');box(8,5,4,1,cream);box(6,9,2,7,dark);box(12,9,1,8,dark)}
  else{frame(4,4,12,13);frame(3,2,14,5);box(6,9,8,2,hi);box(6,12,5,1,cream)}sprites[n]=c.toDataURL()}
  return `<img class="icon" alt="" width="${size}" height="${size}" src="${sprites[n]}">`}
-let artKey='';function scene(){let c=$('valley'),w=Math.round(c.clientWidth/c.clientHeight*86),stage=[have('工作台'),have('熔炉'),have('小型燃煤锅炉'),have('蒸汽合金炉'),have('砖高炉'),have('LV 蒸汽涡轮'),have('LV 卷板机')].filter(Boolean).length,key=stage+':'+w;if(artKey===key)return;artKey=key;c.width=w;c.height=86;let g=c.getContext('2d'),seed=37,rand=()=>((seed=seed*16807%2147483647)/2147483647);
+// 每个地标绑定自己的建设记录，跳过某台机器也不会错画别的建筑。
+function landmarks(){return {
+ village:!!have('工作台'),mine:!!hist('燧石镐'),kiln:!!have('熔炉'),smith:!!hist('铁锤'),
+ steam:!!have('小型燃煤锅炉'),alloy:!!have('蒸汽合金炉'),hammer:!!have('蒸汽锻造锤'),extract:!!have('蒸汽提取机'),
+ brick:!!have('砖高炉'),steel:!!hist('钢锭'),circuit:!!hist('基础电子电路'),
+ grid:!!have('LV 蒸汽涡轮'),wire:!!have('LV 线材轧机'),coil:!!hist('铜线','轧线'),mill:!!have('LV 卷板机'),sheet:!!hist('钢板','卷板')
+}}
+let artKey='';function scene(){let c=$('valley'),w=Math.round(c.clientWidth/c.clientHeight*86),town=landmarks(),key=JSON.stringify(town)+':'+w;if(artKey===key)return;artKey=key;c.width=w;c.height=86;let g=c.getContext('2d'),seed=37,rand=()=>((seed=seed*16807%2147483647)/2147483647);
  const b=(x,y,W,H,col)=>{g.fillStyle=col;g.fillRect(Math.floor(x),Math.floor(y),Math.ceil(W),Math.ceil(H))},line=(x,y,X,Y,col)=>{let N=Math.max(Math.abs(X-x),Math.abs(Y-y));for(let i=0;i<=N;i++)b(x+(X-x)*i/N,y+(Y-y)*i/N,1,1,col)};
  for(let [y,col] of [[0,'#80c4cf'],[11,'#96d4d6'],[21,'#addeda'],[29,'#c3e7d8'],[40,'#f9e6b8']])b(0,y,w,86-y,col);
  for(let j=0;j<18;j++){let s=Math.round(Math.sqrt(81-(j-9)**2));b(w*.72-s,5+j,s*2,1,'#fff6ca')}
@@ -31,21 +38,57 @@ let artKey='';function scene(){let c=$('valley'),w=Math.round(c.clientWidth/c.cl
  b(0,57,w,10,'#5ca59d');for(let i=0;i<w/2;i++)b(rand()*w,58+rand()*8,rand()*12,1,rand()>.5?'#8cc8b4':'#4b928e');
  for(let x=0;x<w;x++){let y=64+Math.sin(x/21)*1.4+rand();b(x,y,1,25,'#4b573a');b(x,y,1,4,'#9db557');b(x,y+4,1,3,'#708f48');b(x,y+9,1,10,'#6b503a');b(x,y+12+rand()*3,1,10,'#4e4035')}
  for(let i=0;i<w/3;i++)b(rand()*w,66+rand()*18,1+rand()*4,1,['#b2bd59','#d0b065','#342f29','#885e3b'][i%4]);
- const mid=Math.floor(w*.48),ink='#283e38',wood='#995435',light='#d68a49';
- for(let x=0;x<w;x+=8+rand()*10)if(Math.abs(x-mid)>Math.min(125,w*.33))pine(x,69,20+rand()*28,'#214f44','#367255');
+ const mid=Math.floor(w*.5),ink='#243c3a',wood='#995435',light='#d68a49';
+ for(let x=0;x<w;x+=8+rand()*10)if(Math.abs(x-mid)>Math.min(130,w*.33))pine(x,69,20+rand()*28,'#214f44','#367255');
  function smoke(x,y){for(let j=0;j<6;j++){b(x+Math.floor(j**1.65*.7),y-j*3,3+j*2,3+j*.6,j<3?'#dcdfcb':'#e6ecd799')}}
- function house(x,y,W,H,roof,hot){b(x,y-H,W,H,ink);b(x+2,y-H+2,W-4,H-3,wood);for(let i=2;i<W-3;i+=4)b(x+i,y-H+1,1,H-2,'#bd7040');for(let i=3;i<W-7;i+=10){b(x+i,y-11,7,8,ink);b(x+i+1,y-10,5,5,hot?'#ffd676':'#92c5b3');b(x+i+3,y-10,1,5,wood)}for(let i=0;i<7;i++){b(x-3+i*2,y-H-i*2,W+6-i*4,3,ink);b(x-2+i*2,y-H-i*2,W+4-i*4,1,roof)}b(x-2,y,W+4,2,ink)}
+ function house(x,y,W,H,roof,hot){
+  b(x,y-H,W,H,ink);b(x+2,y-H+2,W-4,H-3,'#ebc48c');
+  for(let i=2;i<W-3;i+=9)b(x+i,y-H+1,1,H-2,wood);
+  for(let i=4;i<W-6;i+=9){b(x+i,y-10,6,7,ink);b(x+i+1,y-9,4,4,hot?'#ffd676':'#92c5b3');b(x+i+3,y-9,1,4,wood)}
+  for(let i=0;i<10;i++){b(x-3+i,y-H-i,W+6-2*i,1,ink);b(x-2+i,y-H-i,W+3-2*i,1,i===9?'#ffd691':i%3?roof:'#893f30')}
+  b(x-2,y-H,W+4,2,ink);b(x-2,y,W+4,2,ink);b(x+W-9,y-10,6,10,ink);b(x+W-8,y-9,4,9,wood);b(x+W-8,y-6,1,1,'#ffdf7c')
+ }
  function stack(x,h){b(x,65-h,10,h,ink);b(x+1,65-h,7,h,'#944538');for(let i=0;i<h;i+=5)b(x+1,65-h+i,6,1,'#d77d4c');b(x-2,64-h,14,4,ink);b(x-1,65-h,12,1,light);smoke(x+2,60-h)}
- // 初始营地、采矿轨道和横跨山谷的栈桥。
+ // 小屏优先保留全景的左右两座厂房。山体和树木不随建设变化。
+ g.save();let scale=Math.min(1,w/510);g.translate(mid,68);g.scale(scale,scale);g.translate(-mid,-68);
+ const brass='#eda957',lit='#fff1a6',cyan='#74f4dc',slate='#46747a';
+ function tank(x,y,h,col){b(x+2,y-h-2,12,4,ink);b(x,y-h,16,h,ink);b(x+2,y-h+1,12,h-2,col);b(x+3,y-h+2,3,h-4,'#f1d696');b(x+12,y-h+1,2,h-2,'#805740');for(let k of [y-h+4,y-6])b(x-1,k,18,2,ink)}
+ function pipe(x,y,W){b(x,y,W,5,ink);b(x+1,y+1,W-2,2,brass);for(let k=4;k<W;k+=16)b(x+k,y-1,2,7,ink)}
+ function wheel(x,y,r,col){for(let j=-r;j<=r;j++){let a=Math.round(Math.sqrt(r*r-j*j));b(x-a,y+j,2*a+1,1,ink);if(a>1)b(x-a+1,y+j,2*a-1,1,col)}b(x-r+3,y-1,2*r-5,3,ink);b(x-1,y-r+3,3,2*r-5,ink);b(x-1,y-1,3,3,lit)}
+ function hall(x,W,H){
+  const y=67-H;b(x,y,W,H,ink);b(x+2,y+1,W-4,H-2,slate);
+  for(let i=0;i<W-3;i+=14){for(let j=0;j<14;j++){let h=Math.floor(j*.63);b(x+i+j,y-h,1,h+1,ink);if(h>2)b(x+i+j-1,y-h+2,1,h-2,'#a3caca')}
+   b(x+i+2,y+4,11,7,ink);b(x+i+3,y+5,9,4,cyan);b(x+i+7,y+5,1,4,ink);b(x+i,y+11,2,H-11,ink)}
+  b(x-1,y,W+2,2,ink);b(x+1,y+2,W-2,1,'#c0ebe1');b(x+4,56,W-8,11,ink);for(let i=0;i<4;i++)b(x+6,57+i*2,W-12,1,'#5f8990')
+ }
+ if(town.grid){
+  for(let i=-2;i<=2;i++){
+   const x=mid+i*105+4;b(x,22,2,45,ink);line(x-4,66,x,28,ink);line(x+5,66,x+1,28,ink);
+   for(let h of [20,25]){b(x-6,h,14,2,ink);b(x-5,h-2,2,2,lit);b(x+5,h-2,2,2,lit);if(i<2)for(let j=0;j<105;j++)b(x+j,h+7*Math.sin(j*Math.PI/105),1,1,ink)}
+  }
+ }
+ if(town.steel){let x=mid-178;b(x,13,5,54,ink);b(x+1,14,2,52,brass);b(x-15,17,66,6,ink);for(let i=-13;i<49;i+=6)line(x+i,21,x+i+4,18,brass);line(x-14,17,x+1,9,ink);line(x+1,9,x+49,17,ink);b(x+39,22,1,14,ink);b(x+37,35,5,3,brass);b(x-10,24,12,7,ink);b(x-8,25,7,4,lit)}
+ if(town.circuit){let x=mid+57;b(x,25,23,39,ink);b(x+2,27,19,36,slate);b(x+6,20,11,5,ink);b(x+10,9,2,13,ink);b(x+10,8,2,2,'#ff6e3e');for(let i=0;i<4;i++)b(x+3,29+5*i,17,2,cyan)}
+ if(!town.steam){
  let x=mid-45;for(let i=0;i<19;i++){b(x-i,47+i,i*2+2,2,ink);b(x-i+2,47+i,Math.max(1,i*2-2),1,'#eba750');b(x-i+2,47+i,Math.max(i-1,1),1,'#ffe09a');if(i>7)b(x-(i-7)/2,47+i,i-6,1,ink)}line(x-2,44,x+19,67,wood);b(x+22,63,10,3,ink);b(x+24,59,6,5,'#db592c');b(x+26,57,2,6,'#ffcf52');smoke(x+25,54);
  for(let i=0;i<3;i++){b(mid+3+i*9,58-i%2*4,9,9,ink);b(mid+4+i*9,59-i%2*4,7,7,light);line(mid+4+i*9,59-i%2*4,mid+10+i*9,65-i%2*4,wood)}
- if(stage>=1)house(mid-12,66,36,11,'#bc5432',true);
- if(stage>=2){stack(mid+36,25);house(mid+21,67,31,12,'#6b8b80',true)}
- if(stage>=3){stack(mid-85,36);house(mid-95,67,36,20,'#d47b3b',true);b(mid-66,53,55,5,ink);b(mid-65,54,53,2,'#e7ae5b')}
- if(stage>=4){stack(mid+74,40);house(mid+51,67,42,19,'#ba5b35',true)}
- if(stage>=5){for(let i=0;i<2;i++)stack(mid-130+i*12,42+i*7);house(mid-138,67,43,24,'#e08b41',true)}
- if(stage>=6){for(let i=-2;i<=2;i++){let a=mid+i*75;b(a,26,2,42,ink);b(a-5,28,12,2,ink);b(a-4,25,2,3,'#ffdc74');if(i<2)for(let j=0;j<75;j++)b(a+j,26+7*Math.sin(j*Math.PI/75),1,1,ink)}house(mid+97,67,44,20,'#609889',true)}
+ }
+ if(town.village)house(mid-14,66,36,14,'#c05c37',true);
+ if(town.kiln){stack(mid+36,30);house(mid+23,67,31,14,'#638783',true);b(mid+28,59,9,8,ink);b(mid+29,62,7,4,'#ee582e');b(mid+31,61,3,5,lit)}
+ if(town.smith)house(mid-104,67,34,15,'#c76a38',true);
+ if(town.steam){stack(mid-63,42);pipe(mid-53,55,41);tank(mid-49,66,29,'#b96733');tank(mid-32,66,23,'#b96733');wheel(mid-55,59,8,brass)}
+ if(town.alloy){stack(mid+81,37);house(mid+56,67,41,18,'#b65234',true)}
+ if(town.hammer){b(mid-96,34,20,7,ink);b(mid-94,35,16,3,brass);b(mid-86,40,4,23,ink);wheel(mid-87,58,9,brass)}
+ if(town.extract){tank(mid+100,66,31,'#529591');tank(mid+117,66,25,'#529591');pipe(mid+89,48,42)}
+ if(town.brick){let x=mid-151;stack(x+5,50);stack(x+19,45);b(x,32,39,35,ink);for(let j=0;j<8;j++)for(let i=0;i<4;i++)b(x+2+i*9,34+j*4,8,3,(i+j)%2?'#994432':'#be5d37');for(let j of [30,41,51])b(x-2,j,43,3,ink);b(x+9,54,21,13,ink);b(x+11,57,17,9,'#ff692e');b(x+14,60,11,6,lit);pipe(x+33,47,20)}
+ if(town.grid){hall(mid+135,42,28);wheel(mid+155,57,10,cyan)}
+ if(town.wire)hall(mid-224,56,24);
+ if(town.coil)for(let i=0;i<3;i++)wheel(mid-212+i*13,61,6,i===1?brass:'#dc784a');
+ if(town.mill){hall(mid+180,56,32);for(let i=0;i<3;i++)wheel(mid+190+i*13,59,7,'#a7c9cb')}
+ if(town.sheet){b(mid+207,58,44,2,cyan);for(let j=0;j<4;j++){b(mid+224,60+j*2,29,2,ink);b(mid+225,60+j*2,27,1,'#d0e4ea')}for(let i=-3;i<=3;i++){let x=mid+i*64+16;b(x,51,1,19,ink);b(x-2,49,6,3,ink);b(x-1,50,4,2,lit)}}
+ if(town.mine){
  for(let i=0;i<3;i++){let x=mid+58+i*15;b(x,65,14,6,ink);b(x+1,66,12,3,'#93603b');b(x+2,70,3,3,ink);b(x+10,70,3,3,ink);for(let j=0;j<9;j++)b(x+2+rand()*9,63+rand()*3,3,2,i===1?'#cb7844':'#465654')}
- b(0,72,w,1,'#273e35');b(0,74,w,1,'#a28660');for(let i=0;i<w;i+=6)b(i,73,3,2,'#473931');
- for(let j=0;j<10;j++){let x=j%2?rand()*w*.16:w-rand()*w*.15;pine(x,87,30+rand()*46,'#183e35','#245341')}
+ b(mid-270,72,540,1,'#273e35');b(mid-270,74,540,1,'#a28660');for(let i=-270;i<270;i+=6)b(mid+i,73,3,2,'#473931')}
+ g.restore();seed=37;
+ for(let j=0;j<10;j++){let x=j%2?rand()*w*.075:w-rand()*w*.075;pine(x,87,30+rand()*46,'#183e35','#245341')}
 }

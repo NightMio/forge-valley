@@ -32,7 +32,12 @@ function room(n){let c=capacity(),i=category(n);return Math.floor((2304-c.load+(
 function fits(){let c=capacity();return c.load<=2304&&c.free>=0}
 function carry(n,q,toChest){if(!here()||!book[n]||installed(n))return 0;let amount=Math.min(q,toChest?bag(n):stored(n),toChest?Math.floor(capacity().free/unit(n)):room(n));if(amount>0)S.chest[n]=stored(n)+(toChest?amount:-amount);return amount}
 function discard(n,q,pour=false){if(S.action||installed(n)||!bag(n))return;let v=Math.min(bag(n),q);put(n,-v);if(pour&&liquids.includes(n))put('空桶',v);if(tools[n])delete S.wear[n];record((pour?'倒空':'丢弃')+' · '+n+' ×'+v)}
-function durability(n){return !have(n)?0:tools[n].max-(S.wear[n]||0)}
+// 同名工具共享耐久池。整把优先入箱，零头留在随身池；全部入箱时零头也随之转移。
+function durability(n,where='全部'){
+ const total=have(n)*tools[n].max-(S.wear[n]||0);
+ const carried=Math.max(0,bag(n)*tools[n].max-(S.wear[n]||0));
+ return where==='随身'?carried:where==='箱内'?total-carried:total
+}
 function wear(n,q){let total=(S.wear[n]||0)+q,max=tools[n].max,broken=Math.floor(total/max);S.wear[n]=total%max;if(broken){put(n,-broken);S.chest[n]=Math.min(stored(n),have(n));record(n+' 损坏 ×'+broken)}return broken}
 function equip(a,all=false){if(a.type==='手'||a.type==='桶')return '';let valid=Object.keys(tools).filter(t=>(all?have(t):bag(t))&&tools[t].type===a.type&&tools[t].level>=a.level);return valid.sort((x,y)=>tools[y].level-tools[x].level)[0]||''}
 function gate(z){if(!Object.hasOwn(land,z))return '未知目的地';if(z==='末地')return 'HV · 末影之眼与末地门（超出试玩范围）';if(z==='下界'&&!have('下界传送门'))return '先建下界门框，用打火石点火';if(z==='矿洞'&&!hist('熔炉'))return '先建造熔炉';if(z==='峡谷'&&!hist('燧石镐'))return '先做一把燧石镐';if(z==='海洋'&&!have('工作台'))return '先搭工作台';return ''}
@@ -40,15 +45,45 @@ function travelTime(z){return land[z][0]+land[S.place][0]-(z!=='基地'&&S.place
 function travel(z){if(gate(z)||S.action||S.place===z)return false;let sec=travelTime(z);S.action={dest:z,sec,end:Date.now()+sec*1000};return true}
 function fieldInfo(a,bare=false){let tool=bare&&a.type==='斧'?'':equip(a),bucket=a.type==='桶',sec=a.sec/(tool?tools[tool].speed:1),n=Object.keys(a.loot)[0],q=bucket?Math.min(16,bag('空桶'),Math.floor((2304-capacity().load)/63)):1;
  let error=gate(a.area)||(a.level&&!tool?`需 ${a.level} 级${a.type}`:bucket&&!bag('空桶')?'需随身空桶':!q||(!bucket&&!Object.keys(a.loot).some(x=>room(x)>0))?'背包已满':'');return {tool,sec,q,error}}
-function gather(i,bare=false){let a=sites[S.place]?.[i];if(S.action||!a)return false;let {error,sec,tool,q}=fieldInfo(a,bare);if(error)return false;S.action={i,tool,q,sec,end:Date.now()+sec*1000};return true}
-function settle(){let t=S.action;if(!t||Date.now()<t.end)return '';S.action=null;let msg;
- if(t.dest){S.place=t.dest;msg='抵达'+S.place}else{let a=sites[S.place][t.i],roll=Math.random(),n=Object.keys(a.loot).find(n=>(roll-=prob(a,n))<0)||Object.keys(a.loot).at(-1),broken=t.tool&&wear(t.tool,1);if(a.type==='桶')put('空桶',-t.q);if(room(n)>=t.q){give(book[n][0],t.q);msg=n+' +'+t.q}else msg='放不下，留下了'+n;if(broken)msg+=' · '+t.tool+' 已损坏'}
- S.last=msg;record(msg);return msg}
+const miningModes=[1,10,100,0]; // 0 表示持久，存档无需特殊数值。
+function gather(i,bare=false,limit=S.mode??1){
+ const a=sites[S.place]?.[i];if(S.action||!a||!miningModes.includes(limit))return false;
+ const {error,sec,tool,q}=fieldInfo(a,bare);if(error)return false;
+ S.action={i,tool,q,sec,limit,done:0,end:Date.now()+sec*1000};return true
+}
+function stopGather(reason){
+ const t=S.action;if(!t||t.dest)return '';
+ S.action=null;S.last=`${reason} · 已采 ${t.done} 次`;record(S.last);return S.last
+}
+function settle(now=Date.now()){
+ const t=S.action;if(!t||now<t.end)return '';
+ if(t.dest){S.place=t.dest;S.action=null;S.last='抵达'+S.place;record(S.last);return S.last}
+ const a=sites[S.place][t.i],names=Object.keys(a.loot);
+ // 从上次截止点续算；后台限频或重开页面也只按真实经过时间逐次结算。
+ while(t.end<=now){
+  let roll=Math.random();const n=names.find(n=>(roll-=prob(a,n))<0)||names.at(-1);
+  if(a.type!=='桶'&&room(n)<t.q)return stopGather(n+' 放不下');
+  if(a.type==='桶')put('空桶',-t.q);
+  const broken=t.tool&&wear(t.tool,1);
+  give(book[n][0],t.q);t.done++;S.last=n+' +'+t.q;record(S.last);
+  if(t.limit&&t.done>=t.limit){
+   S.action=null;
+   if(t.limit>1){S.last=`采集完成 · ${t.done} 次`;record(S.last)}
+   else if(broken)S.last+=' · '+t.tool+' 已损坏';
+   return S.last
+  }
+  const f=fieldInfo(a,!t.tool);
+  if(t.tool&&!f.tool)return stopGather(t.tool+' 已耗尽，无可用替补');
+  if(f.error)return stopGather(f.error);
+  t.tool=f.tool;t.q=f.q;t.sec=f.sec;t.end+=f.sec*1000
+ }
+ return S.last
+}
 // 入库采用事务：先尝试随身放置，放不下的才存箱。外出时机器只能向箱内出货。
 function receive(n,q,machine=false){if(installed(n)){put(n,q);return true}let toBag=machine&&!here()?0:Math.min(room(n),q);if((q-toBag)*unit(n)>capacity().free)return false;put(n,q);S.chest[n]=stored(n)+q-toBag;return true}
 function take(n,q){let fromBag=Math.min(q,bag(n));S.chest[n]=stored(n)-(q-fromBag);put(n,-q)}
 function change(r,k,commit){if(!here()||map[r.out]||!hasTools(r)||!Number.isInteger(k)||k<1||k>4096||([...packs,'下界门框','下界传送门'].includes(r.out)&&(have(r.out)||k>1)))return false;
- let c=costs(r,k);if(Object.entries(c).some(([n,v])=>have(n)<v)||r.req.some(n=>tools[n]&&have(n)*tools[n].max-(S.wear[n]||0)<k))return false;
+ let c=costs(r,k);if(Object.entries(c).some(([n,v])=>have(n)<v)||r.req.some(n=>tools[n]&&durability(n)<k))return false;
  let inv=S.inv,chest=S.chest;S.inv={...inv};S.chest={...chest};for(let [n,v] of Object.entries(c))take(n,v);
  let returned=Object.keys(c).filter(n=>liquids.includes(n)).reduce((v,n)=>v+c[n],0)-(liquids.includes(r.out)?k:0);
  let ok=(!returned||receive('空桶',returned))&&(r.time||receive(r.out,k*r.qty));if(!commit||!ok){S.inv=inv;S.chest=chest;return !!ok}

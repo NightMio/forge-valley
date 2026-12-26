@@ -8,8 +8,21 @@ with sync_playwright() as pw:
  page.goto(out.as_uri());print('load',errors);assert not errors
  page.set_default_timeout(3000)
  ev=page.evaluate
- assert 'v0.0.1' in page.locator('header').inner_text()
- page.locator('header [data-a=changelog]').click();t=page.locator('#modal').inner_text();assert '更新日志' in t and '开发中' in t and '0.0.1' in t;page.locator('dialog [data-a=close]').click()
+ assert 'v0.0.2' in page.locator('header').inner_text()
+ page.locator('header [data-a=changelog]').click();t=page.locator('#modal').inner_text();assert '更新日志' in t and '开发中' in t and '0.0.2' in t;page.locator('dialog [data-a=close]').click()
+ print(ev((p/'mining.test.js').read_text('utf8')))
+ ev('S=empty();S.place="河流";put("铁铲",4);S.wear.铁铲=130;resetView()')
+ assert '870' in page.locator('#stock').inner_text()
+ page.locator('[data-a=mode][data-v="100"]').click();page.locator('[data-a=gather][data-v="1"]').click()
+ ev('S.action.end=Date.now()-1800;tick();persist()');page.reload()
+ assert ev('S.action.limit===100&&S.action.done>=3&&durability("铁铲")===870-S.action.done')
+ page.screenshot(path=str(p/'tmp/mining.png'))
+ page.locator('#location [data-a=stop]').click();assert ev('!S.action')
+ page.locator('[data-a=mode][data-v="0"]').click();page.locator('[data-a=gather][data-v="1"]').click()
+ page.locator('[data-a=tab][data-v="0"]').click();assert ev('S.action.limit===0&&tab===0')
+ page.locator('#location [data-a=home]').click();assert ev('S.action.dest==="基地"&&tab===0')
+ ev('S.action.end=0;tick()');assert ev('here()&&$("place").textContent==="基地"')
+ ev('S=empty();resetView()')
  log=ev('''()=>{S=empty();S.log=['圆石 +1','圆石 +1','圆石 +1','燧石 +1','圆石 +1','圆石 +1'];render();let l=logLines();return [l.length,l[0].t,l[0].n,l[1].n,l[2].n]}''')
  assert log==[3,'圆石 +1',3,1,2],log
  assert '圆石 +1 <em>×3</em>' in page.locator('#logs').inner_html()
@@ -36,4 +49,5 @@ with sync_playwright() as pw:
  print('界面异常',errors);assert not errors
  print(ev((p/'journey.js').read_text('utf8')));assert ev('milestone()')==-1
  ev('persist()');page.reload();assert ev('milestone()')==-1;assert not errors,errors
+ page.screenshot(path=str(p/'tmp/industry.png'))
  b.close()
