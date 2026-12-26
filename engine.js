@@ -1,5 +1,7 @@
 // 工单计时与物料规划；野外动作使用独立时钟。
-const book={},by={},items=[],fixtures=new Set(),map={},groups=['野外','营地','冶金','蒸汽','高炉','电路','低压'];
+const book={},by={},items=[],fixtures=new Set(),map={},groups=['野外','营地','冶金','蒸汽','高炉','电路','低压','基础设施'];
+const gens={};
+function addGen(name,out,qty,period,cap){gens[name]={name,out,qty,period,cap}}
 let group=0;
 function add(out,qty,cost={},req='',time=0,rate=0,source='',label=''){
  let id=out+'_'+(book[out]?.length||0),r={id,out,qty,cost,req:req?req.split('|'):[],time,rate,source,label,group};
@@ -10,12 +12,24 @@ const M='机器注册表',C='手工配方表',Q='任务书配料',P='金属加�
 installField();
 group=1;
 add('木板',2,{原木:1});add('木棍',2,{木板:2});build('工作台',{木板:4});build('燧石镐',{燧石:3,木棍:2},'工作台');build('熔炉',{圆石:6,燧石:3},'工作台',Q);build('研钵',{燧石:5,圆石:2},'工作台');build('铁锤',{铁锭:6,木棍:1},'工作台');build('钳锉套件',{铁锭:3,铁板:3,木棍:2},'铁锤');
+group=groups.indexOf('基础设施');
+add('漏斗',1,{铁锭:5,木箱:1},'工作台');
+function facility(name,cost,out,period,cap){build(name,cost,'工作台');addGen(name,out,1,period,cap)}
+facility('无限水',{水桶:2,圆石:12},'水',1,64);
+facility('刷石机',{圆石:13,水桶:1,岩浆桶:1,木箱:1,漏斗:1},'圆石',3,27*64);
+facility('甘蔗田',{甘蔗:6,泥土:12,水桶:1,木板:4},'甘蔗',15,128);
+facility('橡胶林',{树脂:6,原木:8,泥土:16,铁锭:2},'树脂',30,64);
+facility('仙人掌园',{仙人掌:4,沙子:12,木板:6},'仙人掌',20,128);
+add('纸',3,{甘蔗:3},'工作台');add('植物纤维',2,{仙人掌:3},'工作台');
+group=1;
 // 未安装的熔炉用于装配；营地已安装的熔炉不参与消耗。
 add('熔炉组件',1,{圆石:6,燧石:3},'工作台',0,0,Q);book['熔炉'][0].cost={熔炉组件:1};book['熔炉'][0].source='';
 // 普通熔炉燃料按剩余可烧次数记账。
 function fire(out,input){let r=add(out,1,{[input]:1},'熔炉',10,0,'','烧制');r.fire=true}
 for(let n of ['铁','铜','锡'])fire(n+'锭',n+'矿');fire('红砖','黏土球');fire('玻璃','沙子');add('砖块',1,{红砖:4},'工作台');
 group=2;
+fire('金锭','金矿');add('金板',1,{金锭:2},'铁锤');add('蓝色颜料',2,{青金石:1},'研钵');
+add('钻石镐',1,{钻石:3,木棍:2},'工作台');tools.钻石镐={type:'镐',level:6,max:1561,speed:5};
 for(let n of ['铜','锡'])add(n+'粉',1,{[n+'锭']:1},'研钵');add('青铜粉',3,{铜粉:3,锡粉:1},'工作台',0,0,C);fire('青铜锭','青铜粉');
 const masses={铁:56,铜:63,锡:118,青铜:76,钢:56,红合金:53,锻铁:56};
 for(let [n,mass] of Object.entries(masses)){
@@ -46,7 +60,7 @@ build('LV 线材轧机',{'LV 电动马达':4,双股锡线:2,基础电子电路:2
 build('LV 卷板机',{'LV 电力活塞':2,'LV 电动马达':2,双股锡线:1,基础电子电路:2,'LV 机器方块':1},'工作台',M);
 const goals=[['燧石镐','在河床和树林备料，搭起工作台。'],['熔炉','圆石和燧石组成第一座熔炉。'],['铁锤','烧出铁锭。手锤用两锭换一板。'],['小型燃煤锅炉','研磨铜锡，烧青铜，造出蒸汽源。'],['蒸汽合金炉','这台炉子能让铜锡直接变成青铜。'],['蒸汽锻造锤','用合金炉做青铜，造出更省料的锻造锤。'],['蒸汽提取机','用锻造锤造板，准备从树脂提取生橡胶。'],['砖高炉控制器','先做控制器，再砌出独立的炉体。'],['砖高炉','32 块耐火砖块围出中空炉膛。'],['钢锭','第一炉钢，铁锭与煤在炉膛内反应。',8],['基础电子电路','红合金、真空管和电阻汇合在电路板上。'],['LV 蒸汽涡轮','把蒸汽变为 32 V 低压电。不重置生产线。'],['LV 线材轧机','四台马达带动轧辊，告别手工剪线。'],['铜线','用电轧出首批铜线，留给下一台机器。',16,'轧线'],['LV 卷板机','把轧出的铜线用在马达和电路里。'],['钢板','用电把钢锭一对一压成板。',4,'卷板']];
 const SAVE='valley.workshop.v2';
-function empty(){return {version:2,mode:1,place:'基地',action:null,last:'',chest:{},wear:{},inv:{},made:{},jobs:[],speed:60,heat:0,steam:0,eu:0,reserve:0,total:0,log:[],stamp:Date.now(),seq:0}}
+function empty(){return {version:3,mode:1,place:'基地',action:null,last:'',chest:{},wear:{},inv:{},made:{},jobs:[],gen:{},genT:{},day:0,speed:60,heat:0,steam:0,eu:0,reserve:0,total:0,log:[],stamp:Date.now(),seq:0}}
 let S=empty();const have=n=>S.inv[n]||0, put=(n,v)=>S.inv[n]=have(n)+v, hist=(n,l='')=>S.made[l+n]||0, done=([n,_,q=1,l=''])=>hist(n,l)>=q, milestone=()=>goals.findIndex(g=>!done(g));
 function record(txt){
  const last=S.log[0];
@@ -64,7 +78,19 @@ function maxRuns(r){let lo=0,hi=4096;while(lo<hi){let m=Math.ceil((lo+hi)/2);if(
 function act(id,k){return !!by[id]&&change(by[id],k,true)}
 // 每台设备有独立进度；先到先得，工单可同时占用多个空闲槽。
 function assign(){let free={};for(let j of S.jobs){let r=by[j.id],m=r.req[0];j.slots??=[];let count=Math.min(free[m]??have(m),j.left);free[m]=(free[m]??have(m))-count;while(j.slots.length<count)j.slots.push(0);j.active=count}}
-function advance(seconds){while(seconds>1e-7&&(S.jobs.length||S.reserve>0&&S.steam<have('小型燃煤锅炉')*16000)){
+// 被动设施和时钟按现实秒推进，工厂倍速仅用于工单与供能。
+function accrue(seconds){
+ if(!Number.isFinite(seconds)||seconds<=0)return;
+ S.day=(S.day+seconds/1200)%1;
+ for(const [k,g] of Object.entries(gens)){
+  if(!have(k))continue;
+  const amt=S.gen[k]||0,elapsed=(S.genT[k]||0)+seconds,cycles=Math.floor((elapsed+1e-9)/g.period);
+  S.gen[k]=Math.min(g.cap,amt+cycles*g.qty);
+  S.genT[k]=S.gen[k]===g.cap?0:Math.max(0,elapsed-cycles*g.period);
+ }
+}
+function advance(seconds,realSeconds=seconds){accrue(realSeconds);
+while(seconds>1e-7&&(S.jobs.length||S.reserve>0&&S.steam<have('小型燃煤锅炉')*16000)){
  assign();let dt=Math.min(.5,seconds);for(let j of S.jobs)for(let p of j.slots.slice(0,j.active))if(p<by[j.id].time-1e-7)dt=Math.min(dt,by[j.id].time-p);seconds-=dt;
  let b=have('小型燃煤锅炉'),prod=Math.max(0,Math.min(S.reserve,b*120*dt,b*16000-S.steam));S.steam+=prod;S.reserve-=prod;
  let current=0,moved=false;for(let j of S.jobs){let r=by[j.id],count=j.active;j.block=false;if(!count)continue;
@@ -84,4 +110,4 @@ function plan(r,k){let need={},order=[],visited=new Set(),route={},tools=new Set
  }return {steps,waiting,need}}
 function nextStep(p){let fallback=null,part=null;for(let s of p.steps){let r=s.r;if(!hasTools(r))continue;if(map[r.out]){fallback??=s;continue}let k=Math.min(s.k,4096);if(can(r,k))return {r,k};let partial=Math.min(k,maxRuns(r));if(partial&&!part)part={r,k:partial}}return part||fallback}
 function save(){try{S.stamp=Date.now();localStorage.setItem(SAVE,JSON.stringify(S));return true}catch{return false}}
-function restore(){try{let text=localStorage.getItem(SAVE)||localStorage.getItem('valley.workshop.v1');if(text){S=readSave(text,true);let elapsed=Math.max(0,(Date.now()-S.stamp)/1000);advance(Math.min(elapsed*S.speed,86400));settle();if(elapsed>10)record('返回工坊 · 已结算离开期间的工单')}}catch(e){S=empty();console.warn(e);record('无法恢复原存档，建议导入备份')}}
+function restore(){try{let text=localStorage.getItem(SAVE)||localStorage.getItem('valley.workshop.v1');if(text){S=readSave(text,true);let elapsed=Math.max(0,(Date.now()-S.stamp)/1000);advance(Math.min(elapsed*S.speed,86400),elapsed);settle();if(elapsed>10)record('返回工坊 · 已结算离开期间的工单')}}catch(e){S=empty();console.warn(e);record('无法恢复原存档，建议导入备份')}}
