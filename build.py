@@ -1,0 +1,14 @@
+from pathlib import Path
+import sys
+p=Path(__file__).resolve().parent
+out=p/'trial.html' if '--test' in sys.argv else p/'index.html'
+s=(p/'shell.html').read_text('utf8')
+for name in ['field','engine','art','ui','expedition']:
+    s=s.replace('/*'+name.upper()+'*/',(p/(name+'.js')).read_text('utf8'))
+assert '<title>炉谷工坊' in s and '/*' not in s
+out.write_text(s,'utf8')
+if out.name=='index.html':
+    desk=Path.home()/'Desktop'/'炉谷工坊-LV试玩版.html'
+    if desk.parent.is_dir():
+        desk.write_text(s,'utf8')
+print(out, out.stat().st_size)
