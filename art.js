@@ -18,6 +18,10 @@ function icon(n,size=28){if(!sprites[n]){
  let dark=tone(.68),hi=tone(1.33);
  function frame(x,y,w,h,color=main){box(x,y,w,h,ink);box(x+1,y+1,w-2,h-2,color);box(x+1,y+1,w-2,1,hi);box(x+w-2,y+2,1,h-3,dark);box(x+1,y+h-2,w-2,1,dark)}
  if(boxes[n]||n==='储物抽屉'){if(n==='金箱')main='#e6b43a';frame(1,4,18,14);frame(1,3,18,6);frame(8,7,4,6,cream);if(n==='储物抽屉'){frame(2,9,16,8,'#bb7348');box(8,11,4,2,cream)}}
+ else if(/仓$|总线$|控制器$/.test(n)){frame(2,2,16,16);frame(5,5,10,10,ink);const col=n.includes('输入')?'#83e5a6':n.includes('输出')?'#ffda69':n.includes('能源')?'#ff9db8':cream;box(7,7,6,2,col);box(7,11,n.endsWith('仓')?3:6,2,col)}
+ else if(/转子$|风机$/.test(n)){for(let i=0;i<4;i++){frame(9,2,6,7);ctx.translate(20,0);ctx.rotate(Math.PI/2)}frame(7,7,6,6,cream)}
+ else if(/线圈(组)?$/.test(n)){frame(4,2,12,16);for(let y=3;y<18;y+=4)frame(2,y,16,4,'#ee9647')}
+ else if(/机器外壳$|管道外壳$|火箱外壳$|散热格栅|换热管束|固体燃料火箱|高压锅炉水箱/.test(n)){frame(2,2,16,16);frame(5,5,10,10,dark);for(let y=6;y<15;y+=3)box(6,y,8,1,hi)}
  else if(n.endsWith('盾')){frame(3,2,14,12);frame(5,11,10,5);frame(8,15,4,4);box(9,4,2,11,cream);box(5,7,10,2,cream)}
  else if(n.endsWith('靴')){for(const x of [1,10]){frame(x,3,6,13,'#934d30');frame(x,12,9,5);box(x+1,6,4,2,cream)}}
  else if(n==='旅行锚'||n.includes('转运器')){frame(2,2,16,16);frame(5,5,10,10,'#27505a');box(7,7,6,6,n==='流体转运器'?'#6ab7fc':n==='旅行锚'?'#55e1c5':'#e79355')}

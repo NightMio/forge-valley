@@ -46,7 +46,7 @@ const sm='蒸汽合金炉|小型燃煤锅炉';add('青铜锭',4,{铜锭:3,锡锭
 group=4;
 add('混凝土桶',1,{方解石粉:1,圆石:2,黏土球:4,水桶:1},'研钵');add('耐火砖',2,{红砖:4,方解石粉:1,圆石:1},'熔炉',10,0,'','烧制').fire=true;
 add('耐火砖块',1,{耐火砖:6,石膏粉:2,混凝土桶:1},'工作台',0,0,C);add('砖高炉控制器',1,{耐火砖块:4,高炉芯:4},'钳锉套件',0,0,M);
-build('砖高炉',{砖高炉控制器:1,耐火砖块:32},'工作台','结构判定 · 3×3×4').label='搭建';
+assemble('砖高炉','工作台');
 add('钢锭',1,{铁锭:1,煤炭:4},'砖高炉',360,0,'原始高炉 · 7200 t','炼钢');fire('锻铁锭','铁锭');
 group=5;
 for(let n of ['铜','锡','红合金']){add(n+'线',1,{[n+'板']:1},'钳锉套件',0,0,P,'剪线');add(n+'线',2,{[n+'锭']:1},'LV 线材轧机|LV 蒸汽涡轮|小型燃煤锅炉',5,-8,'','轧线')}
@@ -60,7 +60,7 @@ build('LV 线材轧机',{'LV 电动马达':4,双股锡线:2,基础电子电路:2
 build('LV 卷板机',{'LV 电力活塞':2,'LV 电动马达':2,双股锡线:1,基础电子电路:2,'LV 机器方块':1},'工作台',M);
 const goals=[['燧石镐','在河床和树林备料，搭起工作台。'],['熔炉','圆石和燧石组成第一座熔炉。'],['铁锤','烧出铁锭。手锤用两锭换一板。'],['小型燃煤锅炉','研磨铜锡，烧青铜，造出蒸汽源。'],['蒸汽合金炉','这台炉子能让铜锡直接变成青铜。'],['蒸汽锻造锤','用合金炉做青铜，造出更省料的锻造锤。'],['蒸汽提取机','用锻造锤造板，准备从树脂提取生橡胶。'],['砖高炉控制器','先做控制器，再砌出独立的炉体。'],['砖高炉','32 块耐火砖块围出中空炉膛。'],['钢锭','第一炉钢，铁锭与煤在炉膛内反应。',8],['基础电子电路','红合金、真空管和电阻汇合在电路板上。'],['LV 蒸汽涡轮','把蒸汽变为 32 V 低压电。不重置生产线。'],['LV 线材轧机','四台马达带动轧辊，告别手工剪线。'],['铜线','用电轧出首批铜线，留给下一台机器。',16,'轧线'],['LV 卷板机','把轧出的铜线用在马达和电路里。'],['钢板','用电把钢锭一对一压成板。',4,'卷板']];
 const SAVE='valley.workshop.v2';
-function empty(){return {version:4,anchors:[],links:{},jet:0,bait:0,probe:'',tanks:[],racks:{},bins:{},claimed:[],hunt:{},dragon:0,fed:0,mode:1,place:'基地',action:null,last:'',chest:{},wear:{},inv:{},made:{},jobs:[],gen:{},genT:{},day:0,speed:1,admin:false,heat:0,steam:0,eu:0,reserve:0,total:0,log:[],stamp:Date.now(),seq:0}}
+function empty(){return {version:4,structureRev:1,anchors:[],links:{},jet:0,bait:0,probe:'',tanks:[],racks:{},bins:{},claimed:[],hunt:{},dragon:0,fed:0,mode:1,place:'基地',action:null,last:'',chest:{},wear:{},inv:{},made:{},jobs:[],gen:{},genT:{},day:0,speed:1,admin:false,heat:0,steam:0,eu:0,reserve:0,total:0,log:[],stamp:Date.now(),seq:0}}
 let S=empty();const have=n=>S.inv[n]||0, put=(n,v)=>S.inv[n]=have(n)+v, hist=(n,l='')=>S.made[l+n]||0, done=([n,_,q=1,l=''])=>hist(n,l)>=q, milestone=()=>goals.findIndex(g=>!done(g));
 function record(txt){
  const last=S.log[0];
@@ -77,7 +77,18 @@ function can(r,k){return change(r,k,false)}
 function maxRuns(r){let lo=0,hi=4096;while(lo<hi){let m=Math.ceil((lo+hi)/2);if(can(r,m))lo=m;else hi=m-1}return lo}
 function act(id,k){return !!by[id]&&change(by[id],k,true)}
 // 每台设备有独立进度；先到先得，工单可同时占用多个空闲槽。
-function assign(){let free={};for(let j of S.jobs){let r=by[j.id],m=r.req[0];j.slots??=[];let count=Math.min(free[m]??have(m),j.left);free[m]=(free[m]??have(m))-count;while(j.slots.length<count)j.slots.push(0);j.active=count}}
+function assign(){
+ const free={},furnaces=[have('电力高炉')-have('坎塔尔线圈组'),have('坎塔尔线圈组')-have('高压炉改装'),have('高压炉改装')];
+ for(const j of S.jobs){
+  const r=by[j.id],m=r.req[0];j.slots??=[];let count=0;
+  if(m==='电力高炉'){
+   // 先用满足炉次的最低档，保证同一座炉不能在两个档位同时开工。
+   const tier=r.req.includes('高压炉改装')?2:r.req.includes('坎塔尔线圈组')?1:0;
+   for(let i=tier;i<3&&count<j.left;i++){const q=Math.min(furnaces[i],j.left-count);count+=q;furnaces[i]-=q}
+  }else{free[m]??=have(m);count=Math.min(free[m],j.left);free[m]-=count}
+  while(j.slots.length<count)j.slots.push(0);j.active=count
+ }
+}
 // 被动设施和时钟按现实秒推进，工厂倍速仅用于工单与供能。
 function accrue(seconds){
  if(!Number.isFinite(seconds)||seconds<=0)return;

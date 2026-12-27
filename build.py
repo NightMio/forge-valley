@@ -4,7 +4,7 @@ p=Path(__file__).resolve().parent
 out=p/'trial.html' if '--test' in sys.argv else p/'index.html'
 s=(p/'shell.html').read_text('utf8')
 s=s.replace('/*WIKICSS*/',(p/'wiki.css').read_text('utf8'))
-for name in ['storage','field','wild','utility','engine','progression','art','audio','ui','handbook','recipe-graph','wiki-data','wiki','storage-ui','utility-ui','expedition']:
+for name in ['storage','field','wild','utility','structures','engine','progression','art','audio','ui','blueprint','handbook','recipe-graph','wiki-data','wiki','storage-ui','utility-ui','expedition']:
     s=s.replace('/*'+name.upper()+'*/',(p/(name+'.js')).read_text('utf8'))
 assert '<title>炉谷工坊' in s and '/*' not in s
 out.write_text(s,'utf8')
