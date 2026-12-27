@@ -3,7 +3,8 @@ import sys
 p=Path(__file__).resolve().parent
 out=p/'trial.html' if '--test' in sys.argv else p/'index.html'
 s=(p/'shell.html').read_text('utf8')
-for name in ['field','wild','engine','progression','art','audio','ui','expedition']:
+s=s.replace('/*WIKICSS*/',(p/'wiki.css').read_text('utf8'))
+for name in ['field','wild','engine','progression','art','audio','ui','handbook','recipe-graph','wiki-data','wiki','expedition']:
     s=s.replace('/*'+name.upper()+'*/',(p/(name+'.js')).read_text('utf8'))
 assert '<title>炉谷工坊' in s and '/*' not in s
 out.write_text(s,'utf8')

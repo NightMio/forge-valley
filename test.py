@@ -8,8 +8,8 @@ with sync_playwright() as pw:
  page.goto(out.as_uri());print('load',errors);assert not errors
  page.set_default_timeout(3000)
  ev=page.evaluate
- assert 'v0.1.0' in page.locator('header').inner_text()
- page.locator('header [data-a=changelog]').click();t=page.locator('#modal').inner_text();assert '更新日志' in t and '开发中' in t and '0.1.0' in t;page.locator('dialog [data-a=close]').click()
+ assert 'v0.1.1' in page.locator('header').inner_text()
+ page.locator('header [data-a=changelog]').click();t=page.locator('#modal').inner_text();assert '更新日志' in t and '开发中' in t and '0.1.1' in t;page.locator('dialog [data-a=close]').click()
  assert ev('S.speed')==1
  page.select_option('#speed','60');assert ev('S.speed')==1;assert '管理员密码' in page.locator('#modal').inner_text();page.locator('dialog [data-a=close]').click()
  print(ev((p/'mining.test.js').read_text('utf8')))
