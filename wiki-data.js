@@ -18,7 +18,7 @@ function wikiSummary(n){
  if(handbook[n])return handbook[n];
  if(b)return `向公共管网供汽。每台增加 ${fmt(b[0])} L/s 产汽速度和 ${fmt(b[1])} L 储量。作为最高档时，每份新煤产汽 ${fmt(b[2])} L。`;
  if(n.endsWith(' 蒸汽涡轮')){const v=grids[n.slice(0,2)];return `用蒸汽为 ${v} V 电网发电。每台上限 ${v} EU/t（${fmt(v*20)} EU/s）。同档功率相加，各档分别限流，蓄电柜的余电共享。`}
- if(g)return `每 ${g.period} 秒积存 ${g.qty} ${g.out==='水'?'桶水量':g.out}，当前上限 ${fmt(genCap(n))}。${g.out==='水'?'锅炉可直接取水，手动每次装 1 桶。':'回基地后在「我的工厂」收取。'}`;
+ if(g)return `每 ${wikiNum(g.period/yieldFactor(n))} 秒积存 ${g.qty} ${g.out==='水'?'桶水量':g.out}，当前上限 ${fmt(genCap(n))}。${g.out==='水'?'锅炉可直接取水，手动每次装 1 桶。':'回基地后在「我的工厂」收取。'}`;
  if(packs.includes(n))return `自动分担 ${packs.indexOf(n)?'矿物':'土石'}类物品的负重，增加 960 专用容量。每种只可佩戴一个。`;
  if(t){const type=t.type;return (t.damage?`每次近战造成 ${t.damage} 点伤害，饱餐后 ${t.damage+2} 点。自动使用伤害最高的随身武器。`:type==='制作'?`${n==='研钵'?'研磨粉料、拌制混凝土':n==='铁锤'?'手工锻板、打制外壳':'加工线材、管件和小零件'}，每批扣 1 点耐久。`:`${t.level} 级${type}，速度 ×${t.speed}。${({镐:'开采矿脉和岩石',铲:'挖掘土层、砂砾和河床',斧:'加快伐木和采脂，可选徒手省耐久',钓竿:'在河流或海洋垂钓'})[type]}。`)+` 每件 ${fmt(t.max)} 耐久。`}
  if(n.startsWith('烤'))return '在野外遭遇中食用 1 份，接下来 12 次近战伤害 +2。再次进食重置次数，不能叠加，不影响远程或翼龙战。';
@@ -35,7 +35,7 @@ function wikiProcesses(rs){return wikiTable(['产物 / 批','工艺与所需条�
 function wikiSpot(a,n){return [wikiLink(a.area),a.mode?wikiLink(a.name):a.name,a.mode==='milk'?'用桶或储罐挤奶':a.mode?'击败 · '+fauna[a.name][0]+' 生命':a.type==='桶'?'桶或储罐 · 1 桶/轮':a.level?`${a.level} 级${a.type}以上`:a.type==='斧'?'徒手或斧':'徒手',a.mode?'每次 ×'+a.loot[n]:wikiNum(100*prob(a,n))+'%',a.mode?'手动':a.sec+' 秒'+(equip(a)?' → '+wikiNum(fieldInfo(a).sec)+' 秒（'+equip(a)+'）':'')]}
 function wikiFacts(n){
  let t=tools[n],g=gens[n],html=drawing(n,true),{work,requires,use}=wikiAssets[n],places=Object.keys(placesNeeded).filter(z=>placesNeeded[z]===n);
- if(n==='电力高炉')html+=`<p>各工艺可用炉数：低压 ${have(n)} · 中压 ${have('坎塔尔线圈组')} · 高压 ${have('高压炉改装')}。高档炉兼容低档，每座同时只做一批。改装顺序：${wikiLink('坎塔尔线圈组')} → ${wikiLink('高压炉改装')}。</p>`;
+ if(n==='电力高炉')html+=`<p>各工艺可用炉数：低压 ${have(n)} · 中压 ${have('坎塔尔线圈组')} · 高压 ${have('高压炉改装')} · 超高压 ${have('超高压炉改装')} · 强导压 ${have('强导压炉改装')}。高档炉兼容低档，每座同时只做一批。改装顺序：${wikiLink('坎塔尔线圈组')} → ${wikiLink('高压炉改装')} → ${wikiLink('超高压炉改装')} → ${wikiLink('强导压炉改装')}。</p>`;
  if(n.endsWith(' 蒸汽涡轮'))html+='<p>常规单方块发电机，转子装在机内，不需要大型涡轮的转子仓。</p>';
  if(tanks[n]||liquids.includes(n)||n==='空桶')html+='<p>空容器占 1，有液体占 64。优先续装同种液体，再用最大的空罐，最后用空桶。用尽后恢复为空容器。每桶按 1,000 L 计。</p>'+wikiTable(['容器','桶数','容量 L'],['空桶',...tankNames].map(k=>[wikiLink(k),fmt(tanks[k]||1),fmt(1000*(tanks[k]||1))]));
  if(g||work.length||heatPlants[n])html+='<p>在「我的工厂」点扩容，可接入：'+fitTypes(n).map(k=>wikiLink(k)).join('、')+'。'+(g?'基础容量 '+fmt(g.cap)+'，外接 +'+fmt(extraCap(n))+'。':heatPlants[n]?'储罐扩充公共蒸汽总管。':'当常规仓储放不下时，外接容器可暂存出料。')+'</p>';

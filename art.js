@@ -11,13 +11,18 @@ function icon(n,size=28){if(!sprites[n]){
  if(/电路|处理器|芯片|晶圆/.test(n))main=/主机|中央/.test(n)?'#bd5946':/工作站|集群/.test(n)?'#be893b':/HV|高级|掺磷/.test(n)?'#8759af':/MV|集成|优良/.test(n)?'#397fc0':/晶圆|芯片/.test(n)?'#605ac1':'#329774';
  if(/冷却|淡水|冷冻/.test(n))main='#63c7dc';if(/坎塔尔|热钛/.test(n))main='#e15e35';if(/活力合金/.test(n))main='#87c844';
  if(/暮色/.test(n))main='#674794';if(/末地传送门/.test(n))main='#298d85';if(n==='金电缆')main='#dfa338';
- if(/^MV /.test(n))main='#4688b4';if(/^HV /.test(n))main='#925cae';
+ if(/^MV /.test(n))main='#4688b4';if(/^HV /.test(n))main='#925cae';if(/^EV /.test(n))main='#c4643d';if(/^IV /.test(n))main='#c99a3e';
  if(/航天|火箭|发射台|月球航线/.test(n)&&n!=='火箭燃料')main='#bbcfd6';
  function tone(f){return '#'+main.slice(1).match(/../g).map(t=>Math.min(255,Math.round(parseInt(t,16)*f)).toString(16).padStart(2,'0')).join('')}
  if(fauna[n])main=fauna[n][1];if(n==='牛奶桶')main='#fffcec';
  let dark=tone(.68),hi=tone(1.33);
  function frame(x,y,w,h,color=main){box(x,y,w,h,ink);box(x+1,y+1,w-2,h-2,color);box(x+1,y+1,w-2,1,hi);box(x+w-2,y+2,1,h-3,dark);box(x+1,y+h-2,w-2,1,dark)}
  if(boxes[n]||n==='储物抽屉'){if(n==='金箱')main='#e6b43a';frame(1,4,18,14);frame(1,3,18,6);frame(8,7,4,6,cream);if(n==='储物抽屉'){frame(2,9,16,8,'#bb7348');box(8,11,4,2,cream)}}
+ else if(/^ME |能量接收器|分子装配器|合成处理单元|合成存储器/.test(n)){frame(2,3,16,14,'#234d6b');frame(4,5,12,9,'#3b8fb8');box(6,7,8,5,'#0f2638');box(8,8,4,3,cream);for(const [x,y] of [[3,4],[16,4],[3,14],[16,14]])box(x,y,2,2,'#7fe6ff');if(/CPU|合成处理单元/.test(n)){box(5,2,3,2,'#ffd676');box(12,2,3,2,'#ffd676')}}
+ else if(/洁净室/.test(n)){frame(2,5,16,13,'#e8efeb');frame(2,4,16,4,'#fbfef9');box(4,8,4,7,'#8ed9e8');box(12,8,4,7,'#8ed9e8');box(8,3,4,3,'#6fc8de');box(9,9,2,5,'#ffffff')}
+ else if(/^装配线/.test(n)){frame(1,9,18,7,'#3f5a60');for(let i=0;i<4;i++)frame(2+i*4,6,3,5,i%2?'#ffd676':'#74f4dc');for(let i=0;i<5;i++)box(2+i*4,17,2,2,ink)}
+ else if(/矿石钻机|钻机框架|采矿钻头|采矿管道/.test(n)){frame(3,12,14,7,'#9eb2b5');box(8,5,4,8,ink);box(9,6,2,7,'#d5e0e1');for(let i=0;i<5;i++)box(4+i,8-i,2,2,ink);box(9,2,3,4,'#efb44a');box(6,18,2,2,ink);box(13,18,2,2,ink)}
+ else if(/^大型化学反应釜|化学惰性机器外壳|聚四氟乙烯管道/.test(n)){frame(2,6,16,13,'#7f9292');frame(4,2,12,12,'#568a88');box(6,5,8,5,'#b9efd6');box(6,5,8,1,'#ffffff');box(3,8,2,8,'#3f5a5e');box(15,8,2,8,'#3f5a5e')}
  else if(/仓$|总线$|控制器$/.test(n)){frame(2,2,16,16);frame(5,5,10,10,ink);const col=n.includes('输入')?'#83e5a6':n.includes('输出')?'#ffda69':n.includes('能源')?'#ff9db8':cream;box(7,7,6,2,col);box(7,11,n.endsWith('仓')?3:6,2,col)}
  else if(/转子$|风机$/.test(n)){for(let i=0;i<4;i++){frame(9,2,6,7);ctx.translate(20,0);ctx.rotate(Math.PI/2)}frame(7,7,6,6,cream)}
  else if(/线圈(组)?$/.test(n)){frame(4,2,12,16);for(let y=3;y<18;y+=4)frame(2,y,16,4,'#ee9647')}
@@ -88,6 +93,9 @@ function icon(n,size=28){if(!sprites[n]){
  else if(n.endsWith('传送门')){frame(1,2,18,17);box(4,5,12,11,'#241c43');box(7,8,5,5,main);box(9,9,4,3,ink);box(12,6,2,1,cream);box(5,13,1,2,hi)}
  else if(n==='月面观测站'){frame(3,11,14,8);frame(7,6,6,6);for(let i=0;i<5;i++){box(2+i*3,7-i,4,3,ink);box(3+i*3,7-i,3,1,cream)}box(8,1,2,5,'#ce7436');box(5,13,10,2,'#69e4de')}
  else if(/电池$|能源仓|蓄电柜/.test(n)){frame(7,1,6,5);frame(4,4,12,15);for(let i=0;i<3;i++)box(6,7+3*i,8,2,i?'#8dff84':ink);box(9,5,2,4,ink)}
+ else if(/蒸汽涡轮$/.test(n)){const col=/IV /.test(n)?'#ffe08a':/EV /.test(n)?'#ffb066':/HV /.test(n)?'#c39bf5':/MV /.test(n)?'#80bff9':'#74f4dc';frame(2,6,16,12,'#3d5a62');for(let j=0;j<4;j++)box(4+j*3,8,2,8,j===1?col:'#5f8990');frame(6,2,8,5,col);box(8,3,4,2,ink);box(3,16,3,2,ink);box(14,16,3,2,ink)}
+ else if(/^(高压蒸汽锅炉|大型钢锅炉)$/.test(n)){frame(3,6,12,12,'#944538');frame(1,3,16,5,'#b8c6c8');box(5,9,3,4,'#ee6434');box(10,9,4,2,'#d77d4c')}
+ else if(n==='真空冷冻机'){frame(3,4,14,14,'#87b9cf');for(let j=0;j<4;j++)box(5,6+j*3,10,1,'#63c7dc');box(6,2,8,3,'#e3fbff')}
  else if(/二极管/.test(n)){box(1,9,18,2,'#617680');frame(5,6,10,8,ink);box(7,7,2,5,n.startsWith('贴片')?'#e29154':cream)}
  else if(/火箭发动机/.test(n)){frame(3,1,14,6);frame(5,6,10,5);frame(3,10,14,6);box(5,15,10,3,'#ef703a');box(8,15,4,4,'#ffcb60')}
  else if(n==='氧气面罩'){frame(1,4,18,9);box(3,6,14,5,ink);box(4,6,5,2,cream);frame(6,11,8,7);box(8,13,4,2,ink)}
@@ -107,13 +115,22 @@ function icon(n,size=28){if(!sprites[n]){
  else{frame(4,4,12,13);frame(3,2,14,5);box(6,9,8,2,hi);box(6,12,5,1,cream)}sprites[n]=c.toDataURL()}
  return `<img class="icon" data-wiki="${n}" alt="" width="${size}" height="${size}" src="${sprites[n]}">`}
 // 每个地标绑定自己的建设记录，跳过某台机器也不会错画别的建筑。
+// 基地按地块迭代：只有真实拥有后继设备时才用新建筑顶替旧建筑/占地；只改画面，绝不动存档里的设备。
 function landmarks(){return {
  village:!!have('工作台'),mine:!!hist('燧石镐'),kiln:!!have('熔炉'),smith:!!hist('铁锤'),
  steam:!!have('小型燃煤锅炉'),alloy:!!have('蒸汽合金炉'),hammer:!!have('蒸汽锻造锤'),extract:!!have('蒸汽提取机'),
  brick:!!have('砖高炉'),steel:!!hist('钢锭'),circuit:!!hist('基础电子电路'),
  grid:!!have('LV 蒸汽涡轮'),wire:!!have('LV 线材轧机'),coil:!!hist('铜线','轧线'),mill:!!have('LV 卷板机'),sheet:!!hist('钢板','卷板'),
  ebf:!!have('电力高炉'),mv:!!have('MV 蒸汽涡轮'),still:!!have('MV 蒸馏塔'),cool:!!have('循环冷却塔'),hv:!!have('HV 蒸汽涡轮'),
- pad:!!have('火箭发射台'),rocket:!!have('一级火箭'),route:!!have('月球航线'),freeze:!!have('真空冷冻机')
+ pad:!!have('火箭发射台'),rocket:!!have('一级火箭'),route:!!have('月球航线'),freeze:!!have('真空冷冻机'),
+ pboiler:!!have('高压蒸汽锅炉'),sboiler:!!have('大型钢锅炉'),mvmill:!!have('MV 卷板机'),
+ ev:!!have('EV 蒸汽涡轮'),iv:!!have('IV 蒸汽涡轮'),
+ lcr:!!have('大型化学反应釜'),clean:!!have('洁净室'),drill:!!have('矿石钻机'),
+ assembly:!!have('装配线'),molec:!!have('大型分子装配器'),
+ me:!!(have('ME 控制器')||have('ME 终端')||have('ME 驱动器')||have('能量接收器')||have('ME 箱')||have('ME 合成 CPU')),
+ mecpu:!!have('ME 合成 CPU'),
+ circ:have('IV 电路组装机')?5:have('EV 电路组装机')?4:have('HV 电路组装机')?3:have('MV 电路组装机')?2:have('LV 电路组装机')?1:0,
+ furn:have('强导压炉改装')?4:have('超高压炉改装')?3:have('高压炉改装')?2:have('坎塔尔线圈组')?1:0
 }}
 // 时间只读自存档；装饰动画使用独立时钟，绝不推进生产或采集。
 let artKey='',paintValley,showingPlace='';
@@ -153,9 +170,10 @@ function valleyClock(day){
 }
 function buildValley(c,w,town){
  // 保留地标的 86 格坐标；每格拆为 2×2 像素。缩小镇区时仍让笔触对齐像素边界。
- const industryTier=town.ebf||town.mv||town.hv||town.pad||town.rocket||town.route||town.still||town.cool||town.freeze;
- const mid=Math.floor(w*.5),span=town.moon?300:industryTier?632:town.grid||town.wire||town.mill||town.sheet?540:town.steel?400:town.brick?325:278;
- const scale=Math.min(1,w/span),screen=c.getContext('2d'),smokestacks=[],wheels=[],windows=[];
+ const industryTier=town.ebf||town.mv||town.hv||town.pad||town.rocket||town.route||town.still||town.cool||town.freeze||town.ev||town.iv||town.lcr||town.clean||town.drill||town.me||town.assembly||town.molec||town.mvmill||town.pboiler||town.sboiler;
+ const late=town.assembly||town.molec;
+ const mid=Math.floor(w*.5),span=town.moon?300:late?700:industryTier?632:town.grid||town.wire||town.mill||town.sheet?540:town.steel?420:town.brick?340:278;
+ const scale=Math.min(1,w/span),screen=c.getContext('2d'),smokestacks=[],wheels=[],windows=[],flames=[],pulses=[],blinks=[],movers=[];
  function layer(){const a=document.createElement('canvas');a.width=c.width;a.height=c.height;return a}
  const hills=layer();
  let g=hills.getContext('2d'),seed=37,zoom=1;
@@ -282,111 +300,300 @@ function buildValley(c,w,town){
    b(x+i+2,y+4,11,7,ink);b(x+i+3,y+5,9,4,cyan);b(x+i+7,y+5,1,4,ink);b(x+i,y+11,2,H-11,ink)}
   b(x-1,y,W+2,2,ink);b(x+1,y+2,W-2,1,'#c0ebe1');b(x+4,56,W-8,11,ink);for(let i=0;i<4;i++)b(x+6,57+i*2,W-12,1,'#5f8990')
  }
- if(town.grid){
-  for(let i=-2;i<=2;i++){
-   const x=mid+i*105+4;b(x,22,2,45,ink);line(x-4,66,x,28,ink);line(x+5,66,x+1,28,ink);
-   for(let h of [20,25]){b(x-6,h,14,2,ink);b(x-5,h-2,2,2,lit);b(x+5,h-2,2,2,lit);if(i<2)for(let j=0;j<105;j++)b(x+j,h+7*Math.sin(j*Math.PI/105),1,1,ink)}
+ // 基地按地块迭代：同一地块只保留“当前最新”的真实建筑，后继设备出现时旧建筑让位，早期没有后继时保持原貌。
+ // 每块宽度都含屋檐/烟囱；左到右的地块互不重叠。
+ function fab(x,tier){
+  const cols=['#349682','#4688b4','#925cae','#c1663c','#d6a13f'],col=cols[tier-1],clean=tier>=4;
+  const body=clean?'#dfe9e5':'#466e74';
+  b(x+2,26,40,41,ink);b(x+4,28,36,37,body);
+  b(x+2,24,40,4,ink);b(x+3,25,38,2,clean?'#f6fcf8':'#a3caca');
+  b(x+8,15,28,11,ink);b(x+10,17,24,7,col);b(x+12,19,7,3,clean?'#ffffff':'#e6f6ea');b(x+22,19,10,2,'#ffffff88');
+  b(x+7,33,12,19,ink);b(x+9,35,8,15,clean?'#bfe6e2':'#2f4b52');
+  for(let i=0;i<3;i++)b(x+10,37+i*4,6,2,i<tier-2?lit:'#4a6b70');
+  b(x+23,34,15,20,ink);b(x+25,36,11,16,'#34525a');
+  b(x+27,38,7,8,clean?'#9fe8ff':col);b(x+27,49,7,2,'#78939a');
+  b(x+22,58,16,2,ink);b(x+24,60,12,2,col);
+  if(clean)for(let i=0;i<3;i++)b(x+6+i*11,30,8,3,'#9bd8e8');
+  blinks.push([x+10,18,4,2,lit,'#2b4a50',3,tier]);
+  pulses.push([x+27,38,7,8,col,2.2,tier]);
+ }
+ function cleanroom(x){
+  b(x,28,54,39,ink);b(x+2,30,50,35,'#e3ebe7');b(x+2,30,50,3,'#fbfef9');
+  for(let i=0;i<4;i++){b(x+5+i*12,37,9,13,ink);b(x+6+i*12,38,7,11,'#8ed9e8');b(x+7+i*12,39,1,9,'#ffffff');b(x+10+i*12,44,1,4,'#ffffffaa')}
+  b(x+6,55,42,9,ink);b(x+8,57,38,5,'#c9d8d4');
+  for(let i=0;i<3;i++)b(x+12+i*12,59,7,2,'#8fd6e6');
+  b(x+18,20,18,7,ink);b(x+20,22,14,3,'#6fc8de');b(x+19,27,16,2,brass);
+  b(x+44,33,6,20,ink);b(x+45,35,4,16,'#d2ded9');b(x+46,37,2,3,'#7fffe1');
+  pulses.push([x+6,38,43,11,'#89e8ff',1.3]);
+  blinks.push([x+46,37,2,3,'#7fffe1','#2c6b72',2.4,1]);
+  movers.push(t=>{for(let i=0;i<6;i++){const p=(t*.32+i/6)%1;b(x+8+i*8,56-p*17,1,2,'#aef7ffaa')}});
+ }
+ function merack(x){
+  b(x,23,53,44,ink);b(x+2,25,49,40,'#1e3947');b(x,21,53,4,'#c7d5d9');b(x+2,26,49,2,'#4d788c');
+  b(x+10,13,12,13,ink);b(x+11,14,10,11,'#4fc6ff');b(x+13,16,6,7,'#e9fcff');b(x+15,17,2,5,'#ffffff');b(x+15,11,2,3,ink);
+  for(const dx of [3,42]){b(x+dx,40,8,27,ink);for(let i=0;i<4;i++){b(x+dx+1,42+i*6,6,4,'#355469');b(x+dx+2,43+i*6,4,2,i%2?'#74f4dc':'#ffd676')}}
+  b(x+21,29,17,35,ink);b(x+23,31,13,33,'#2c5875');
+  for(let i=0;i<4;i++){b(x+25,34+i*8,9,5,'#3d7ea3');b(x+26,35+i*8,7,3,i===0?'#b6f6ff':'#82d8f2')}
+  b(x+18,59,22,7,ink);b(x+20,60,18,5,'#0e2230');b(x+22,62,10,2,cyan);b(x+34,61,3,2,lit);
+  if(town.mecpu){b(x+6,17,4,8,ink);b(x+7,18,2,6,'#ffd676');b(x+22,17,4,8,ink);b(x+23,18,2,6,'#ffd676')}
+  pulses.push([x+11,14,10,11,'#4fc6ff',2.4]);
+  pulses.push([x+25,34,9,5,'#7fe6ff',1.7,.7]);
+  blinks.push([x+10,14,3,2,'#ffffff','#2f7ea0',3.1]);
+  blinks.push([x+34,61,3,2,lit,'#6e5526',2.2,1]);
+  movers.push(t=>{for(let i=0;i<5;i++){const p=(t*.55+i/5)%1,X=p<.5?x+22-p*22:x+11+(p-.5)*80;b(X,30,2,1,i%2?'#9ff4ff':'#ffd676')}});
+ }
+ function chem(x){
+  b(x,24,44,43,ink);b(x+2,26,40,39,'#7f9292');b(x+2,26,40,4,'#cfd9d3');
+  for(const dx of [5,24]){b(x+dx,32,14,29,ink);b(x+dx+1,33,12,27,'#568a88');b(x+dx+3,37,8,8,'#b9efd6');b(x+dx+3,37,8,1,'#ffffff');b(x+dx+2,48,10,2,'#356665');b(x+dx+2,52,10,2,'#7fd4c0')}
+  pipe(x+19,28,20);
+  b(x+36,50,6,13,ink);b(x+37,52,4,4,'#ef9628');b(x+37,58,4,2,'#7a3026');
+  b(x+4,57,30,10,ink);b(x+6,59,26,6,'#3f5a5e');
+  smoke(x+8,21);smoke(x+26,21);
+  pulses.push([x+3,29,38,1,'#8fffe0',1.1]);
+  blinks.push([x+37,52,4,4,'#ffb24a','#7a3a2a',2.8]);
+ }
+ function drill(x){
+  b(x,28,2,39,ink);b(x+44,28,2,39,ink);
+  b(x+6,26,4,41,ink);b(x+7,27,2,39,'#9fb3b7');
+  b(x+38,30,4,37,ink);b(x+39,31,2,35,'#9fb3b7');
+  for(let i=0;i<6;i++)line(x+10,30+i*6,x+38,34+i*5.5,slate);
+  line(x+10,30,x+38,34,slate);
+  b(x+17,20,14,8,ink);b(x+19,22,10,4,'#efb44a');b(x+21,18,6,2,ink);
+  b(x+22,28,4,30,ink);b(x+23,29,2,26,'#d5e0e1');
+  b(x+20,57,8,5,ink);b(x+21,58,6,3,'#c9a13c');
+  b(x+6,61,36,6,ink);b(x+8,62,32,4,'#9eb2b5');
+  b(x+2,64,44,3,'#3d555c');b(x+2,64,44,1,'#c7d5d9');
+  smoke(x+22,24);
+  pulses.push([x+22,30,4,24,'#ffd45c',4]);
+  blinks.push([x+21,18,6,2,'#ff7044','#7c3a2e',3.3]);
+  movers.push(t=>{for(let i=0;i<3;i++){const p=(t*.7+i/3)%1;b(x+22,54+p*6,4,1,'#ffffffaa')}});
+ }
+ function assembly(x){
+  b(x,44,54,23,ink);b(x+2,46,50,19,'#3d585e');b(x,41,54,4,'#cbd8d5');b(x+2,42,50,2,'#eef5ee');
+  for(let i=0;i<5;i++){b(x+3+i*10,49,8,8,ink);b(x+4+i*10,50,6,6,i%2?'#ffd676':'#74f4dc');b(x+5+i*10,51,4,2,'#ffffff88')}
+  b(x+2,60,50,2,'#22363a');b(x+4,62,46,3,'#6f888c');
+  b(x+6,33,3,11,ink);b(x+7,34,1,9,'#d6a13f');line(x+8,35,x+18,28,ink);b(x+17,27,4,3,ink);b(x+19,29,1,6,brass);
+  b(x+40,32,2,12,ink);line(x+40,34,x+32,28,ink);b(x+30,27,4,3,ink);
+  pulses.push([x+4,56,48,1,'#8fffe0',1.4]);
+  blinks.push([x+48,43,3,2,'#ff7044','#7c3a2e',2.9]);
+  movers.push(t=>{for(let i=0;i<4;i++){const X=x+4+((t*14+i*13)%46);b(X,59,5,2,i%2?'#cfd9d3':'#8fd0d4')}});
+ }
+ function molec(x){
+  b(x,22,56,45,ink);b(x+2,24,52,41,'#203a4a');b(x,20,56,4,'#c7d5d9');
+  b(x+8,12,40,12,ink);b(x+10,14,36,8,'#3f6f8e');b(x+13,16,30,4,'#b6f6ff');
+  for(const dx of [6,34]){b(x+dx,32,16,25,ink);b(x+dx+1,33,14,23,'#63c9d8');b(x+dx+3,36,10,17,'#b9f4ef');b(x+dx+6,40,4,9,'#ffffff88')}
+  for(let i=0;i<5;i++){const cx=x+9+i*9,cy=44+Math.sin(i)*4;b(cx-2,cy,5,1,'#2a6d7d');b(cx,cy-2,1,5,'#2a6d7d')}
+  b(x+48,34,6,27,ink);b(x+49,36,4,23,'#2c5875');for(let i=0;i<3;i++)b(x+50,39+i*6,2,3,i?'#74f4dc':lit);
+  b(x+22,62,14,5,ink);b(x+24,63,10,3,'#0e2230');b(x+26,64,6,1,cyan);
+  pulses.push([x+10,14,36,8,'#5fd0e8',1.5]);
+  movers.push(t=>{for(let i=0;i<4;i++){const p=(t*.4+i/4)%1;b(x+10+p*34,27,2,1,'#e8fbff')}});
+ }
+ function boiler(x,big){
+  if(big){
+   stack(x+3,46);
+   b(x,42,38,25,ink);b(x+2,44,34,21,'#687a86');for(let y=47;y<64;y+=4)b(x+3,y,32,1,'#8c9da7');
+   for(let i=0;i<4;i++)b(x+6+i*8,48,3,3,'#c2ced2');
+   b(x+40,38,12,29,ink);b(x+42,40,8,25,'#9aa9b1');b(x+42,44,8,1,brass);b(x+42,54,8,1,brass);
+   pipe(x+36,36,12);
+   b(x+12,54,10,9,ink);b(x+14,57,7,4,'#ff6a2e');
+   flames.push([x+16,64,8]);
+  }else{
+   stack(x+2,40);
+   b(x,46,34,21,ink);b(x+2,48,30,17,'#8d3f2c');for(let y=50;y<65;y+=4)b(x+3,y,28,1,'#d77d4c');b(x+2,55,30,3,'#e0a24a');
+   b(x+36,42,14,25,ink);b(x+38,44,10,21,'#b8723f');b(x+38,48,10,1,brass);b(x+38,58,10,1,brass);
+   pipe(x+34,40,8);
+   b(x+10,58,8,8,ink);b(x+12,61,5,3,'#ee582e');
+   flames.push([x+12,65,6]);
   }
  }
- // 高压塔在低压线的背后，跨谷干线留出中间的发射走廊。
- if(town.hv){
-  for(const side of [-1,1]){
-   const x=mid+side*192;
-   for(const dir of [-1,1])line(x+dir*7,64,x+dir*2,6,ink);
-   for(let i=0;i<6;i++){const y=9+i*8;line(x-2-i,y,x+3+i,y+8,ink);line(x+2+i,y,x-3-i,y+8,ink)}
-   for(const y of [5,11]){
-    b(x-12,y,25,2,ink);b(x-10,y-1,3,2,cyan);b(x+8,y-1,3,2,cyan);
-    for(let j=0;j<=92;j++)b(x+j*side,y+1+Math.sin(j*Math.PI/184)*14,1,1,ink);
+ function powerhall(x,tier){
+  const cols={1:cyan,2:'#80bff9',3:'#c39bf5',4:'#ffb066',5:'#ffe08a'},col=cols[tier];
+  if(tier<=2){
+   hall(x,42,28);
+   b(x+4,33,34,4,ink);b(x+6,34,30,2,col);
+   wheel(x+21,57,10,col);
+   if(tier===2){for(let i=0;i<3;i++){b(x+8+i*10,30,6,3,ink);b(x+9+i*10,31,4,1,'#80bff9')}}
+   else{b(x+8,30,6,3,ink);b(x+9,31,4,1,cyan)}
+  }else{
+   b(x+2,20,38,13,ink);b(x+4,22,34,9,'#3d5a62');b(x+4,22,34,2,'#c7d5d9');
+   for(let i=0;i<3;i++){b(x+6+i*11,30,8,5,ink);b(x+7+i*11,31,6,3,col)}
+   b(x+8,26,26,4,ink);b(x+10,27,22,2,col);
+   b(x,35,42,32,ink);b(x+2,37,38,28,'#4a6870');
+   for(let i=0;i<3;i++){b(x+5+i*12,42,8,16,ink);b(x+6+i*12,43,6,14,i%2?'#5f8990':'#35545b');b(x+7+i*12,45,4,3,col);b(x+7+i*12,51,4,2,lit)}
+   b(x+4,38,34,2,'#c0ebe1');b(x+2,64,38,3,ink);b(x+4,66,34,2,'#6f888c');
+   b(x+30,16,4,16,ink);b(x+29,14,6,3,ink);
+   if(tier>=4){b(x+6,18,30,3,ink);for(let i=0;i<4;i++)b(x+8+i*7,17,4,3,col)}
+   wheel(x+17,56,9,col);
+   movers.push(t=>{for(let i=0;i<3;i++){const p=(t*.6+i/3)%1;b(x+7+i*5,48+p*6,2,1,'#ffffffaa')}});
+  }
+  pulses.push([x+6,38,34,1,col,2.1]);
+  blinks.push([x+34,20,3,2,lit,'#3d5a62',3.2]);
+ }
+ function mill(x,mv){
+  if(mv){
+   hall(x,42,32);
+   b(x+4,30,34,4,ink);b(x+6,31,30,2,'#80bff9');
+   wheel(x+17,57,8,'#80bff9');wheel(x+33,57,8,'#b7dcf7');
+   blinks.push([x+8,27,4,2,'#80bff9','#2e5870',2.6]);
+  }else{
+   hall(x,42,30);
+   for(let i=0;i<3;i++)wheel(x+10+i*13,58,7,i===1?brass:'#a7c9cb');
+   if(town.sheet){
+    b(x+46,58,10,2,cyan);
+    for(let j=0;j<4;j++){b(x+46,60+j*2,10,2,ink);b(x+47,60+j*2,8,1,'#d0e4ea')}
+    pulses.push([x+48,54,6,2,lit,2.4]);
    }
   }
-  for(let j=-192;j<=192;j++)b(mid+j,6+10*Math.cos(j*Math.PI/384),1,1,ink);
-  const x=mid-105;
-  b(x,19,32,36,ink);b(x+2,21,28,33,'#544876');b(x+6,15,20,4,ink);b(x+8,16,16,2,'#b591ef');
-  for(let i=0;i<4;i++)b(x+4,23+i*5,24,3,i%2?'#9182cb':cyan);
  }
- if(town.cool){
-  const x=mid+153;
-  for(let j=0;j<30;j++){
-   const r=10+(j-9)**2/50;b(x-r,11+j,2*r,1,ink);b(x-r+1,11+j,2*r-2,1,'#92a7bd');b(x-r+3,11+j,5,1,'#dce6da');
-  }
-  b(x-12,10,24,3,ink);smoke(x-6,6);smoke(x+2,6);
+ function crane(x){
+  b(x,12,4,55,ink);b(x+1,13,2,53,brass);b(x+8,28,24,3,ink);
+  for(let i=0;i<6;i++)line(x+2,16+i*8,x+30,20+i*8,ink);
+  b(x,12,38,3,ink);b(x+1,13,36,1,brass);
+  line(x+2,15,x+30,14,ink);line(x+30,14,x+34,13,ink);
+  b(x+28,15,1,17,ink);b(x+26,31,5,3,brass);b(x+24,33,8,2,ink);
+  b(x+6,22,10,7,ink);b(x+8,23,6,4,lit);b(x+8,27,2,3,brass);
+  b(x+2,60,30,7,ink);b(x+4,62,26,4,'#6f8388');
  }
- if(town.still){
-  for(let i=0;i<2;i++){
-   const x=mid+245+i*18,y=9+i*10;
-   tank(x,61,61-y,'#678ea7');for(let j=y+4;j<52;j+=6)b(x-1,j,18,1,ink);
-   b(x+11,y+1,2,50-y,brass);b(x+3,y-4,3,3,ink);
-  }
-  pipe(mid+257,26,25);
+ function frozen(x){
+  b(x,23,25,31,ink);b(x+2,25,21,28,'#87b9cf');
+  for(let j=0;j<4;j++)b(x+3,27+j*3,19,1,cyan);
+  b(x+4,19,17,4,ink);b(x+6,20,13,2,'#e3fbff');smoke(x+9,17);
  }
- if(town.pad||town.route){
-  const x=mid-42;
+ function brick(x){
+  stack(x+2,48);stack(x+23,42);
+  b(x,33,40,34,ink);for(let j=0;j<8;j++)for(let i=0;i<4;i++)b(x+2+i*9,35+j*4,8,3,(i+j)%2?'#994432':'#be5d37');
+  for(let j of [31,42,52])b(x-2,j,44,3,ink);
+  b(x+9,53,21,14,ink);b(x+11,56,17,9,'#ff692e');b(x+14,59,11,6,lit);
+  b(x+32,42,3,25,ink);b(x+33,43,1,23,brass);
+  flames.push([x+18,65,14]);
+ }
+ function circuit(x){
+  b(x,25,23,39,ink);b(x+2,27,19,36,slate);b(x+6,20,11,5,ink);b(x+10,9,2,13,ink);
+  for(let i=0;i<4;i++)b(x+3,29+5*i,17,2,cyan);
+  blinks.push([x+10,8,2,2,'#ff6e3e','#7c2f24',3]);
+  pulses.push([x+3,29,17,2,cyan,1.8]);
+ }
+ function kiln(x){
+  stack(x+11,30);house(x,67,23,14,'#638783',true);
+  b(x+5,59,8,8,ink);b(x+6,62,6,4,'#ee582e');b(x+8,61,2,5,lit);
+  flames.push([x+8,66,6]);
+ }
+ function ebf(x,tier){
+  const coil=['#bd5834','#c76a3e','#c99a3e','#e0763b','#ffd36b'][tier]||'#bd5834';
+  b(x+6,16,28,51,ink);b(x+9,18,22,47,'#926445');b(x+12,11,16,6,ink);b(x+13,12,14,2,brass);smoke(x+17,8);
+  for(let i=0;i<4;i++){const y=20+i*7;b(x+3,y,34,6,ink);b(x+4,y+1,32,4,coil);b(x+6,y+1,27,2,tier>=3?'#ffe08a':'#ffbb4b')}
+  for(const dx of [0,35]){b(x+dx,30,5,37,ink);b(x+dx+1,31,2,35,slate)}
+  b(x+5,48,30,20,ink);b(x+8,50,24,15,slate);b(x+11,54,18,12,ink);pipe(x+28,49,21);
+  if(tier>=2){b(x+12,9,14,2,ink);for(let i=0;i<4;i++)b(x+13+i*3,8,2,2,coil)}
+  for(let i=0;i<4;i++)pulses.push([x+6,21+i*7,27,1,lit,3+i*.2]);
+  blinks.push([x+12,12,14,1,tier>=2?'#ffcf6b':lit,'#69512f',3.1]);
+  flames.push([x+20,65,14]);
+ }
+ function launch(x,rocket){
   b(x,7,3,41,ink);b(x+9,7,3,41,ink);
   for(let i=0;i<5;i++){const y=7+i*8;line(x+2,y,x+9,y+8,'#bc412b');line(x+9,y,x+2,y+8,'#bc412b');b(x,y,12,2,i%2?'#fff3db':'#cc502f')}
   for(const y of [12,26]){b(x+9,y,21,3,ink);b(x+10,y,18,1,brass)}
   b(x-1,40,50,7,ink);for(let i=0;i<8;i++)b(x+1+i*6,41,3,3,brass);
+  blinks.push([x,5,3,2,'#ff5c3a',lit,4]);
+  if(rocket){
+   const r=x+25;
+   for(let j=0;j<12;j++){const k=Math.floor(j/2);b(r-k-1,2+j,2*k+3,1,ink);b(r-k,3+j,2*k+1,1,'#e35735')}
+   b(r-6,14,13,22,ink);b(r-5,14,11,21,'#f2efe1');b(r+3,14,3,21,'#94b4c9');
+   b(r-3,16,7,6,ink);b(r-2,17,5,3,'#7ed4ee');b(r-5,25,11,3,'#d44d32');
+   for(const side of [-1,1]){const X=r+side*9;b(X-2,23,5,14,ink);b(X-1,24,3,11,'#e6e4d8');b(X-1,27,3,4,'#d75637');b(X-2,36,5,4,ink)}
+   b(r-4,36,9,4,ink);b(r-3,38,7,2,brass);
+  }
  }
- if(town.rocket||town.route){
-  const x=mid-17;
-  for(let j=0;j<12;j++){const r=Math.floor(j/2);b(x-r-1,2+j,2*r+3,1,ink);b(x-r,3+j,2*r+1,1,'#e35735')}
-  b(x-6,14,13,22,ink);b(x-5,14,11,21,'#f2efe1');b(x+3,14,3,21,'#94b4c9');
-  b(x-3,16,7,6,ink);b(x-2,17,5,3,'#7ed4ee');b(x-5,25,11,3,'#d44d32');
-  for(const side of [-1,1]){const X=x+side*9;b(X-2,23,5,14,ink);b(X-1,24,3,11,'#e6e4d8');b(X-1,27,3,4,'#d75637');b(X-2,36,5,4,ink)}
-  b(x-4,36,9,4,ink);b(x-3,38,7,2,brass);
+ // 电网画在 hills 背景层：永远在厂房之后，电线杆退到山谷两缘，高压塔避开建筑密区。
+ if(town.grid||town.hv){
+  const vg=g;g=hills.getContext('2d');
+  const edge=span/2;
+  if(town.grid){
+   const lx=mid-edge+5,rx=mid+edge-5;
+   for(const x of [lx,rx]){
+    b(x-1,21,3,45,ink);b(x-1,21,3,1,'#6e8585');
+    for(const y of [19,24]){b(x-5,y,10,2,ink);b(x-4,y-1,2,2,lit);b(x+3,y-1,2,2,lit)}
+   }
+   for(const y0 of [22,27])for(let j=0;j<=rx-lx;j++)b(lx+j,y0+7*Math.sin(j/(rx-lx)*Math.PI),1,1,ink);
+  }
+  if(town.hv){
+   const towers=[town.molec?mid-276:mid-edge+13,mid+edge-13];
+   for(const x of towers){
+    for(const dir of [-1,1])line(x+dir*6,64,x+dir*2,7,ink);
+    for(let i=0;i<6;i++){const y=10+i*8;line(x-2-i,y,x+3+i,y+8,ink);line(x+2+i,y,x-3-i,y+8,ink)}
+    for(const y of [6,12]){b(x-8,y,17,2,ink);b(x-6,y-1,3,2,cyan);b(x+4,y-1,3,2,cyan)}
+   }
+   for(let j=towers[0];j<=towers[1];j++)b(j,7+8*Math.cos((j-towers[0])/(towers[1]-towers[0])*Math.PI),1,1,ink);
+  }
+  g=vg;
  }
- if(town.freeze){
-  const x=mid+26;b(x,23,25,31,ink);b(x+2,25,21,28,'#87b9cf');
-  for(let j=0;j<4;j++)b(x+3,27+j*3,19,1,cyan);
-  b(x+4,19,17,4,ink);b(x+6,20,13,2,'#e3fbff');smoke(x+9,17);
- }
- if(town.steel){let x=mid-178;b(x,13,5,54,ink);b(x+1,14,2,52,brass);b(x-15,17,66,6,ink);for(let i=-13;i<49;i+=6)line(x+i,21,x+i+4,18,brass);line(x-14,17,x+1,9,ink);line(x+1,9,x+49,17,ink);b(x+39,22,1,14,ink);b(x+37,35,5,3,brass);b(x-10,24,12,7,ink);b(x-8,25,7,4,lit)}
- if(town.circuit){let x=mid+57;b(x,25,23,39,ink);b(x+2,27,19,36,slate);b(x+6,20,11,5,ink);b(x+10,9,2,13,ink);b(x+10,8,2,2,'#ff6e3e');for(let i=0;i<4;i++)b(x+3,29+5*i,17,2,cyan)}
- if(!town.steam){
- let x=mid-45;for(let i=0;i<19;i++){b(x-i,47+i,i*2+2,2,ink);b(x-i+2,47+i,Math.max(1,i*2-2),1,'#eba750');b(x-i+2,47+i,Math.max(i-1,1),1,'#ffe09a');if(i>7)b(x-(i-7)/2,47+i,i-6,1,ink)}line(x-2,44,x+19,67,wood);b(x+22,63,10,3,ink);b(x+24,59,6,5,'#db592c');b(x+26,57,2,6,'#ffcf52');smoke(x+25,54);
- for(let i=0;i<3;i++){b(mid+3+i*9,58-i%2*4,9,9,ink);b(mid+4+i*9,59-i%2*4,7,7,light);line(mid+4+i*9,59-i%2*4,mid+10+i*9,65-i%2*4,wood)}
+ // —— 左侧地块：L-1 分子装配器 / L1 高炉 / L2 线材→洁净室 / L3 砖炉→钻机→发射台 / L4 铁匠→锻锤 / L5 锅炉→ME 机房 ——
+ if(town.molec)molec(mid-339);
+ if(town.ebf)ebf(mid-271,town.furn);
+ if(town.clean)cleanroom(mid-221);
+ else if(town.wire){hall(mid-221,54,24);if(town.coil)for(let i=0;i<3;i++)wheel(mid-210+i*13,61,6,i===1?brass:'#dc784a')}
+ if(town.steel&&!town.wire&&!town.clean&&!town.molec)crane(mid-205);
+ if(town.pad||town.rocket||town.route)launch(mid-163,town.rocket||town.route);
+ else if(town.drill)drill(mid-160);
+ else if(town.brick&&!town.ebf)brick(mid-160);
+ if(town.hammer&&!town.assembly){b(mid-96,34,20,7,ink);b(mid-94,35,16,3,brass);b(mid-86,40,4,23,ink);wheel(mid-87,58,9,brass)}
+ else if(town.smith)house(mid-104,67,34,15,'#c76a38',true);
+ if(town.me)merack(mid-64);
+ else if(town.sboiler)boiler(mid-64,true);
+ else if(town.pboiler)boiler(mid-64,false);
+ else if(town.steam){stack(mid-63,42);pipe(mid-53,55,41);tank(mid-49,66,29,'#b96733');tank(mid-32,66,23,'#b96733');wheel(mid-55,59,8,brass);flames.push([mid-48,65,6])}
+ // 营地火堆只在真正还是初始营地时出现；有了锅炉/工作台房屋/高炉后让位给建筑，避免互相遮挡。
+ if(!town.steam&&!town.village&&!town.alloy&&!town.brick&&!town.ebf&&!town.pboiler&&!town.me){
+  let x=mid-45;for(let i=0;i<19;i++){b(x-i,47+i,i*2+2,2,ink);b(x-i+2,47+i,Math.max(1,i*2-2),1,'#eba750');b(x-i+2,47+i,Math.max(i-1,1),1,'#ffe09a');if(i>7)b(x-(i-7)/2,47+i,i-6,1,ink)}line(x-2,44,x+19,67,wood);b(x+22,63,10,3,ink);b(x+24,59,6,5,'#db592c');b(x+26,57,2,6,'#ffcf52');smoke(x+25,54);
+  for(let i=0;i<3;i++){b(mid+3+i*9,58-i%2*4,9,9,ink);b(mid+4+i*9,59-i%2*4,7,7,light);line(mid+4+i*9,59-i%2*4,mid+10+i*9,65-i%2*4,wood)}
  }
  if(town.village)house(mid-14,66,36,14,'#c05c37',true);
- if(town.kiln){stack(mid+36,30);house(mid+23,67,31,14,'#638783',true);b(mid+28,59,9,8,ink);b(mid+29,62,7,4,'#ee582e');b(mid+31,61,3,5,lit)}
- if(town.smith)house(mid-104,67,34,15,'#c76a38',true);
- if(town.steam){stack(mid-63,42);pipe(mid-53,55,41);tank(mid-49,66,29,'#b96733');tank(mid-32,66,23,'#b96733');wheel(mid-55,59,8,brass)}
- if(town.alloy){stack(mid+81,37);house(mid+56,67,41,18,'#b65234',true)}
- if(town.hammer){b(mid-96,34,20,7,ink);b(mid-94,35,16,3,brass);b(mid-86,40,4,23,ink);wheel(mid-87,58,9,brass)}
- if(town.extract){tank(mid+100,66,31,'#529591');tank(mid+117,66,25,'#529591');pipe(mid+89,48,42)}
- if(town.brick){let x=mid-151;stack(x+5,50);stack(x+19,45);b(x,32,39,35,ink);for(let j=0;j<8;j++)for(let i=0;i<4;i++)b(x+2+i*9,34+j*4,8,3,(i+j)%2?'#994432':'#be5d37');for(let j of [30,41,51])b(x-2,j,43,3,ink);b(x+9,54,21,13,ink);b(x+11,57,17,9,'#ff692e');b(x+14,60,11,6,lit);pipe(x+33,47,20)}
- if(town.grid){hall(mid+135,42,28);wheel(mid+155,57,10,cyan)}
- if(town.wire)hall(mid-224,56,24);
- if(town.coil)for(let i=0;i<3;i++)wheel(mid-212+i*13,61,6,i===1?brass:'#dc784a');
- if(town.mill){hall(mid+180,56,32);for(let i=0;i<3;i++)wheel(mid+190+i*13,59,7,'#a7c9cb')}
- if(town.sheet){b(mid+207,58,44,2,cyan);for(let j=0;j<4;j++){b(mid+224,60+j*2,29,2,ink);b(mid+225,60+j*2,27,1,'#d0e4ea')}for(let i=-3;i<=3;i++){let x=mid+i*64+16;b(x,51,1,19,ink);b(x-2,49,6,3,ink);b(x-1,50,4,2,lit)}}
- if(town.ebf){
-  const x=mid-271;
-  b(x+6,16,28,51,ink);b(x+9,18,22,47,'#926445');b(x+12,11,16,6,ink);b(x+13,12,14,2,brass);smoke(x+17,8);
-  for(let i=0;i<4;i++){const y=20+i*7;b(x+3,y,34,6,ink);b(x+4,y+1,32,4,'#bd5834');b(x+6,y+1,27,2,'#ffbb4b')}
-  for(const dx of [0,35]){b(x+dx,30,5,37,ink);b(x+dx+1,31,2,35,slate)}
-  b(x+5,48,30,20,ink);b(x+8,50,24,15,slate);b(x+11,54,18,12,ink);pipe(x+28,49,21);
- }
- if(town.mv){hall(mid+253,42,28);wheel(mid+272,57,10,'#80bff9');pipe(mid+235,43,22)}
+ // —— 右侧地块：R1 熔炉→冷冻机 / R2 合金炉→电路→电路厂 / R3 提取机→蒸馏塔→冷却塔→反应釜 / R4 蒸汽涡轮 / R5 卷板机 / R6 装配线 ——
+ if(town.freeze)frozen(mid+27);
+ else if(town.kiln&&!town.brick&&!town.ebf)kiln(mid+28);
+ if(town.circ>=1)fab(mid+56,town.circ);
+ else if(town.circuit)circuit(mid+57);
+ else if(town.alloy&&!town.brick&&!town.ebf){stack(mid+81,37);house(mid+56,67,41,18,'#b65234',true)}
+ if(town.lcr)chem(mid+103);
+ else if(town.cool){
+  const x=mid+124;
+  for(let j=0;j<30;j++){const r=10+(j-9)**2/50;b(x-r,11+j,2*r,1,ink);b(x-r+1,11+j,2*r-2,1,'#92a7bd');b(x-r+3,11+j,5,1,'#dce6da')}
+  b(x-12,10,24,3,ink);b(x-12,41,24,3,ink);smoke(x-6,6);smoke(x+2,6);
+ }else if(town.still){
+  for(let i=0;i<2;i++){const x=mid+104+i*18,y=9+i*10;tank(x,61,61-y,'#678ea7');for(let j=y+4;j<52;j+=6)b(x-1,j,18,1,ink);b(x+11,y+1,2,50-y,brass);b(x+3,y-4,3,3,ink)}
+  pipe(mid+108,27,22);
+ }else if(town.extract){tank(mid+104,66,31,'#529591');tank(mid+121,66,25,'#529591');pipe(mid+102,48,35)}
+ const pt=town.iv?5:town.ev?4:town.hv?3:town.mv?2:town.grid?1:0;
+ if(pt)powerhall(mid+152,pt);
+ if(town.mvmill)mill(mid+199,true);
+ else if(town.mill)mill(mid+199,false);
+ if(town.assembly)assembly(mid+262);
  if(town.mine){
- b(mid-270,72,540,1,'#273e35');b(mid-270,74,540,1,'#a28660');for(let i=-270;i<270;i+=6)b(mid+i,73,3,2,'#473931')}
+  const m=Math.max(60,Math.min(300,Math.floor(span/2-6)));
+  b(mid-m,72,2*m,1,'#273e35');b(mid-m,74,2*m,1,'#a28660');for(let i=-m;i<m;i+=6)b(mid+i,73,3,2,'#473931')
+ }
+
  zoom=1;seed=37;
- for(let j=0;j<10;j++){const inset=rand()*w*(w<510 ? .02 : .055);pine(j%2?inset:w-inset,87,30+rand()*43,'#183e35','#245341')}
+ // 基地铺满整个山谷（分子装配器/装配线阶段）时不再画前景松树，免得遮住两端的新厂房。
+ if(span<700)for(let j=0;j<10;j++){const inset=rand()*w*(w<510 ? .02 : .055);pine(j%2?inset:w-inset,87,30+rand()*43,'#183e35','#245341')}
  // 仅在尺寸或建设阶段改变时生成纹理，逐帧只合成图层和少量动态笔触。
  function disc(x,y,r,col){for(let j=-r;j<=r;j+=.5){const a=Math.sqrt(r*r-j*j);b(x-a,y+j,a*2+.5,.5,col)}}
- function sky(day,t,night,dusk){
+ function sky(day,t,night,dusk,look){
   // 天空分阶渐变，朝霞和晚霞在地平线附近最浓。
   const blend=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
-  const top=blend(blend([81,170,204],[108,100,157],dusk),[15,25,58],night);
-  const low=blend(blend([255,242,188],[255,166,92],dusk),[67,100,135],night);
+  let top=blend(blend([81,170,204],[108,100,157],dusk),[15,25,58],night);
+  let low=blend(blend([255,242,188],[255,166,92],dusk),[67,100,135],night);
+  if(look){const hx=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];top=blend(top,hx(look.sky[0]),.72);low=blend(low,hx(look.sky[1]),.72)}
   if(town.place)b(0,43,w,43,'rgb('+low.map(Math.round).join(',')+')');
   for(let y=0;y<45;y+=1.5)b(0,y,w,1.5,'rgb('+blend(top,low,y/42).map(Math.round).join(',')+')');
-  if(night>.05)for(const [x,y,k] of stars){
-   g.globalAlpha=night*(.68+.29*Math.sin(k+t*1.5));b(x,y,k>5?1:.5,.5,'#fff9d4');if(k>5.8)b(x,y-.5,.5,1.5,'#fffce5');
+  if(night>.05||look?.stars)for(const [x,y,k] of stars){
+   g.globalAlpha=Math.max(night,look?.stars?.6:0)*(.68+.29*Math.sin(k+t*1.5));b(x,y,k>5?1:.5,.5,'#fff9d4');if(k>5.8)b(x,y-.5,.5,1.5,'#fffce5');
   }
   const moon=day>=.5,p=(day% .5)*2,x=w*(.1+p*.8),y=29-19*Math.sin(p*Math.PI);
   g.globalAlpha=Math.min(1,p*18,(1-p)*18);const glow=moon?'#c2efff':'#ffe086';
   disc(x,y,15,glow+'20');disc(x,y,11,glow+'38');disc(x,y,moon?6:7.5,moon?'#e6f5ff':'#fff8cf');
   if(moon){disc(x+2,y-1,1.5,'#bfd6e9');disc(x-2,y+2,1,'#bfd6e9')}
-  for(const cloud of clouds){
+  if(!look?.airless)for(const cloud of clouds){
    const x=(cloud.x+t*cloud.v)%(w+95)-52,y=cloud.y;
    g.globalAlpha=(.55+.15*cloud.v)*(1-.75*night);
    b(x-5,y+1,47,1.5,'#e6f0e6');b(x+6,y+3,23,.5,'#edf6ea');
@@ -394,7 +601,7 @@ function buildValley(c,w,town){
   }
   // 山脊上空的归鸟。
   g.globalAlpha=1-night;
-  for(let i=0;i<5;i++){
+  if(!look&&!look?.airless)for(let i=0;i<5;i++){
    const x=(t*5+w*.3)%(w+50)-i*6,y=10+Math.sin(t*.35)*2+Math.abs(i-2)*2,dy=Math.sin(t*4+i);
    line(x-2,y-dy,x,y,'#425660');line(x,y,x+2,y-dy,'#425660');
   }
@@ -403,7 +610,7 @@ function buildValley(c,w,town){
  function industry(t,night,dusk){
   zoom=scale;
   if(town.mine){
-   const shift=Math.min(232,w/(2*scale)-24)*Math.sin(t*.19+.35);
+   const lim=Math.max(0,Math.min(span/2-26,w/(2*scale)-26)),shift=Math.sin(t*.19+.35)*lim;
    for(let i=-1;i<=1;i++){
     const x=mid+shift+15*i-7;
     b(x,65,14,6,ink);b(x+1,66,12,3,'#93603b');b(x+2,70,3,3,ink);b(x+10,70,3,3,ink);
@@ -434,25 +641,21 @@ function buildValley(c,w,town){
    b(x-s*.5,y-3,s,3,'#ff7926');b(x-1,y-h-1.5,2,h+1.5,'#ffdf65');
    b(x-s,y-s,s*2,s*1.4,'#ff993321');
   }
-  if(!town.steam)flame(mid-18,63,6);
-  if(town.kiln)flame(mid+32,66,6);
-  if(town.brick)flame(mid-132,65,14);
-  if(town.ebf){
-   flame(mid-251,65,14);
-   g.globalAlpha=.6+.18*Math.sin(t*3);for(let i=0;i<4;i++)b(mid-265,21+i*7,27,1,lit);g.globalAlpha=1;
-  }
-  if(town.hv)for(const side of [-1,1])b(mid+side*192-1,3,3,2,Math.sin(t*3)>0?'#ff7d41':'#9f3b35');
-  if(town.pad||town.route)b(mid-42,5,3,2,Math.sin(t*4)>0?'#ff5c3a':lit);
+  // 火堆、炉口、锅炉与反应釜都登记在 flames；旧建筑被顶替时火焰随之消失。
+  for(const [x,y,s] of flames)flame(x,y,s);
+  for(const [x,y,W,H,col,sp=3,ph=0] of pulses){g.globalAlpha=.45+.3*Math.sin(t*sp+ph);b(x,y,W,H,col)}
+  g.globalAlpha=1;
+  for(const [x,y,W,H,on,off,sp=3,ph=0] of blinks)b(x,y,W,H,Math.sin(t*sp+ph)>0?on:off);
+  for(const step of movers)step(t);
   if(town.route){
    // 沿天际线运行的通信卫星，保持火箭和地面设施可见。
    const x=mid+Math.sin(t*.09+1)*Math.min(275,w/(2*scale)-15),y=5+2*Math.cos(t*.18);
    b(x-11,y,23,1,ink);for(const i of [-11,4]){b(x+i,y-2,8,5,ink);b(x+i+1,y-1,6,3,'#678bdf');b(x+i+4,y-1,1,3,cyan)}
    b(x-2,y-2,5,5,lit);b(x-1,y-1,3,3,brass);
   }
-  if(town.circuit)b(mid+67,8,2,2,Math.sin(t*3)>0?'#ff7044':'#9d4339');
-  if(town.sheet)for(let i=-3;i<=3;i++){const x=mid+i*64+16;b(x-1,50,4,2,lit);b(x-3,49,8,7,'#ffdf7833')}
   zoom=1;
  }
+
  g=screen;
  return function paint(){
   const day=S.day||0,t=quietValley.matches?0:performance.now()/1000;
@@ -472,6 +675,20 @@ function buildValley(c,w,town){
  };
 }
 
+// orbits.js 的 11 颗星体各有独立气候与地表：只影响天空配色/星点/云雾，不写任何存档。
+const orbitScenery={
+ 火星:{sky:['#8a3f2a','#f0aa6a'],stars:false,airless:false},
+ 火卫一:{sky:['#141925','#5f544b'],stars:true,airless:true},
+ 火卫二:{sky:['#1b1822','#7d614a'],stars:true,airless:true},
+ 小行星带:{sky:['#060b1c','#253555'],stars:true,airless:true},
+ 谷神星:{sky:['#0f1626','#566573'],stars:true,airless:true},
+ 木卫二:{sky:['#12304a','#8fc6d8'],stars:true,airless:false},
+ 木卫四:{sky:['#101826','#617287'],stars:true,airless:true},
+ 罗斯128b:{sky:['#160a12','#5c1f2e'],stars:true,airless:true},
+ 木卫一:{sky:['#2b1a12','#d99a38'],stars:false,airless:false},
+ 金星:{sky:['#5f3418','#e0a24a'],stars:false,airless:false},
+ 水星:{sky:['#3d4652','#e7d3a8'],stars:true,airless:true}
+};
 // 各处地形只画入一张离屏图，逐帧叠加天气、流体与活动物件。发光物独立于暮色遮罩。
 function fieldScenery(place,w,land,screen,{b,line,pine,mountain,disc,rand,sky}){
  const mid=w/2,ink='#263d43',lit='#fff2c4',wood='#834c31',motions=[],glows=[],sin=Math.sin,cos=Math.cos;
@@ -567,7 +784,104 @@ function fieldScenery(place,w,land,screen,{b,line,pine,mountain,disc,rand,sky}){
    glows.push(t=>{for(const [x,k,p,d] of dust){const a=(k+t*7*d)%60;screen.globalAlpha=1-a/60;b(x+4*sin(t+p),y-a,1,2,'#ffd258')}screen.globalAlpha=1});
   }
  }
- if(open){
+ const look=orbitScenery[place];
+ if(open&&look){
+  // 11 颗星体各用独立地貌与活动景物：静景画入 land，活动与发光物登记到 motions/glows。
+  switch(place){
+   case '火星':{
+    for(let x=-20;x<w+60;x+=68)mountain(x,27+rand()*9,73,'#c47757','#8c4336',false);
+    terrain(62,4,'#e8a56d','#ad4e38','#7e332b');
+    for(let i=0;i<w;i++)b(rand()*w,64+rand()*15,rand()*8+2,.5,i%2?'#f3bd84':'#8a3a2c');
+    for(let x=18;x<w;x+=92+rand()*36){const h=12+rand()*12;b(x-3,66-h,7,h,'#7a352c');b(x-4,66-h-2,10,4,'#bd6b4a');b(x-1,66-h+1,2,h-2,'#d78b61')}
+    b(w*.7,17,2,2,'#ffe2b6');b(w*.86,23,1,1,'#ffe2b6');
+    motions.push(t=>{const X=(t*3+w*.3)%w;b(X-6,73,13,4,ink);b(X-4,69,9,4,'#d8d2c2');b(X-2,66,2,4,ink);b(X+2,66,3,3,'#5f9fd0');b(X-5,77,3,3,ink);b(X+2,77,3,3,ink)});
+    motions.push(t=>{for(const [x,y,p,d] of dust){const X=(x+t*16*d)%(w+30)-15;b(X,64+y*.22+4*sin(t+p),7*d+2,.6,'#ffd9a855')}});
+   }break;
+   case '火卫一':{
+    terrain(54,3,'#a89a88','#6f6157','#4c4240');
+    for(let x=22;x<w;x+=72+rand()*28){const y=61+rand()*7,r=10+rand()*9;
+     for(let j=-r;j<=r;j+=.8){const d=Math.sqrt(Math.max(0,r*r-j*j));b(x-d,y+j*.42,.5,.5,'#c1b3a0');b(x-d+1,y+j*.42+1,.5,.5,'#4e4540')}
+     b(x-6,y,r*1.2,2,'#3d3532');b(x-4,y+1,r*.9,1,'#9d8f7e');
+    }
+    motions.push(t=>{for(let i=0;i<5;i++){const X=(w*.1+i*w*.18+7*sin(t*.5+i))%w,Y=64-((t*1.2+i*12)%40);b(X,Y,5,4,'#7a6c61');b(X+1,Y,3,2,'#b1a391')}});
+   }break;
+   case '火卫二':{
+    terrain(57,3,'#d9b98c','#a37e5a','#6e523f');
+    terrain(69,5,'#e5c79b','#b48b62','#7b5c45');
+    for(let x=8;x<w;x+=52+rand()*25){const y=70+rand()*6;b(x-14,y,30,2,'#5d4534');b(x-10,y+1,24,1,'#f2d8ac');b(x-8,y-2,16,1,'#c69d70')}
+    const cx=w*.62,cy=63;
+    for(let j=-6;j<=6;j+=.8){const d=Math.sqrt(Math.max(0,36-j*j));b(cx-d,cy+j*.42,.5,.5,'#f5deb4');b(cx-d+1,cy+j*.42+1,.5,.5,'#5d4534')}
+    motions.push(t=>{for(const [x,y,p,d] of dust){const X=(x+t*9*d)%w;b(X,62+y*.16,4*d,.6,'#f7e2bd55')}});
+   }break;
+   case '小行星带':{
+    for(let i=0;i<w*.5;i++)b(rand()*w,18+rand()*42,1+rand()*2,.5,i%2?'#9fb5d955':'#c8d8f066');
+    for(let i=0;i<7;i++){const x=rand()*w,y=18+rand()*32,r=4+rand()*8;b(x-r,y-r*.6,2*r,1.4*r,'#59647d');b(x-r+1,y-r*.6+1,r*1.4,r*.7,'#8492ac')}
+    const bx=w*.62,by=55;
+    for(let j=0;j<26;j++){const a=Math.sqrt(Math.max(0,1-((j-13)/15)**2))*18+rand()*3;b(bx-a,by-13+j,2*a,1.2,j<10?'#7d879c':'#4e566b')}
+    for(let i=0;i<4;i++)crystal(bx-12+i*7,by+9,8+rand()*9,'#8fe6ff','#3b7ea8');
+    for(let i=0;i<10;i++)b(rand()*w,60+rand()*20,3+rand()*5,2+rand()*3,'#3e475c');
+    motions.push(t=>{const X=w*.3+8*sin(t*.4),Y=26+4*sin(t*.6);b(X-3,Y,6,4,ink);b(X-2,Y+1,4,2,'#d9d3c0');b(X-4,Y+2,8,1,'#e0a94f');b(X-1,Y+4,2,2,ink)});
+    motions.push(t=>{for(let i=0;i<8;i++){const X=((t*6+i*53)%(w+20))-10;b(X,44+14*sin(i*1.7),3,2,'#7f8fa8')}});
+   }break;
+   case '谷神星':{
+    terrain(60,3,'#d7dfe2','#8c8a90','#5a5862');
+    for(let x=14;x<w;x+=46+rand()*20){const y=66+rand()*8;line(x,y,x+16+rand()*12,y-6-rand()*4,'#bfeef7');line(x+8,y-2,x+10+rand()*10,y+5,'#e9fbff')}
+    for(let x=12;x<w;x+=40+rand()*28)crystal(x,68+rand()*4,8+rand()*15,'#d9f6ff','#7f9fb8');
+    const dx=w*.28;
+    b(dx-11,52,22,15,'#6c7f8c');b(dx-9,54,18,11,'#c7d5d8');b(dx-6,55,5,5,'#8fd6e6');b(dx+2,55,5,5,'#8fd6e6');b(dx-2,48,4,4,'#738b96');
+    motions.push(t=>{for(const [x,y,p,d] of dust)b((x+t*2*d)%w,56+y*.25,1,1,'#eafcff88')});
+   }break;
+   case '木卫二':{
+    terrain(58,2,'#d9f2f7','#8fc8dc','#5e9bb8');
+    for(let x=0;x<w;x+=42+rand()*26){let px=x,py=62+rand()*8;for(let j=0;j<8;j++){const nx=px+4+rand()*5,ny=py+(rand()-.5)*5;line(px,py,nx,ny,'#b06a4d');px=nx;py=ny}}
+    for(let x=20;x<w;x+=88+rand()*40){const y=60;line(x-9,y,x,y-9,'#6ba7c2');line(x+9,y,x,y-9,'#6ba7c2');b(x-9,y-4,19,4,'#47809f');
+     motions.push(t=>{for(let j=0;j<9;j++){const p=(t*.55+j/9)%1;b(x+2.5*sin(t+j*2),y-p*24,1+p*2,1+p*2,p<.6?'#e8fbffaa':'#e8fbff55')}});
+    }
+    for(let x=0;x<w;x+=6)b(x,50+3*sin(x/33),2,8,'#a4d5e4');
+    glows.push(t=>{for(let j=0;j<6;j++){screen.globalAlpha=.22+.14*sin(t+j);b(0,26+j*3,w,3,'#7fffea')}screen.globalAlpha=1});
+   }break;
+   case '木卫四':{
+    terrain(59,4,'#d3e0e6','#8d9ca9','#5c6878');
+    for(let x=15;x<w;x+=38+rand()*20){const h=13+rand()*18;b(x-3,68-h,6,h,'#9fb4c2');b(x-3,68-h,6,2,'#eef7fa');b(x+1,68-h+2,2,h-2,'#6e8194');b(x+5,68-h+8,3,h-8,'#b7c9d3')}
+    for(let x=0;x<w;x+=30+rand()*20){const y=72+rand()*7;b(x,y,18+rand()*8,1,'#5c6d7e55')}
+    motions.push(t=>{for(const [x,y,p,d] of dust){const a=(y+t*4*d)%40;screen.globalAlpha=.5-a/80;b(x,68-a,1,2,'#eaf6ff')}screen.globalAlpha=1});
+   }break;
+   case '罗斯128b':{
+    glows.push(t=>{screen.globalAlpha=.55+.12*sin(t);disc(w*.78,20,14,'#ff6a4344');disc(w*.78,20,7,'#ff9a5c');disc(w*.78,20,4,'#ffe0b0');screen.globalAlpha=1});
+    terrain(60,5,'#9a4c45','#5a262c','#33151d');
+    for(let x=14;x<w;x+=40+rand()*24){const y=67+rand()*9;line(x,y,x+12+rand()*8,y-3+rand()*6,'#ff8b4a');line(x+3,y+1,x+8,y+4,'#ffd07c')}
+    for(let x=10;x<w;x+=55+rand()*30)crystal(x,68+rand()*4,7+rand()*11,'#ff9d6a','#8a3038');
+    glows.push(t=>{for(const [x,y,p,d] of dust){const a=(y+t*5*d)%50;screen.globalAlpha=1-a/50;b(x+3*sin(t+p),66-a,1,2,'#ffb066')}screen.globalAlpha=1});
+   }break;
+   case '木卫一':{
+    terrain(56,4,'#f3d05a','#d5962f','#9a6422');
+    terrain(70,5,'#ffdf6a','#b87428','#7c4a1c');
+    for(let x=0;x<w;x+=.5){const y=74+3*sin(x/26)+rand();b(x,y,.5,12,'#ff5a1f');b(x,y,.5,2,'#ffd35c')}
+    ripple(76,10,'#ffb347',5);
+    for(let x=24;x<w;x+=80+rand()*40){const y=64+rand()*5;b(x-4,y-10,7,10,'#6c5a1f');b(x-2,y-13,3,4,'#c9b84a');
+     motions.push(t=>{for(let j=0;j<8;j++){const p=(t*.45+j/8)%1;b(x+sin(p*6+x)*4,y-12-p*24,2+4*p,2+3*p,p<.5?'#fff3b766':'#ffe08a33')}});
+    }
+    motions.push(t=>{for(const [x,y,p,d] of dust)b((x+t*10*d)%w,50+y*.3,3*d,.6,'#ffe17a55')});
+   }break;
+   case '金星':{
+    terrain(60,4,'#d9a45c','#8e5c2e','#5f3c20');
+    terrain(72,5,'#e6b96e','#7d4f28','#4b2e1a');
+    for(let x=10;x<w;x+=44+rand()*24){const y=68+rand()*8;b(x,y-4,26,6,'#5c3c24');b(x+2,y-5,20,2,'#a9763f');b(x+4,y-1,16,1,'#3a2416')}
+    motions.push(t=>{for(let j=0;j<6;j++){const X=((t*5+j*87)%(w+80))-40;b(X,30+j*5,70,3,'#ffd27a18')}});
+    glows.push(t=>{const k=sin(t*2.3)*sin(t*.7);if(k>.93){const X=w*(.3+.4*((t*.13)%1)),Y=12+8*sin(t);line(X,Y,X+5,Y+9,'#fff7d0');line(X+5,Y+9,X+2,Y+18,'#fff7d0')}});
+    motions.push(t=>{for(let i=0;i<w/6;i++)b((i*67+t*90)%w,20+((i*37+t*120)%40),.6,4,'#fff0b055')});
+   }break;
+   case '水星':{
+    terrain(58,4,'#b9b6b2','#7d7a78','#4d4a4c');
+    terrain(70,4,'#cac6bf','#8a8580','#5a5554');
+    for(let x=16;x<w;x+=42+rand()*22){const y=64+rand()*10,r=5+rand()*8;
+     for(let j=-r;j<=r;j+=.8){const d=Math.sqrt(Math.max(0,r*r-j*j));b(x-d,y+j*.45,.5,.5,'#e2ded6');b(x-d+1,y+j*.45+1,.5,.5,'#5d5858')}
+    }
+    glows.push(t=>{disc(w*.2,16,12,'#fff0b955');disc(w*.2,16,7,'#fffbe6');screen.globalAlpha=.28+.08*sin(t);b(0,54,w,20,'#ffe2a022');screen.globalAlpha=1});
+    motions.push(t=>{for(let i=0;i<4;i++){const X=(t*3+i*97)%w;b(X,72,3,2,'#4c4849');b(X+1,71,2,1,'#8d8884')}});
+   }break;
+  }
+ }else if(open){
   const snow=place==='雪山',sea=place==='海洋',river=place==='河流',salt=place==='盐湖',swamp=place==='沼泽';
   const canyon=place==='峡谷',mesa=place==='赤土高地',oil=place==='油田',desert=place==='沙漠',duskwood=place==='暮色森林',forest=place==='森林';
   const arid=desert||oil||mesa||canyon,water=sea||river||salt||swamp;
@@ -701,7 +1015,7 @@ function fieldScenery(place,w,land,screen,{b,line,pine,mountain,disc,rand,sky}){
   const day=S.day||0,t=quietValley.matches?0:performance.now()/1000,sun=sin(day*2*Math.PI);
   const night=Math.min(1,Math.max(0,.26-sun*2.6)),dusk=Math.max(0,1-Math.abs(sun)*2.5);
   valleyClock(day);
-  if(open)sky(day,t,night,dusk);
+  if(open)sky(day,t,night,dusk,look);
   screen.drawImage(land,0,0);
   for(const move of motions)move(t,night);
   if(open){

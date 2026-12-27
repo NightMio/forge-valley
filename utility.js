@@ -5,7 +5,7 @@ const bagMax=()=>2304*(1+packCount()),workPack=()=>have('工作台背包')||have
 const outdoor=['木板','木棍','棉布','空桶','燧石镐','石镐','铁镐','石铲','石斧','钓鱼竿','石剑','燧石投刀','鱼饵','爆破包'];
 const shields={木盾:1,皮盾:2,铁盾:3,钻石盾:5};
 const wideTools={采矿大锤:'镐',挖掘铲:'铲',伐木斧:'斧',铁镰刀:'手'};
-const terrestrial=z=>!['下界','末地','暮色森林','月球'].includes(z);
+const terrestrial=z=>!planetData[z]&&!['下界','末地','暮色森林','月球'].includes(z);
 const utilityNotes={
  储物抽屉:'单品专仓。在我的工厂接入一座固体自动设施，专存该产物 64 组（4,096 件）。不计入基地通用容量。',
  搬运车:'在基地打开「我的工厂」，可一次收取全部固体设施和机器暂存的产物。按余量收取，装不下的原地保留。',
@@ -63,7 +63,7 @@ function autoStore(k,q){
  return q
 }
 function accrueGen(k,g,seconds){
- const amt=S.gen[k]||0,cap=genCap(k),elapsed=(S.genT[k]||0)+seconds;
+ const amt=S.gen[k]||0,cap=genCap(k),elapsed=(S.genT[k]||0)+seconds*yieldFactor(k);
  let cycles=Math.floor((elapsed+1e-9)/g.period);const fish=k==='鱼陷阱';
  if(fish)cycles=Math.min(cycles,S.bait);
  const made=cycles*g.qty,left=autoStore(k,amt+made),lost=Math.max(0,left-cap);
@@ -72,8 +72,13 @@ function accrueGen(k,g,seconds){
 }
 function travelPlan(z){
  const a=S.place,base=land[z][0]+land[a][0]-(z!=='基地'&&a!=='基地'?2:0),opts=[[base,'步行']];
+ if(have('空域中继戒')&&[a,z].some(k=>['下界','暮色森林','末地'].includes(k)))opts.push([base*.5,'空域中继戒']);
  if(terrestrial(a)&&terrestrial(z)){
   if(S.anchors.includes(a)&&S.anchors.includes(z))opts.push([2,'旅行锚']);
+  if(have('干线铁路')&&[a,z].includes('基地')&&[a,z].some(v=>['矿洞','深层矿洞','峡谷'].includes(v)))opts.push([base/3,'干线铁路']);
+  if(bag('旅行者护符'))opts.push([base*.8,'旅行者护符']);
+  if([a,z].some(v=>['河流','海洋','沼泽'].includes(v)))for(const [n,r] of [['木船',.65],['橡胶艇',.35]])if(bag(n))opts.push([base*r,n]);
+  if(bag('星海罗盘'))opts.push([base*.55,'星海罗盘']);
   if(bag('活塞靴'))opts.push([base*.75,'活塞靴']);
   if(bag('滑翔翼')&&z==='基地'&&['峡谷','雪山','赤土高地'].includes(a))opts.push([base*.35,'滑翔翼']);
   if(bag('旅行者之靴'))opts.push([base*([a,z].some(v=>['河流','海洋','沼泽','盐湖'].includes(v))?.4:.65),'旅行者之靴']);

@@ -17,7 +17,7 @@ const tools={},packs=['挖掘背包','矿工背包'],liquids=['水桶','岩浆�
 const category=n=>wildMinerals.has(n)?1:['泥土','沙子','砂砾','黏土球','圆石','燧石','泥炭'].includes(n)?0:['铁矿','锡矿','铜矿','金矿','煤炭','红石粉','青金石','钻石','硫粉','方解石粉','石膏粉'].includes(n)?1:-1;
 function routes(n){return Object.values(sites).flat().filter(a=>a.loot[n]).sort((a,b)=>Number(!!a.mode)-Number(!!b.mode)||prob(b,n,true)-prob(a,n,true))}
 function prob(a,n,base=false){
- const focus=!base&&a.type==='镐'&&a.area!=='月球'&&S.probe&&bag('探矿棒')&&bag(S.probe)?S.probe:'';
+ const focus=!base&&a.type==='镐'&&a.area!=='月球'&&!planetData[a.area]&&S.probe&&bag('探矿棒')&&bag(S.probe)?S.probe:'';
  return (a.loot[n]||0)*(focus===n?3:1)/(Object.values(a.loot).reduce((x,y)=>x+y,0)+2*(a.loot[focus]||0))
 }
 function installField(){
@@ -31,7 +31,7 @@ function installField(){
  add('黑曜石',1,{岩浆桶:1,水桶:1},'工作台',0,0,'','浇筑');add('打火石',1,{钢锭:1,燧石:1},'工作台');build('下界门框',{黑曜石:10},'工作台');build('下界传送门',{打火石:1},'下界门框').label='点火';
  group=1;
 }
-const here=()=>S.place==='基地'&&!S.action, installed=n=>fixtures.has(n)&&!tools[n], stored=n=>S.chest[n]||0, bag=n=>have(n)-stored(n), chestMax=()=>crateCost(S.inv);
+const here=()=>S.place==='基地'&&!S.action, installed=n=>fixtures.has(n)&&!tools[n], stored=n=>S.chest[n]||0, bag=n=>have(n)-stored(n), chestMax=()=>crateCost(S.inv)+meCap();
 function capacity(){let normal=0,aux=[0,0],store=0;for(let n in S.inv){if(installed(n))continue;let i=category(n),v=bag(n)*unit(n);store+=stored(n)*unit(n);if(i<0)normal+=v;else aux[i]+=v}
  for(const t of S.tanks)if(t.box)store+=64;else normal+=64;
  let used=aux.map((v,i)=>Math.min(v,have(packs[i])?960:0));return {used,store,free:chestMax()-store,load:normal+aux[0]+aux[1]-used[0]-used[1]}}
@@ -98,14 +98,14 @@ function settle(now=Date.now()){
 // 入库采用事务：先尝试随身放置，放不下的才存箱。外出时机器只能向箱内出货。
 function receive(n,q,machine=false){if(installed(n)){put(n,q);return true}let toBag=machine&&!here()?0:Math.min(room(n),q);if((q-toBag)*unit(n)>capacity().free)return false;put(n,q);S.chest[n]=stored(n)+q-toBag;return true}
 function take(n,q){let fromBag=Math.min(q,bag(n));S.chest[n]=stored(n)-(q-fromBag);put(n,-q)}
-function change(r,k,commit){if(!here()||map[r.out]||!hasTools(r)||!Number.isInteger(k)||k<1||k>4096||k>upgradeRoom(r.out)||(uniqueBuilds.has(r.out)&&(have(r.out)||k>1)))return false;
+function change(r,k,commit){if(!here()||map[r.out]||!hasTools(r)||!Number.isInteger(k)||k<1||k>4096||r.cell&&k>meSlots()||k>upgradeRoom(r.out)||(uniqueBuilds.has(r.out)&&(have(r.out)||k>1)))return false;
  let c=costs(r,k);if(crateCost(c)>capacity().free+(boxes[r.out]||0)*k||r.out==='小背包'&&packCount()+k>4||Object.entries(c).some(([n,v])=>available(n)<v)||r.req.some(n=>tools[n]&&durability(n)<k))return false;
- const inv=S.inv,chest=S.chest,oldTanks=S.tanks;
+ const inv=S.inv,chest=S.chest,oldTanks=S.tanks,oldFluid=S.me.fluid;S.me.fluid={...oldFluid};
  S.inv={...inv};S.chest={...chest};if(oldTanks.length)S.tanks=oldTanks.map(t=>({...t}));
  for(const [n,v] of Object.entries(c))if(liquids.includes(n))drainFluid(n,v);else take(n,v);
  if(r.out==='冒险背包')receive('ULV 储罐',2*k);
  const ok=r.time||(liquids.includes(r.out)?fillFluid(r.out,true,k*r.qty):receive(r.out,k*r.qty));
- if(!commit||!ok){S.inv=inv;S.chest=chest;S.tanks=oldTanks;return !!ok}
+ if(!commit||!ok){S.inv=inv;S.chest=chest;S.tanks=oldTanks;S.me.fluid=oldFluid;return !!ok}
  for(let n of r.req)if(tools[n])wear(n,k);if(r.fire)S.heat+=(c.煤炭||0)*8-k;
  if(r.time){S.jobs.push({id:r.id,left:k,start:k,p:0,uid:++S.seq});record('投料 · '+r.out+' ×'+k*r.qty)}else{credit(r,k);record((r.label||'制作')+' · '+r.out+' +'+k*r.qty)}return true}
 function cancel(uid){if(!here())return false;let i=S.jobs.findIndex(j=>j.uid===uid);if(i<0)return false;let j=S.jobs[i],r=by[j.id],inv=S.inv,chest=S.chest;S.inv={...inv};S.chest={...chest};for(let [n,v] of Object.entries(r.cost))if(!receive(n,v*j.left)){S.inv=inv;S.chest=chest;return false}S.jobs.splice(i,1);if(r.fire)S.heat+=j.left;record('撤单 · 退回未完成的原料');return true}
@@ -123,9 +123,9 @@ function collectGen(k,limit=Infinity){
  S.gen[k]-=n;record(out==='水'?'装水 · 1 桶':'收取 · '+out+' ×'+n);return n
 }
 function springReady(){return have('无限水')>0&&S.gen.无限水>=1}
-function loadFuel(){
- const q=Math.min(32,have('煤炭')),spring=springReady();
+function loadFuel(f='煤炭'){
+ if(!Object.hasOwn(fuels,f))return false;const q=Math.min(32,have(f)),spring=springReady();
  if(!here()||!have('小型燃煤锅炉')||!q||(!spring&&!available('水桶')))return false;
- take('煤炭',q);if(spring)S.gen.无限水--;else drainFluid('水桶',1);
- S.reserve+=q*boiler().yield;record('装炉 · 煤炭 ×'+q+(spring?' / 无限水供水':' / 用水 1 桶'));return true
+ take(f,q);if(spring)S.gen.无限水--;else drainFluid('水桶',1);
+ S.reserve+=q*fuels[f]*boiler().yield;record('装炉 · '+f+' ×'+q+(spring?' / 无限水供水':' / 用水 1 桶'));return true
 }

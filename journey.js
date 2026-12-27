@@ -3,7 +3,8 @@
  function go(z){if(S.place!==z){if(!travel(z))throw Error('无法前往 '+z+' '+gate(z));trips++;end();if(dragonLock()){tab=1;render();for(let i=0;i<300;i++)strike();if(dragonLock())throw Error('龙战未解锁')}}}
  function collect(n,k){let a=routes(n).find(x=>!fieldInfo(x).error);if(!a)throw Error('无法采集 '+n+' '+routes(n).map(x=>fieldInfo(x).error));go(a.area);let want=have(n)+k;for(let j=0;j<500&&have(n)<want;j++){if(a.mode){if(!hunt(a.name,a.mode))throw Error('遭遇失败 '+n);count++;continue}if(!gather(sites[a.area].indexOf(a)))break;count++;end()}go('基地')}
  function make(n,k=1){let r=best(n);if(!act(r.id,k))throw Error('制作失败 '+n)}
- try{for(let i=0;i<9000;i++){
+ try{for(let i=0;i<36000;i++){
+ if(here()&&capacity().free>500&&capacity().load>1650)for(const n of Object.keys(S.inv))if(!installed(n)&&!tools[n]&&!liquids.includes(n)&&n!=='空桶'&&n!=='煤炭')carry(n,bag(n),true);
  let m=milestone();if(m<0){if(!window.testBranches)break;let side=sides.findIndex(g=>!done(g));if(side<0)break;m=goal=goals.length+side}let o=current();if(!report[m])report[m]=[o.r.out,count];
  let s=o.k?nextStep(plan(o.r,o.k)):null;
  if(lack()){

@@ -5,7 +5,7 @@ const sides=[],uniqueBuilds=new Set();
 function turbine(t){return t+' 蒸汽涡轮'}
 function boiler(){
  const n=have('小型燃煤锅炉'),mv=have('高压蒸汽锅炉'),hv=have('大型钢锅炉');
- return {rate:120*n+6500*mv+25000*hv,cap:16000*n+160000*mv+640000*hv+steamExtra(),yield:hv?192000:mv?48000:4800};
+ return {rate:120*n+6500*mv+25000*hv,cap:16000*n+160000*mv+640000*hv+steamExtra()+industrySteamCap(),yield:hv?192000:mv?48000:4800};
 }
 function chapter(text){sections[goals.length]=text}
 function objective(n,desc,q=1,label=''){goals.push([n,desc,q,label])}
@@ -186,7 +186,7 @@ function production(){
  objective('高压炉改装','每座中压炉装 2 只 HV 能源仓，保留低压与中压工艺。');
  objective('热钛锭','用镁还原四氯化钛，热锭还不能直接使用。',16);
  objective('真空冷冻机','给热钛锭准备真空冷却室。');
- objective('钛锭','冷却十六锭钛，完成高压时代。这里是本版终点，不建造超高压设备。',16,'真空冷却');
+ objective('钛锭','冷却十六锭钛，完成高压时代。接下来轧制钛板，迈入超高压。',16,'真空冷却');
  // 可选项目只依赖主线工艺或其他可选物品，主线不读取领取状态。
  tab('支线');
  station('暮色传送门',{钻石:1,水桶:1,原木:4,红石粉:4},'LV 蒸汽涡轮');

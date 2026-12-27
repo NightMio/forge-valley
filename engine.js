@@ -60,7 +60,7 @@ build('LV 线材轧机',{'LV 电动马达':4,双股锡线:2,基础电子电路:2
 build('LV 卷板机',{'LV 电力活塞':2,'LV 电动马达':2,双股锡线:1,基础电子电路:2,'LV 机器方块':1},'工作台',M);
 const goals=[['燧石镐','在河床和树林备料，搭起工作台。'],['熔炉','圆石和燧石组成第一座熔炉。'],['铁锤','烧出铁锭。手锤用两锭换一板。'],['小型燃煤锅炉','研磨铜锡，烧青铜，造出蒸汽源。'],['蒸汽合金炉','这台炉子能让铜锡直接变成青铜。'],['蒸汽锻造锤','用合金炉做青铜，造出更省料的锻造锤。'],['蒸汽提取机','用锻造锤造板，准备从树脂提取生橡胶。'],['砖高炉控制器','先做控制器，再砌出独立的炉体。'],['砖高炉','32 块耐火砖块围出中空炉膛。'],['钢锭','第一炉钢，铁锭与煤在炉膛内反应。',8],['基础电子电路','红合金、真空管和电阻汇合在电路板上。'],['LV 蒸汽涡轮','把蒸汽变为 32 V 低压电。不重置生产线。'],['LV 线材轧机','四台马达带动轧辊，告别手工剪线。'],['铜线','用电轧出首批铜线，留给下一台机器。',16,'轧线'],['LV 卷板机','把轧出的铜线用在马达和电路里。'],['钢板','用电把钢锭一对一压成板。',4,'卷板']];
 const SAVE='valley.workshop.v2';
-function empty(){return {version:4,structureRev:1,anchors:[],links:{},jet:0,bait:0,probe:'',tanks:[],racks:{},bins:{},claimed:[],hunt:{},dragon:0,fed:0,mode:1,place:'基地',action:null,last:'',chest:{},wear:{},inv:{},made:{},jobs:[],gen:{},genT:{},day:0,speed:1,admin:false,heat:0,steam:0,eu:0,reserve:0,total:0,log:[],stamp:Date.now(),seq:0}}
+function empty(){return {me:meEmpty(),version:4,structureRev:1,anchors:[],links:{},jet:0,bait:0,probe:'',tanks:[],racks:{},bins:{},claimed:[],hunt:{},dragon:0,fed:0,mode:1,place:'基地',action:null,last:'',chest:{},wear:{},inv:{},made:{},jobs:[],gen:{},genT:{},day:0,speed:1,admin:false,heat:0,steam:0,eu:0,reserve:0,total:0,log:[],stamp:Date.now(),seq:0}}
 let S=empty();const have=n=>S.inv[n]||0, put=(n,v)=>S.inv[n]=have(n)+v, hist=(n,l='')=>S.made[l+n]||0, done=([n,_,q=1,l=''])=>hist(n,l)>=q, milestone=()=>goals.findIndex(g=>!done(g));
 function record(txt){
  const last=S.log[0];
@@ -78,13 +78,13 @@ function maxRuns(r){let lo=0,hi=4096;while(lo<hi){let m=Math.ceil((lo+hi)/2);if(
 function act(id,k){return !!by[id]&&change(by[id],k,true)}
 // 每台设备有独立进度；先到先得，工单可同时占用多个空闲槽。
 function assign(){
- const free={},furnaces=[have('电力高炉')-have('坎塔尔线圈组'),have('坎塔尔线圈组')-have('高压炉改装'),have('高压炉改装')];
+ const free={},furnaces=furnaceSteps.map((n,i)=>have(n)-have(furnaceSteps[i+1]));
  for(const j of S.jobs){
   const r=by[j.id],m=r.req[0];j.slots??=[];let count=0;
   if(m==='电力高炉'){
    // 先用满足炉次的最低档，保证同一座炉不能在两个档位同时开工。
-   const tier=r.req.includes('高压炉改装')?2:r.req.includes('坎塔尔线圈组')?1:0;
-   for(let i=tier;i<3&&count<j.left;i++){const q=Math.min(furnaces[i],j.left-count);count+=q;furnaces[i]-=q}
+   const tier=furnaceSteps.findLastIndex(n=>r.req.includes(n));
+   for(let i=tier;i<furnaces.length&&count<j.left;i++){const q=Math.min(furnaces[i],j.left-count);count+=q;furnaces[i]-=q}
   }else{free[m]??=have(m);count=Math.min(free[m],j.left);free[m]-=count}
   while(j.slots.length<count)j.slots.push(0);j.active=count
  }
@@ -99,12 +99,24 @@ function accrue(seconds){
  }
 }
 function advance(seconds,realSeconds=seconds){accrue(realSeconds);
- const b=boiler(),eff=have('循环冷却塔')?.5:.425,buffer=have('蓄电柜')?32768:0;
+ // 调度时钟按模拟秒走，跨帧保留相位；原有工单按半秒或出料边界结算。
+ const m=S.me,network=have('ME 终端')&&m.run&&(m.orders.length||m.import||m.pump||m.fuel);
+ if(!network&&!m.ore){processJobs(seconds);return}
+ while(seconds>1e-7){const dt=Math.min(1-m.clock,seconds);processJobs(dt);seconds-=dt;m.clock+=dt;
+  if(m.clock>=1-1e-7){m.clock=0;const busy=network&&meCycle();const drilled=drillCycle();
+   if(!busy&&!drilled&&!S.jobs.length&&!m.ore&&S.eu>=32){processJobs(seconds);break}
+  }
+ }
+}
+function processJobs(seconds){
+ const b=boiler(),eff=have('循环冷却塔')?.5:.425,buffer=gridBuffer(),base=industryPower(),steam=industrySteam();
  const power=Object.fromEntries(Object.entries(grids).map(([t,v])=>[t,v*20*have(turbine(t))]));
-while(seconds>1e-7&&(S.jobs.length||S.reserve>0&&S.steam<b.cap||S.steam>0&&S.eu<buffer)){
+while(seconds>1e-7&&(S.jobs.length||(S.reserve>0||steam)&&S.steam<b.cap||(base||S.steam>0)&&S.eu<buffer)){
  assign();let dt=Math.min(.5,seconds);for(let j of S.jobs)for(let p of j.slots.slice(0,j.active))if(p<by[j.id].time-1e-7)dt=Math.min(dt,by[j.id].time-p);seconds-=dt;
+ const passive=Math.min(Math.max(0,buffer-S.eu),base*dt);S.eu+=passive;S.total+=passive;
+ const vapor=Math.min(Math.max(0,b.cap-S.steam),steam*dt);S.steam+=vapor;
  let prod=Math.max(0,Math.min(S.reserve,b.rate*dt,b.cap-S.steam));S.steam+=prod;S.reserve-=prod;
- let current={LV:0,MV:0,HV:0},moved=false;for(let j of S.jobs){let r=by[j.id],count=j.active;j.block=false;if(!count)continue;
+ let current=Object.fromEntries(Object.keys(grids).map(k=>[k,0])), moved=false;for(let j of S.jobs){let r=by[j.id],count=j.active;j.block=false;if(!count)continue;
  let work=j.slots.slice(0,count).reduce((s,p)=>s+Math.max(0,Math.min(dt,r.time-p)),0);
  if(r.rate>0){work=Math.min(work,S.steam/(20*r.rate));S.steam=Math.max(0,S.steam-work*r.rate*20)}
  if(r.rate<0){
@@ -121,7 +133,7 @@ while(seconds>1e-7&&(S.jobs.length||S.reserve>0&&S.steam<b.cap||S.steam>0&&S.eu<
   const spare=Object.keys(power).reduce((sum,t)=>sum+Math.max(0,power[t]*dt-current[t]),0);
   const charge=Math.min(buffer-S.eu,S.steam*eff,spare);S.steam=Math.max(0,S.steam-charge/eff);S.total+=charge;S.eu+=charge;if(charge>0)moved=true
  }
- S.jobs=S.jobs.filter(j=>j.left);if(!moved&&!prod)break;
+ S.jobs=S.jobs.filter(j=>j.left);if(!moved&&!prod&&!passive&&!vapor)break;
  }assign()}
 // 从目标向下展开，合并共享零件，扣除已预留和在制库存。只给建议，不执行。
 function plan(r,k){let need={},order=[],visited=new Set(),route={},tools=new Set(),heat=S.heat;

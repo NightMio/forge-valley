@@ -5,7 +5,9 @@ function partMark(p,c){
  if(c==='S'&&p.name==='砖高炉')return ['砖','#edab76'];
  if(c==='S'&&p.name==='循环冷却塔')return ['栅','#a9bfca'];
  if(c==='T'&&p.name==='高压蒸汽锅炉')return ['箱','#a7e0d9'];
- return partMarks[c]
+ if(p.name==='大型分子装配器'&&c==='P')return ['装','#78daf4'];if(p.name==='大型分子装配器'&&c==='R')return ['接','#85dfa8'];
+ if(p.name==='洁净室'&&c==='T')return ['窗','#81cef5'];if(p.name==='矿石钻机'&&c==='T')return ['钻','#ffa84f'];
+ return partMarks[c]||[p.keys[c].slice(0,1),'#91bdad']
 }
 function isometric(p,cut){
  const shown=cut||p.h,height=16*shown+10*(p.w+p.d),width=(p.w+p.d)*18;

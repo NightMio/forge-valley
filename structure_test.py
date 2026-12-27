@@ -14,12 +14,18 @@ with sync_playwright() as pw:
   old.write_bytes(subprocess.check_output(['git','show','209a89e:index.html'],cwd=p))
   page.goto(old.as_uri());assert ev((p/'journey.js').read_text('utf8'))['done']==-1
   data=ev('''()=>{put('电力高炉',2);put('戴斯矿',2);if(!act(best('戴斯锭').id,1))throw Error('旧版排单失败');assign();S.jobs[0].slots[0]=1;return JSON.stringify(S)}''')
+  old.write_bytes(subprocess.check_output(['git','show','1c565ad:index.html'],cwd=p))
+  page.goto(old.as_uri()+'?v=013');assert ev(subprocess.check_output(['git','show','1c565ad:journey.js'],cwd=p).decode())['done']==-1
+  previous=ev('''()=>{put('电力高炉',1);S.tracking='蓄电柜';S.claimed=['蓄电柜'];return JSON.stringify(S)}''')
  finally:
   old.unlink(missing_ok=True)
  page.goto((p/'trial.html').as_uri());assert not errors,errors
+ print(ev('''raw=>{const prev=JSON.parse(raw);S=readSave(raw);
+ if(goals[milestone()]?.[0]!=='钛板'||have('电力高炉')!==prev.inv.电力高炉||have('高压炉改装')!==prev.inv.高压炉改装||upgradeRoom('超高压炉改装')!==prev.inv.高压炉改装||!S.claimed.includes('蓄电柜')||S.tracking!=='蓄电柜'||S.me.orders.length||Object.keys(S.me.patterns).length)throw Error('0.1.3 升级异常');
+ return '0.1.3 通关档续接钛板、旧炉分档、已领奖、追踪与空白 ME 网络通过'}''',previous))
  print(ev('''data=>{
  S=readSave(data);let n=have('电力高炉');
- if(milestone()!==-1||n<3||have('坎塔尔线圈组')!==n||have('高压炉改装')!==n||have('HV 能源仓')||S.jobs[0].slots[0]!==1)throw Error('旧档继承');
+ if(goals[milestone()]?.[0]!=='钛板'||n<3||have('坎塔尔线圈组')!==n||have('高压炉改装')!==n||have('HV 能源仓')||S.jobs[0].slots[0]!==1)throw Error('旧档继承');
  S.steam=80000;advance(10);if(S.jobs.length||!have('戴斯锭'))throw Error('旧炉不可用');
  put('HV 能源仓',1);S=readSave(JSON.stringify(S));if(have('HV 能源仓')!==1||have('高压炉改装')!==n)throw Error('重复迁移');
  const r=best('电力高炉');for(const [k,v] of Object.entries(r.cost))put(k,v);

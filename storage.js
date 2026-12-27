@@ -10,7 +10,7 @@ function installTanks(){
  add('超级储罐 I',1,{'HV 储罐':2,不锈钢板:8,塑料板:6,基础电子电路:8},'MV 蒸汽涡轮');
 }
 const fluidName=f=>f.slice(0,-1);
-function available(n){return have(n)+(liquids.includes(n)?S.tanks.reduce((q,t)=>q+(t.f===n?t.q:0),0):0)}
+function available(n){return have(n)+(S.me.fluid[n]||0)+(liquids.includes(n)?S.tanks.reduce((q,t)=>q+(t.f===n?t.q:0),0):0)}
 function fillTarget(f,base=false){
  const t=S.tanks.find(t=>t.f===f&&(!t.box||base)&&t.q<tanks[t.n]);
  if(t)return {t,n:t.n};
@@ -40,6 +40,7 @@ function drainFluid(f,q){
  if(q)for(const t of S.tanks.filter(t=>t.f===f).sort((a,b)=>a.q-b.q)){
   const d=Math.min(t.q,q);t.q-=d;q-=d;if(!t.q)releaseTank(t);if(!q)break
  }
+ if(q){const d=Math.min(q,S.me.fluid[f]||0);if(d){S.me.fluid[f]-=d;q-=d}}
  return !q
 }
 function containerReady(f){return S.tanks.some(t=>t.f===f&&t.q<tanks[t.n])||tankNames.some(n=>have(n))||have('空桶')}

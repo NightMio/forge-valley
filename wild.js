@@ -30,7 +30,7 @@ const dragonLock=()=>S.place==='末地'&&S.dragon<300;
 function requirementsForSite(list,n){
  // 老矿点优先，其次选已开放的路径；不会把早期主线导向高阶工具或未开的维度。
  const choices=list.filter(a=>!a.mode&&(!locks[a.area]||have(locks[a.area])));
- const a=choices.find(x=>!gate(x.area)&&(!x.level||equip(x,true)))||choices.find(x=>x.level===0&&x.type!=='桶')||choices.sort((a,b)=>a.level-b.level)[0]||list.find(x=>!x.mode)||list.find(x=>!gate(x.area))||list[0];
+ const a=choices.find(x=>!gate(x.area)&&(!x.level||equip(x,true)))||choices.find(x=>x.level===0&&x.type!=='桶')||choices.sort((a,b)=>a.level-b.level)[0]||list.filter(x=>!x.mode).sort((a,b)=>land[a.area][0]-land[b.area][0])[0]||list.find(x=>!gate(x.area))||list[0];
  const req=locks[a.area]?[locks[a.area]]:[];
  if((a.type==='桶'||a.mode==='milk')&&!containerReady(n))req.push('空桶');
  if(a.level)req.push(equip(a,true)||Object.keys(tools).find(t=>tools[t].type===a.type&&tools[t].level>=a.level));
@@ -52,7 +52,7 @@ function installWild(){
  optional('','鱼骨吊坠','海钓珍珠，击败骷髅收集骨头，串成一枚海岸纪念品。',{金锭:4});
 }
 const food=()=>items.find(n=>(n.startsWith('烤')||n==='奶酪')&&bag(n));
-function shield(){return Object.keys(shields).reverse().find(n=>bag(n))}
+function shield(){return Object.keys(shields).filter(n=>bag(n)).sort((a,b)=>shields[b]-shields[a])[0]}
 function weapon(){return Object.keys(tools).filter(n=>tools[n].damage&&bag(n)).sort((a,b)=>tools[b].damage-tools[a].damage)[0]}
 function hunt(n,mode){
  if(dragonLock()||S.action||!animalsAt(S.place).includes(n))return false;
@@ -63,7 +63,7 @@ function hunt(n,mode){
  const [hp,,loot]=fauna[n],w=weapon(),pierce=mode==='shoot',bomb=mode==='bomb',knife=mode==='knife',slam=mode==='slam',guard=shield();
  if(knife&&!bag('燧石投刀')||slam&&(!guard||S.hunt[n]))return false;
  if(pierce&&(!bag('猎弓')||!bag('箭'))||bomb&&!bag('爆破包'))return false;
- let hit=knife?2:slam?shields[guard]:bomb?12:pierce?6:(w?tools[w].damage:1)+(S.fed?2:0),left=(S.hunt[n]??hp)-hit;
+ let hit=knife?2:slam?shields[guard]:bomb?12:pierce?6:(w?tools[w].damage:1)+(S.fed?have('行军药箱')?4:2:0)+(have('远征纪念碑')?5:0)+(have('营地防线')&&!S.hunt[n]?3:0),left=(S.hunt[n]??hp)-hit;
  if(left<=0){const prev=S.inv;S.inv={...prev};for(let [k,q] of Object.entries(loot))put(k,q);const ok=fits();S.inv=prev;if(!ok)return false}
  if(knife)put('燧石投刀',-1);else if(slam)wear(guard,1);else if(bomb)put('爆破包',-1);else if(pierce)put('箭',-1);else{if(w)wear(w,1);if(S.fed)S.fed--}
  if(left>0)S.hunt[n]=left;
@@ -73,7 +73,7 @@ function hunt(n,mode){
 function lootText(o){return Object.entries(o).map(([k,q])=>k+' ×'+q).join('、')}
 function faunaView(){
  const z=S.place,names=animalsAt(z),w=weapon(),meal=food();if(!names.length)return '';
- return `<div class="between wrap gap"><h3>野外遭遇</h3><small>${w||'徒手'} · 伤害 ${(tools[w]?.damage||1)+(S.fed?2:0)}${S.fed?' · 饱餐剩 '+S.fed+' 击':''}</small></div><div class="row wrap smallgap">${button('gear','制作武器','line mini')}${meal?button('meal','吃'+meal+' · 12 击 +2','line mini','',!!S.action):'<small>烤肉、烤鱼或奶酪可增强近战</small>'}</div><div class="grid smallgap">${names.map(n=>{
+ return `<div class="between wrap gap"><h3>野外遭遇</h3><small>${w||'徒手'} · 伤害 ${(tools[w]?.damage||1)+(S.fed?have('行军药箱')?4:2:0)}${have('营地防线')?' · 首击 +3':''}${S.fed?' · 饱餐剩 '+S.fed+' 击':''}</small></div><div class="row wrap smallgap">${button('gear','制作武器','line mini')}${meal?button('meal','吃'+meal+' · 12 击 +'+(have('行军药箱')?4:2),'line mini','',!!S.action):'<small>烤肉、烤鱼或奶酪可增强近战</small>'}</div><div class="grid smallgap">${names.map(n=>{
   const [hp,,loot]=fauna[n],h=S.hunt[n]||hp;
   return `<div class="site beast ${loot[pin]||pin==='牛奶桶'&&n==='牛'?'match':''}"><div class="between"><b>${icon(n,31)} ${n}</b><em>${h} / ${hp}</em></div>${bar(h,hp)}<small>${lootText(loot)}</small><div class="row wrap smallgap">${button('hit','攻击','primary mini',n,!!S.action)}${n==='牛'?button('milk',fillTarget('牛奶桶')?'挤奶 · 1 桶':'需容器和空间','line mini',n,!!S.action||!fillTarget('牛奶桶')):''}${shield()&&h===hp?button('slam','盾击 · '+shields[shield()],'line mini',n,!!S.action):''}${bag('燧石投刀')?button('knife','投刀 · 2','line mini',n,!!S.action):''}${bag('猎弓')&&bag('箭')?button('shoot','射箭','line mini',n,!!S.action):''}${bag('爆破包')?button('bomb','爆破','line mini',n,!!S.action):''}</div></div>`
  }).join('')}</div><p class="note gap">击败后出现新个体，离开本地会清空普通战斗进度。猎弓每箭 6 点，爆破包 12 点。龙战不受这些加成影响。</p>`
