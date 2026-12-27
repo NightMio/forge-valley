@@ -1,6 +1,10 @@
 let tab=0,goal=-1,sel='原木_0',count=1,cat=0,query='',stockTab=0,trail=[],lastTime=performance.now(),toastTimer,openDlg='',lastRoute='',step=null;
-const VERSION='0.2.0';
-const UPDATES=[{v:VERSION,date:'2026-12-28',title:'强导压远征与 AE 网络',items:[
+const VERSION='0.2.1';
+const UPDATES=[{v:VERSION,date:'2026-12-28',title:'山谷新貌与物品图谱',items:[
+ '基地按生产线升级，旧工坊逐步让位给新厂房。发射场、钻机和 ME 机房各有位置，厂区管廊、炉火、吊车与装配带随建设变化。',
+ '重绘全部物品、地点和生物的 64 像素图标。机器看面板、材料看形状与色泽，存储单元可按容量灯和物品、流体标志区分。',
+ '仅更新美术和显示，已有设备、工单和存档不变。']},
+{v:'0.2.0',date:'2026-12-28',title:'强导压远征与 AE 网络',items:[
  '主线延伸至 2,048 V 超高压和 8,192 V 强导压。钛板、洁净制造、量子电路与四级火箭通向强导压总成。',
  '在我的工厂打开 AE 网络。制作存储单元，编码整链，下达生产订单或维持库存；总线可收货、引水、装炉。',
  '新增 29 章主题委托，合并原包相近任务与变体。基地中的老建筑逐步让位给新厂房，不影响设备和产能。',
