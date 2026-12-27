@@ -8,8 +8,8 @@ with sync_playwright() as pw:
  page.goto(out.as_uri());print('load',errors);assert not errors
  page.set_default_timeout(3000)
  ev=page.evaluate
- assert 'v0.1.1' in page.locator('header').inner_text()
- page.locator('header [data-a=changelog]').click();t=page.locator('#modal').inner_text();assert '更新日志' in t and '开发中' in t and '0.1.1' in t;page.locator('dialog [data-a=close]').click()
+ assert 'v0.1.2' in page.locator('header').inner_text()
+ page.locator('header [data-a=changelog]').click();t=page.locator('#modal').inner_text();assert '更新日志' in t and '开发中' in t and '0.1.2' in t;page.locator('dialog [data-a=close]').click()
  assert ev('S.speed')==1
  page.select_option('#speed','60');assert ev('S.speed')==1;assert '管理员密码' in page.locator('#modal').inner_text();page.locator('dialog [data-a=close]').click()
  print(ev((p/'mining.test.js').read_text('utf8')))
@@ -50,7 +50,7 @@ with sync_playwright() as pw:
  page.get_by_text('配方册',exact=True).click();page.locator('#search').fill('铜线');page.locator('#results button').first.click();assert '铜线' in page.locator('.name').inner_text()
  page.locator('[data-a=help]').click();page.locator('dialog button[data-a=close]').click();page.locator('[data-a=power]').first.click();page.locator('dialog button[data-a=close]').click()
  print(ev('''()=>{const ok=(b,msg)=>{if(!b)throw Error(msg)};S=empty();ok(!gather(0)&&!act('原木_0',1)&&!act('煤炭_0',64)&&!travel('下界')&&!travel('末地')&&!travel('矿洞'),'解锁');
- S.place='河流';ok(!gather(1)&&!gather(2)&&!gather(3),'徒手');put('空桶',20);ok(gather(3)&&S.action.q===16,'装液上限');S.action.end=0;settle();ok(have('水桶')===16&&have('空桶')===4&&capacity().load===1028,'液体占用');discard('水桶',1,true);ok(have('空桶')===5,'倒空');
+ S.place='河流';ok(!gather(1)&&!gather(2)&&!gather(3),'徒手');put('空桶',20);ok(gather(3)&&S.action.q===1,'装液上限');S.action.end=0;settle();ok(have('水桶')===1&&have('空桶')===19&&capacity().load===83,'液体占用');discard('水桶',1,true);ok(have('空桶')===20,'倒空');
  put('燧石镐',1);S.wear.燧石镐=31;ok(gather(2),'镐');S.action.end=0;settle();ok(!have('燧石镐')&&!gather(2),'损坏');put('燧石镐',1);S.place='矿洞';S.made.熔炉=1;ok(!gather(1),'等级');put('铁镐',1);ok(fieldInfo(sites.矿洞[1]).sec<3.3,'加速');
  S=empty();put('原木',2304);S.place='森林';ok(!gather(0),'满包');discard('原木',1);ok(gather(0),'腾空');S.action.end=0;settle();ok(capacity().load===2304,'满容量');S.place='基地';ok(!carry('原木',1,true),'无箱');put('木箱',1);ok(carry('原木',3000,true)===1728&&capacity().free===0,'箱满');put('矿工背包',1);ok(room('铁矿')===room('原木')+960,'分类背包');
  S=empty();put('熔炉',2);put('煤炭',50);put('铁矿',50);ok(act('铁锭_0',3),'投料');advance(5);ok(!have('铁锭'),'不能提前出料');advance(5);ok(have('铁锭')===2,'同时两份');advance(10);ok(have('铁锭')===3,'第三份');act('铁锭_0',1);act('铁锭_0',2);advance(10);ok(have('铁锭')===5&&S.jobs.length===1,'跨工单');S.place='森林';advance(10);ok(S.jobs[0].block,'野外停机');S.place='基地';advance(.1);ok(have('铁锭')===6,'回家出料');

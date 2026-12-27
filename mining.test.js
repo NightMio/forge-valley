@@ -14,7 +14,7 @@
  ok(!S.action&&!have('燧石镐')&&capacity().load===2,'持久工具耗尽');
  start();put('原木',2302);gather(0,false,10);settle(S.action.end+60000);
  ok(!S.action&&capacity().load===2304&&S.last.includes('满'),'背包满');
- start();put('空桶',20);gather(3,false,10);end();ok(S.action.q===4,'桶数量重算');end();ok(!S.action&&have('水桶')===20,'耗尽空桶');
+ start();put('空桶',20);gather(3,false,10);end();ok(S.action.q===1&&have('水桶')===1,'一轮一桶');settle(S.action.end+30000);ok(!S.action&&have('水桶')===10&&have('空桶')===10,'十轮十桶');
  start();S.place='森林';put('铁斧',1);gather(0,true,10);settle(S.action.end+30000);
  ok(!S.action&&durability('铁斧')===250&&capacity().load===11,'徒手不切斧');
  start();gather(0);delete S.mode;delete S.action.limit;delete S.action.done;S=readSave(JSON.stringify(S),true);end();

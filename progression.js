@@ -5,7 +5,7 @@ const sides=[],uniqueBuilds=new Set();
 function turbine(t){return t+' 蒸汽涡轮'}
 function boiler(){
  const n=have('小型燃煤锅炉'),mv=have('高压蒸汽锅炉'),hv=have('大型钢锅炉');
- return {rate:120*n+6500*mv+25000*hv,cap:16000*n+160000*mv+640000*hv,yield:hv?192000:mv?48000:4800};
+ return {rate:120*n+6500*mv+25000*hv,cap:16000*n+160000*mv+640000*hv+steamExtra(),yield:hv?192000:mv?48000:4800};
 }
 function chapter(text){sections[goals.length]=text}
 function objective(n,desc,q=1,label=''){goals.push([n,desc,q,label])}
@@ -103,7 +103,7 @@ function production(){
  objective('MV 蒸汽涡轮','接入独立的 128 V 中压母线。低压涡轮保留，三档设备共用蒸汽。');
  objective('MV 搅拌机','为耐热合金和不锈钢混粉准备搅拌设备。');
  objective('MV 化学反应釜','除了制塑料，它还能从铬铁矿中还原铬。');
- objective('MV 蒸馏塔','带空桶采原油，注入储罐立即归还桶，再分馏出石脑油。');
+ objective('MV 蒸馏塔','用桶或储罐采原油，注入蒸馏塔，再分馏出石脑油。');
  objective('乙烯','石脑油和氢气经裂解生产乙烯。',6);
  objective('聚乙烯','通入氧气聚合，塑料将用于电路和绝缘。',8);
  chapter('MV · 合金与晶圆');
@@ -220,3 +220,7 @@ function production(){
 }
 production();
 installWild();
+installUtility();
+// 限建规则供配方册、工厂、百科和实际扣料共用；旧存档已有的设施不回收。
+for(const n of ['工作台','下界门框','下界传送门',...packs,...Object.keys(gens)])uniqueBuilds.add(n);
+const alreadyBuilt=n=>uniqueBuilds.has(n)&&have(n)>0;

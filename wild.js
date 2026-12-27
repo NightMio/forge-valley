@@ -32,7 +32,7 @@ function requirementsForSite(list,n){
  const choices=list.filter(a=>!a.mode&&(!locks[a.area]||have(locks[a.area])));
  const a=choices.find(x=>!gate(x.area)&&(!x.level||equip(x,true)))||choices.find(x=>x.level===0&&x.type!=='桶')||choices.sort((a,b)=>a.level-b.level)[0]||list.find(x=>!x.mode)||list.find(x=>!gate(x.area))||list[0];
  const req=locks[a.area]?[locks[a.area]]:[];
- if(a.type==='桶'||a.mode==='milk')req.push('空桶');
+ if((a.type==='桶'||a.mode==='milk')&&!containerReady(n))req.push('空桶');
  if(a.level)req.push(equip(a,true)||Object.keys(tools).find(t=>tools[t].type===a.type&&tools[t].level>=a.level));
  return req
 }
@@ -47,23 +47,25 @@ function installWild(){
  add('奶酪',3,{牛奶桶:1},'工作台');add('羊毛毯',1,{羊毛:4},'工作台');add('骨粉',3,{骨头:1},'研钵');add('肥料',4,{骨粉:1,腐肉:1},'工作台');
  add('爆破包',1,{火药:3,纸:1},'工作台');add('猎弓',1,{木棍:3,棉花:3,羽毛:1},'工作台');add('鱼骨吊坠',1,{珍珠:1,骨头:1,棉花:1},'工作台');
  optional('','钓鱼竿','用木棍和棉花制作钓竿，河流与海洋都能下钩。',{棉花:6});
- optional('','奶酪','带空桶到平原、河流或暮色森林，给牛挤奶后在工作台制作奶酪。',{皮革:4},3);
+ optional('','奶酪','带空桶或储罐到平原、河流或暮色森林，给牛挤奶后在工作台制作奶酪。',{皮革:4},3);
  optional('','羊毛毯','从羊身上取得四份羊毛，做一条旅行毯。',{原木:12});
  optional('','鱼骨吊坠','海钓珍珠，击败骷髅收集骨头，串成一枚海岸纪念品。',{金锭:4});
 }
 const food=()=>items.find(n=>(n.startsWith('烤')||n==='奶酪')&&bag(n));
+function shield(){return Object.keys(shields).reverse().find(n=>bag(n))}
 function weapon(){return Object.keys(tools).filter(n=>tools[n].damage&&bag(n)).sort((a,b)=>tools[b].damage-tools[a].damage)[0]}
 function hunt(n,mode){
  if(dragonLock()||S.action||!animalsAt(S.place).includes(n))return false;
  if(mode==='milk'){
-  if(n!=='牛'||!bag('空桶')||capacity().load>2241)return false;
-  put('空桶',-1);give(book.牛奶桶[0],1);S.last='牛奶桶 +1';record(S.last);return true
+  if(n!=='牛'||!fillFluid('牛奶桶'))return false;
+  credit(book.牛奶桶[0],1);S.last='牛奶桶 +1';record(S.last);return true
  }
- const [hp,,loot]=fauna[n],w=weapon(),pierce=mode==='shoot',bomb=mode==='bomb';
+ const [hp,,loot]=fauna[n],w=weapon(),pierce=mode==='shoot',bomb=mode==='bomb',knife=mode==='knife',slam=mode==='slam',guard=shield();
+ if(knife&&!bag('燧石投刀')||slam&&(!guard||S.hunt[n]))return false;
  if(pierce&&(!bag('猎弓')||!bag('箭'))||bomb&&!bag('爆破包'))return false;
- let hit=bomb?12:pierce?6:(w?tools[w].damage:1)+(S.fed?2:0),left=(S.hunt[n]??hp)-hit;
+ let hit=knife?2:slam?shields[guard]:bomb?12:pierce?6:(w?tools[w].damage:1)+(S.fed?2:0),left=(S.hunt[n]??hp)-hit;
  if(left<=0){const prev=S.inv;S.inv={...prev};for(let [k,q] of Object.entries(loot))put(k,q);const ok=fits();S.inv=prev;if(!ok)return false}
- if(bomb)put('爆破包',-1);else if(pierce)put('箭',-1);else{if(w)wear(w,1);if(S.fed)S.fed--}
+ if(knife)put('燧石投刀',-1);else if(slam)wear(guard,1);else if(bomb)put('爆破包',-1);else if(pierce)put('箭',-1);else{if(w)wear(w,1);if(S.fed)S.fed--}
  if(left>0)S.hunt[n]=left;
  else{delete S.hunt[n];for(const [k,q] of Object.entries(loot))give(book[k][0],q);S.last=n+' · '+lootText(loot);record(S.last)}
  return true
@@ -73,7 +75,7 @@ function faunaView(){
  const z=S.place,names=animalsAt(z),w=weapon(),meal=food();if(!names.length)return '';
  return `<div class="between wrap gap"><h3>野外遭遇</h3><small>${w||'徒手'} · 伤害 ${(tools[w]?.damage||1)+(S.fed?2:0)}${S.fed?' · 饱餐剩 '+S.fed+' 击':''}</small></div><div class="row wrap smallgap">${button('gear','制作武器','line mini')}${meal?button('meal','吃'+meal+' · 12 击 +2','line mini','',!!S.action):'<small>烤肉、烤鱼或奶酪可增强近战</small>'}</div><div class="grid smallgap">${names.map(n=>{
   const [hp,,loot]=fauna[n],h=S.hunt[n]||hp;
-  return `<div class="site beast ${loot[pin]||pin==='牛奶桶'&&n==='牛'?'match':''}"><div class="between"><b>${icon(n,31)} ${n}</b><em>${h} / ${hp}</em></div>${bar(h,hp)}<small>${lootText(loot)}</small><div class="row wrap smallgap">${button('hit','攻击','primary mini',n,!!S.action)}${n==='牛'?button('milk',bag('空桶')?'挤奶':'需空桶','line mini',n,!!S.action||!bag('空桶')):''}${bag('猎弓')&&bag('箭')?button('shoot','射箭','line mini',n,!!S.action):''}${bag('爆破包')?button('bomb','爆破','line mini',n,!!S.action):''}</div></div>`
+  return `<div class="site beast ${loot[pin]||pin==='牛奶桶'&&n==='牛'?'match':''}"><div class="between"><b>${icon(n,31)} ${n}</b><em>${h} / ${hp}</em></div>${bar(h,hp)}<small>${lootText(loot)}</small><div class="row wrap smallgap">${button('hit','攻击','primary mini',n,!!S.action)}${n==='牛'?button('milk',fillTarget('牛奶桶')?'挤奶 · 1 桶':'需容器和空间','line mini',n,!!S.action||!fillTarget('牛奶桶')):''}${shield()&&h===hp?button('slam','盾击 · '+shields[shield()],'line mini',n,!!S.action):''}${bag('燧石投刀')?button('knife','投刀 · 2','line mini',n,!!S.action):''}${bag('猎弓')&&bag('箭')?button('shoot','射箭','line mini',n,!!S.action):''}${bag('爆破包')?button('bomb','爆破','line mini',n,!!S.action):''}</div></div>`
  }).join('')}</div><p class="note gap">击败后出现新个体，离开本地会清空普通战斗进度。猎弓每箭 6 点，爆破包 12 点。龙战不受这些加成影响。</p>`
 }
 function dragonView(){return `<div class="duel"><small>末地　/　封锁中</small><h2>星砂翼龙</h2><p>浮岛的出口已封闭。每按一次攻击扣一点生命，离开页面也会记录进度。</p><strong id="hp">${300-S.dragon} / 300</strong><div class="bar"><i id="hpbar" style="width:${100-S.dragon/3}%"></i></div>${button('dragon','攻击翼龙','gold wide')}<p id="hits">已攻击 ${S.dragon} 次 · 击败后开放采集和返程</p></div>`}
@@ -85,6 +87,6 @@ function strike(){
 }
 function wildEvent(a,v){
  if(a==='meal'){if(food()&&!S.action){put(food(),-1);S.fed=12;render();persist()}return true}
- if(!['hit','milk','shoot','bomb'].includes(a))return false;
+ if(!['hit','milk','shoot','bomb','knife','slam'].includes(a))return false;
  if(!hunt(v,a))flash('请停止采集，检查随身物品或腾出空间');else{sound(a==='milk'?'collect':'hit');if(a==='milk'||!S.hunt[v])flash(S.last);render();persist()}return true
 }

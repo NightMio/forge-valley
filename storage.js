@@ -1,0 +1,109 @@
+// 空罐是可叠放的物品；有液体的罐单独记账，余量不影响负重。容量单位为桶。
+const tanks={'基础储罐':16,'ULV 储罐':32,'LV 储罐':64,'MV 储罐':128,'HV 储罐':256,'超级储罐 I':4000};
+const tankNames=Object.keys(tanks),bySize=[...tankNames].reverse();
+function installTanks(){
+ add('基础储罐',1,{玻璃:6,铁板:2},'工作台');
+ add('ULV 储罐',1,{钢板:2,铁板:2,锡板:2,小型青铜管:1},'工作台');
+ add('LV 储罐',1,{'ULV 储罐':1,'LV 电动马达':1,锡转子:1,基础电子电路:1},'LV 卷板机');
+ add('MV 储罐',1,{'LV 储罐':1,铝板:4,'MV 电动马达':1,优良电子电路:1},'LV 组装机');
+ add('HV 储罐',1,{'MV 储罐':1,不锈钢板:4,'HV 电动马达':1,高级集成电路:1},'MV 卷板机');
+ add('超级储罐 I',1,{'HV 储罐':2,不锈钢板:8,塑料板:6,基础电子电路:8},'MV 蒸汽涡轮');
+}
+const fluidName=f=>f.slice(0,-1);
+function available(n){return have(n)+(liquids.includes(n)?S.tanks.reduce((q,t)=>q+(t.f===n?t.q:0),0):0)}
+function fillTarget(f,base=false){
+ const t=S.tanks.find(t=>t.f===f&&(!t.box||base)&&t.q<tanks[t.n]);
+ if(t)return {t,n:t.n};
+ const c=capacity(),back=bagMax()-c.load;
+ for(const n of [...bySize,'空桶']){
+  if(bag(n)&&(back>=63||base&&c.free>=64))return {n,fromBox:false,box:back<63};
+  if(base&&stored(n)&&(c.free>=63||back>=64))return {n,fromBox:true,box:c.free>=63};
+ }
+}
+function fillFluid(f,base=false,qty=1){
+ while(qty){
+  const x=fillTarget(f,base);if(!x)return false;
+  let {t,n,box,fromBox}=x;
+  if(!t){
+   put(n,-1);if(fromBox)S.chest[n]--;
+   if(n==='空桶'){put(f,1);if(box)S.chest[f]=stored(f)+1;qty--;continue}
+   t={n,f,q:0,box};S.tanks.push(t)
+  }
+  const q=Math.min(qty,tanks[n]-t.q);t.q+=q;qty-=q
+ }
+ return true
+}
+function releaseTank(t){S.tanks.splice(S.tanks.indexOf(t),1);put(t.n,1);if(t.box)S.chest[t.n]=stored(t.n)+1}
+function drainFluid(f,q){
+ // 优先用普通桶、再用余量少的罐，避免一个批次拆散多个罐。
+ const b=Math.min(q,have(f));if(b){take(f,b);receive('空桶',b);q-=b}
+ if(q)for(const t of S.tanks.filter(t=>t.f===f).sort((a,b)=>a.q-b.q)){
+  const d=Math.min(t.q,q);t.q-=d;q-=d;if(!t.q)releaseTank(t);if(!q)break
+ }
+ return !q
+}
+function containerReady(f){return S.tanks.some(t=>t.f===f&&t.q<tanks[t.n])||tankNames.some(n=>have(n))||have('空桶')}
+function tankControl(i,move){
+ const t=S.tanks[i];if(!t||S.action||dragonLock())return false;
+ if(move){if(!here()||(t.box?bagMax()-capacity().load:capacity().free)<64)return false;t.box=!t.box}
+ else{if(t.box)return false;record('倒空 · '+fluidName(t.f)+' ×'+t.q);releaseTank(t)}return true
+}
+// 设施扩容。自动设施只记录总产量；工单设备另存溢出物，流体按罐隔离。
+const vaporPlants=['小型燃煤锅炉','高压蒸汽锅炉','大型钢锅炉'];
+const processFluids=new Set(['氢气','氧气','氯气','石脑油','乙烯','精炼煤油','火箭燃料','四氯化钛','冷却液']);
+const rack=k=>S.racks[k]||[],rackSize=n=>boxes[n]||tanks[n]||(n==='储物抽屉'?4096:0);
+const extraCap=k=>rack(k).reduce((q,a)=>q+rackSize(a.n),0),genCap=k=>gens[k].cap+extraCap(k);
+const steamExtra=()=>vaporPlants.reduce((s,k)=>s+1000*extraCap(k),0);
+const binUsed=k=>Object.entries(S.bins[k]||{}).reduce((s,[n,q])=>s+unit(n)*q,0);
+const binCap=k=>rack(k).reduce((q,a)=>q+(boxes[a.n]||0),0);
+function outputs(k){return Object.values(by).filter(r=>r.time&&r.req[0]===k).map(r=>r.out)}
+function fitTypes(k){
+ if(gens[k])return gens[k].out==='水'?tankNames:[...boxNames,'储物抽屉'];
+ if(vaporPlants.includes(k))return tankNames;
+ const list=outputs(k);return [...(list.some(x=>!processFluids.has(x))?boxNames:[]),...(list.some(x=>processFluids.has(x))?tankNames:[])]
+}
+function rackError(k,n,detach){
+ if(!here()||!have(k)||!fitTypes(k).includes(n))return '请回基地并检查设施';
+ if(!detach)return !have(n)?'需要'+n:boxes[n]&&capacity().free<boxes[n]?'先腾出一个基地'+n+'的空间':'';
+ if(!rack(k).some(a=>a.n===n&&!a.q))return '请先收取罐中产物';
+ if(gens[k]&&(S.gen[k]||0)>genCap(k)-rackSize(n)||vaporPlants.includes(k)&&S.steam>boiler().cap-1000*tanks[n]||!gens[k]&&boxes[n]&&binUsed(k)>binCap(k)-boxes[n])return '余量超过拆卸后的容量，请先取用';
+ return ''
+}
+function modifyRack(k,n,detach=false){
+ const error=rackError(k,n,detach);if(error)return error;
+ if(detach){
+  if(!receive(n,1))return '需要腾出空间存放容器';
+  const list=rack(k);list.splice(list.findIndex(a=>a.n===n&&!a.q),1)
+ }else{take(n,1);(S.racks[k]??=[]).push({n,q:0,f:''})}
+ record(k+(detach?' · 拆下':' · 接入')+n);return ''
+}
+function machineOutput(r){
+ const k=r.req[0],n=r.out,q=r.qty;
+ if(!rack(k).length||installed(n))return receive(n,q,true);
+ const free=(here()?room(n):0)+Math.floor(capacity().free/unit(n)),spill=Math.max(0,q-free);
+ if(!spill)return receive(n,q,true);
+ const fluid=processFluids.has(n),slots=fluid?rack(k).filter(a=>tanks[a.n]&&(!a.f||a.f===n)).sort((a,b)=>b.q-a.q):[];
+ if(fluid?slots.reduce((v,a)=>v+tanks[a.n]-a.q,0)<spill:binCap(k)-binUsed(k)<spill*unit(n))return false;
+ if(q>spill&&!receive(n,q-spill,true))return false;
+ if(fluid){let left=spill;for(const a of slots){const d=Math.min(left,tanks[a.n]-a.q);a.f=n;a.q+=d;left-=d;if(!left)break}}
+ else{const bin=S.bins[k]??={};bin[n]=(bin[n]||0)+spill}
+ return true
+}
+function withdraw(k,n){
+ if(!here()||!outputs(k).includes(n))return 0;
+ const bin=S.bins[k],fluid=processFluids.has(n),q=fluid?rack(k).reduce((s,a)=>s+(a.f===n?a.q:0),0):bin?.[n]||0;
+ const count=Math.min(q,room(n)+Math.floor(capacity().free/unit(n)));if(!count||!receive(n,count))return 0;
+ if(fluid){let left=count;for(const a of rack(k))if(a.f===n){const d=Math.min(a.q,left);left-=d;a.q-=d;if(!a.q)a.f='';if(!left)break}}
+ else{bin[n]-=count;if(!bin[n])delete bin[n]}
+ record('收取 · '+n+' ×'+count);return count
+}
+function readStorage(t,whole,ok){
+ readUtility(t,whole,ok);t.tanks??=[];t.racks??={};t.bins??={};
+ ok(Array.isArray(t.tanks)&&t.tanks.every(a=>tankNames.includes(a.n)&&liquids.includes(a.f)&&whole(a.q)&&a.q>0&&a.q<=tanks[a.n]&&typeof a.box==='boolean'));
+ for(const obj of [t.racks,t.bins])ok(typeof obj==='object'&&!Array.isArray(obj));
+ for(const [k,list] of Object.entries(t.racks)){
+  ok(items.includes(k)&&have(k)&&Array.isArray(list));const types=fitTypes(k),out=outputs(k);
+  ok(list.every(a=>types.includes(a.n)&&whole(a.q)&&(a.q?tanks[a.n]&&a.q<=tanks[a.n]&&out.includes(a.f)&&processFluids.has(a.f):a.f==='')))
+ }
+ for(const [k,bin] of Object.entries(t.bins))ok(items.includes(k)&&have(k)&&typeof bin==='object'&&!Array.isArray(bin)&&Object.entries(bin).every(([n,q])=>outputs(k).includes(n)&&!processFluids.has(n)&&whole(q))&&binUsed(k)<=binCap(k));
+}

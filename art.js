@@ -17,7 +17,17 @@ function icon(n,size=28){if(!sprites[n]){
  if(fauna[n])main=fauna[n][1];if(n==='牛奶桶')main='#fffcec';
  let dark=tone(.68),hi=tone(1.33);
  function frame(x,y,w,h,color=main){box(x,y,w,h,ink);box(x+1,y+1,w-2,h-2,color);box(x+1,y+1,w-2,1,hi);box(x+w-2,y+2,1,h-3,dark);box(x+1,y+h-2,w-2,1,dark)}
- if(/镐|铁锤|钳锉|铲|斧/.test(n)){for(let i=0;i<12;i++){box(i+2,14-i,4,4,ink);box(i+3,15-i,2,2,'#ba7440')}if(n.endsWith('镐')){for(let i=0;i<=4;i++){box(5+i*2,1+i*2,5,5,ink);box(6+i*2,2+i*2,3,3,hi)}box(3,1,5,1,ink);box(17,11,1,5,ink)}else if(n.endsWith('铲')){frame(9,2,9,9);box(10,9,3,2,main);box(14,3,3,2,cream)}else if(n.endsWith('斧')){frame(6,2,10,7);frame(11,5,7,8);box(10,5,5,3,main)}else{frame(4,2,8,7);frame(10,7,8,7);box(9,5,4,5,main)}}
+ if(boxes[n]||n==='储物抽屉'){if(n==='金箱')main='#e6b43a';frame(1,4,18,14);frame(1,3,18,6);frame(8,7,4,6,cream);if(n==='储物抽屉'){frame(2,9,16,8,'#bb7348');box(8,11,4,2,cream)}}
+ else if(n.endsWith('盾')){frame(3,2,14,12);frame(5,11,10,5);frame(8,15,4,4);box(9,4,2,11,cream);box(5,7,10,2,cream)}
+ else if(n.endsWith('靴')){for(const x of [1,10]){frame(x,3,6,13,'#934d30');frame(x,12,9,5);box(x+1,6,4,2,cream)}}
+ else if(n==='旅行锚'||n.includes('转运器')){frame(2,2,16,16);frame(5,5,10,10,'#27505a');box(7,7,6,6,n==='流体转运器'?'#6ab7fc':n==='旅行锚'?'#55e1c5':'#e79355')}
+ else if(n==='滑翔翼'){for(let j=0;j<8;j++){box(1+j,5+j,18-2*j,3,ink);box(2+j,6+j,16-2*j,1,'#e9ae67')}box(9,5,2,13,ink)}
+ else if(n==='鱼陷阱'){frame(1,4,18,12,'#4e9aa6');for(let i=3;i<18;i+=4)box(i,4,2,12,'#bf854a');box(1,9,18,2,ink)}
+ else if(n==='探矿棒'||n==='管道疏通器'||n==='铁镰刀'){for(let i=0;i<13;i++)box(2+i,16-i,2,2,'#985729');frame(9,2,9,6,n==='探矿棒'?'#76cfc0':'#da6942');if(n==='铁镰刀')box(5,2,6,3,ink)}
+ else if(n==='睡袋'){frame(5,1,10,18,'#bd5641');frame(5,1,10,6,cream);box(7,9,2,8,'#f58d5b')}
+ else if(n==='搬运车'){frame(3,2,4,15);frame(3,11,15,5);frame(5,14,5,5,ink);frame(8,4,9,8,'#a56b45')}
+ else if(/镐|铁锤|大锤|钳锉|铲|斧/.test(n)){for(let i=0;i<12;i++){box(i+2,14-i,4,4,ink);box(i+3,15-i,2,2,'#ba7440')}if(n.endsWith('镐')){for(let i=0;i<=4;i++){box(5+i*2,1+i*2,5,5,ink);box(6+i*2,2+i*2,3,3,hi)}box(3,1,5,1,ink);box(17,11,1,5,ink)}else if(n.endsWith('铲')){frame(9,2,9,9);box(10,9,3,2,main);box(14,3,3,2,cream)}else if(n.endsWith('斧')){frame(6,2,10,7);frame(11,5,7,8);box(10,5,5,3,main)}else{frame(4,2,8,7);frame(10,7,8,7);box(9,5,4,5,main)}}
+ else if(tanks[n]){frame(4,2,12,16,'#b8e4e0');frame(3,1,14,4);frame(3,15,14,4);box(6,9,8,6,'#388d9b');box(6,5,2,8,cream);for(let y=6;y<15;y+=3)box(12,y,2,1,ink);if(tanks[n]>256)box(8,1,4,3,'#ffd257')}
  else if(fauna[n]){
   if(n==='裂隙行者'||n==='熔火灵'||n==='爆裂苞兽'){
    for(let j=0;j<3;j++)frame(3+j*5,Math.abs(j-1)*4+1,5,11);
@@ -33,7 +43,7 @@ function icon(n,size=28){if(!sprites[n]){
    if(n==='盐壳蟹'||n==='月壳虫')for(let x of [0,16])for(let j=0;j<3;j++)box(x,7+4*j,4,2,dark)
   }
  }
- else if(n.endsWith('剑')){for(let i=0;i<14;i++){box(2+i,15-i,4,4,ink);box(3+i,16-i,2,2,i<4?'#ae683c':hi)}for(let i=0;i<7;i++)box(3+i,10+i,2,2,'#b07c31')}
+ else if(n.endsWith('剑')||n==='燧石投刀'){for(let i=0;i<14;i++){box(2+i,15-i,4,4,ink);box(3+i,16-i,2,2,i<4?'#ae683c':hi)}for(let i=0;i<7;i++)box(3+i,10+i,2,2,'#b07c31')}
  else if(n==='钓鱼竿'||n==='猎弓'){for(let i=0;i<15;i++)box(2+Math.floor(i*.65),16-i,2,2,'#975c2f');box(13,2,1,13,ink);box(12,13,3,4,'#c95134')}
  else if(/鱼$/.test(n)){frame(5,6,13,8,n.startsWith('烤')?'#dc8853':'#59a2be');frame(1,5,5,10);box(14,8,2,2,ink);box(9,4,4,2,dark)}
  else if(/肉$|奶酪/.test(n)){frame(2,7,15,10,n==='奶酪'?'#f6be5a':n.startsWith('烤')?'#ad643b':'#ea8875');box(5,10,6,2,cream);box(13,4,5,4,ink);box(14,5,3,3,cream)}
