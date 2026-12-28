@@ -85,10 +85,13 @@ function readSave(text,local=false){let t=JSON.parse(text),prev=S,num=x=>Number.
    const boxes=Math.max(0,Math.ceil((move*64-c.free)/1728));if(boxes)put('木箱',boxes);
    if(move)t.chest.氧气罐=stored('氧气罐')+move
   }
-  const amounts=t.gen,timers=t.genT;t.gen={};t.genT={};t.day=Number.isFinite(t.day)?((t.day%1)+1)%1:0;
+  const amounts=t.gen,timers=t.genT,phases=t.genPhase;t.gen={};t.genT={};t.genPhase={};t.day=Number.isFinite(t.day)?((t.day%1)+1)%1:0;
   for(const [k,g] of Object.entries(gens))if(have(k)){
    let v=amounts?.[k],r=timers?.[k];t.gen[k]=whole(v)?Math.min(genCap(k),v):0;
-   t.genT[k]=t.gen[k]<genCap(k)&&num(r)&&r<g.period?r:0
+   const room=t.gen[k]<genCap(k),p=phases?.[k];
+   t.genPhase[k]=room&&num(p)&&p<1?p:0;
+   // 旧档按整批计时。多产物的旧进度换成单件工时，已积满的部分在下一步到账。
+   t.genT[k]=room&&num(r)&&r<g.period*g.qty?r*(phases?1:g.qty):0
   }
   if([2,3].includes(t.version))Object.assign(t,{version:4,dragon:0,fed:0,hunt:{},claimed:[]});
   t.admin=t.admin===true;if(!t.admin)t.speed=1;

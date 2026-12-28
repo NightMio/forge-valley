@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>炉谷工坊 · 强导压远征 v0.2.4</title><style>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>炉谷工坊 · 强导压远征 v0.2.5</title><style>
 *{box-sizing:border-box}body{margin:0;background:#edece4;color:#213733;font:14px/1.55 'Microsoft YaHei UI','Microsoft YaHei',sans-serif;--ink:#203934;--mut:#65736c;--rust:#b44c27;--teal:#106c60;--line:#dfdfd3;--paper:#fffef8;--sun:#ffbe54}button,select,input{font:inherit;color:inherit}button,select{cursor:pointer}button{border:1px solid transparent;border-radius:7px;background:transparent;padding:7px 11px;font-weight:600;transition:background .12s,transform .12s}button:active:not(:disabled){transform:translateY(1px)}button:hover:not(:disabled){background:#e8ece1}button:focus-visible,select:focus-visible{outline:3px solid #ea922b;outline-offset:1px}button:disabled{cursor:default;opacity:.55}button.line,select{border:1px solid #d9dbd0;background:#fffef9;border-radius:7px}select{padding:6px 8px}b,strong,h1,h2,h3,p{margin:0}h1{font-size:21px;letter-spacing:.06em}h2{font-size:17px}h3{font-size:15px}small,.sub{font-size:12px;color:var(--mut)}.num,em{font:600 13px/1.4 Consolas,monospace;font-style:normal;font-variant-numeric:tabular-nums}.flex,.between,.row,.stack,.chip,.logo{display:flex;align-items:center;gap:9px}.between{justify-content:space-between}.wrap{flex-wrap:wrap}.stack{align-items:stretch;flex-direction:column}.grow{flex:1;min-width:0}.icon{display:inline-block;flex-shrink:0;vertical-align:middle;image-rendering:auto}.tag{font-size:12px;border-radius:5px;padding:3px 7px;display:inline-flex;align-items:center;gap:5px;background:#e2f0e5;color:#156759;font-weight:600}.test{color:#935622;background:#fff0d2}header{background:#183932;color:#fff9e8;border-bottom:3px solid #112d29}.bound{max-width:1500px;margin:auto;padding:0 3vw}header .bound{min-height:65px}header .tag{color:#f5d39b;background:#314d42;letter-spacing:1px}header button,header select{font-size:13px;color:#f3f4e9;background:#25483f;border:1px solid #426056}header button:hover:not(:disabled){background:#3d6356}header small{color:#b4cbc0}header .logo{gap:12px}.pan{background:#95caca;position:relative;height:clamp(137px,12vw,194px);overflow:hidden;box-shadow:inset 0 -2px #172d2a}.pan canvas{width:100%;height:100%;image-rendering:pixelated;display:block}.status{background:#21453c;color:#f9f5e5}.status .bound{min-height:51px;gap:30px}.status small{color:#c2d6cb}.status .num{color:#ffcf79;font-size:15px}.status button{color:#ffe8b7;border-color:#5d796e;background:#36594f;font-size:12px;padding:5px 10px}.status button:hover:not(:disabled){background:#526e5e}.light{display:inline-block;width:8px;height:8px;border-radius:2px;background:#89e1a2;box-shadow:0 0 8px #81dc9399}.board{display:grid;grid-template-columns:minmax(220px,.85fr) minmax(455px,2.08fr) minmax(255px,1.03fr);gap:16px;padding-top:18px;padding-bottom:25px;align-items:start}.panel{background:var(--paper);border:1px solid #d6d9cd;box-shadow:0 2px 1px #2744380a;border-radius:12px;overflow:hidden}.panel+.panel{margin-top:14px}.head{padding:14px 16px;border-bottom:1px solid var(--line)}.pad{padding:16px}.head button{padding:3px 6px;color:var(--teal);font-size:12px}.bar{background:#e4e6db;height:6px;overflow:hidden;border-radius:9px}.bar i{display:block;height:100%;background:#298374;border-radius:9px}.route{padding:9px;max-height:494px;overflow:auto;scrollbar-width:thin}.route button{display:flex;gap:10px;text-align:left;align-items:center;width:100%;font-size:13px;padding:10px 8px;position:relative}.route .active,.route button.active:hover{background:#ffedc6;border:1px solid #eab763;color:#7a4016}.route .checked{color:var(--teal)}.route .later{color:#707970}.route .key{font:600 12px Consolas;color:#7b897d;width:20px;text-align:center}.route .checked .key{color:var(--teal)}.route .active .key{color:#95541c}.route .num{font-size:11px}.route .section{padding:8px 8px 3px;font-size:11px;color:#78867e;letter-spacing:2px}.tabs{display:flex;align-items:stretch;gap:5px;border-bottom:1px solid var(--line);padding:0 13px;background:#f7f7ef}.tabs button{padding:13px 12px;font-size:14px;border-radius:0;border:0;border-bottom:3px solid transparent;color:#64716c}.tabs button.sel{border-color:var(--teal);color:var(--teal)}.main{padding:18px 20px}.titleart{display:grid;place-items:center;width:64px;height:64px;border:1px solid #e1dec7;background:#f5f0dc;border-radius:10px;flex-shrink:0}.name{font-size:23px;letter-spacing:.02em;line-height:1.3}.gap{margin-top:14px}.accent{color:var(--teal)}.rust{color:var(--rust)}.desc{color:#64716b;font-size:13px;margin-top:5px}.primary,.primary:hover:not(:disabled){background:var(--teal);color:white;border-color:#0d594f;box-shadow:0 2px #104c43}.primary:hover:not(:disabled){background:#188274}.gold,.gold:hover:not(:disabled){background:var(--sun);border-color:#e4a138;color:#38260d;box-shadow:0 2px #b87427;padding:10px 16px;min-height:42px}.gold:hover:not(:disabled){background:#ffd07c}.guide{background:#214a40;color:#fffef4;border-radius:9px;padding:15px 16px;margin-top:16px}.guide small{color:#b6d4c6}.guide .icon{background:#fffee318;border-radius:6px}.guide .tag{background:#3d6559;color:#e4f2e9}.guide h2{font-size:18px}.guide .action{margin:10px 0 4px;display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}.guide .line2{font-size:12px;color:#d7e4da;margin-top:8px}.guide button.link{color:#ffdc98;padding:0 3px;font-size:12px}.guide button.link:hover{background:#386356}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.mat{display:flex;gap:8px;align-items:center;text-align:left;min-height:47px;border-color:var(--line);background:#fffef9;padding:7px 10px;font-size:13px}.mat .num{white-space:nowrap}.muted{color:var(--mut)}.ok{color:var(--teal)}.okbg{background:#f0f7ee;border-color:#cddfce}.tool{font-size:12px;padding:5px 7px;border:1px solid var(--line);display:inline-flex;align-items:center;gap:5px}.miniline{border-top:1px dashed #dadbce;margin-top:15px;padding-top:13px}.inventory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:9px;gap:5px;max-height:320px;overflow:auto;scrollbar-width:thin}.stock{border:1px solid #e5e6da;background:#f9faf2;display:flex;text-align:left;align-items:center;gap:6px;padding:7px 5px;position:relative;font-size:12px}.stock .num{display:block;color:#237064}.empty{padding:15px 12px;display:flex;gap:10px;align-items:center;color:#78857c;font-size:13px}.job{padding:11px 13px;border-bottom:1px solid var(--line);font-size:13px}.job button{padding:3px 7px;font-size:12px}.job .bar{margin:6px 0}.notice{padding:12px;border:1px solid #e6d2a9;background:#fff5dc;border-radius:8px;color:#764920}.note{font-size:12px;line-height:1.8}.footer{font-size:12px;color:#6a786e;padding-bottom:25px}.options button{font-size:12px;padding:6px 9px;border-color:var(--line)}.options button.on{background:#d9ecdf;border-color:#7cb3a2;color:#145b50}input{width:100%;border-radius:6px;padding:10px;border:1px solid #cfd4c8;background:#fffdf8;outline-color:var(--teal)}dialog{width:min(560px,94vw);background:var(--paper);color:inherit;padding:0;border:0;border-radius:12px;box-shadow:0 24px 120px #0d2f2988;max-height:88vh}dialog::backdrop{background:#0b292576;backdrop-filter:blur(2px)}dialog .head{position:sticky;top:0;background:#fafbf3;z-index:2}dialog p+ p,dialog h3{margin-top:12px}dialog p{color:#53635d}.mini{font-size:12px;padding:4px 8px}.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:5;pointer-events:none;background:#173b33;color:#fffef1;padding:10px 18px;border-radius:9px;box-shadow:0 3px 10px #0002;opacity:0;transition:opacity .2s}.toast.show{opacity:1}.joblist{max-height:245px;overflow:auto}.wide{width:100%}.world{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.world button{padding:11px 5px;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:3px}.world .icon{margin-bottom:4px}.slots{display:flex;gap:12px;flex-wrap:wrap}.layer{display:grid;grid-template-columns:repeat(3,14px);gap:1px}.layer i{height:14px;background:#af6142;border:2px outset #d99165}.layer i.hole{background:#263f38;border:1px solid #152e2a}.layer i.ctrl{background:#efb340;border-color:#ffce70}.crumb{padding:3px 6px;font-size:12px;color:#337568}.smallgap{margin-top:8px}.guide .gold{font-size:14px}.log{padding:12px 15px;font-size:12px;color:#627568;line-height:2}.log div:first-child{color:#1a6152;font-weight:bold}.row .tag{white-space:nowrap}
 @media(min-width:1501px){.bound{padding-left:30px;padding-right:30px}}@media(max-width:1100px){.bound{padding-left:15px;padding-right:15px}.board{gap:10px;grid-template-columns:200px minmax(414px,1fr) 228px}.main{padding:14px}.status .bound{gap:14px}.stock{gap:3px}.stock .icon{width:22px;height:22px}.route button{gap:6px}.tabs button{padding:13px 9px}}@media(max-width:900px){.board{grid-template-columns:minmax(0,1fr) 245px}.left{grid-column:1/-1}.left .head{padding:8px 12px}.route{display:flex;gap:5px;padding:6px;overflow:auto}.route button{white-space:nowrap;min-width:max-content;padding:7px}.route .section,.left .legend,.res-hide{display:none}.pan{height:120px}.status .bound{flex-wrap:wrap;padding-top:8px;padding-bottom:8px;gap:6px 15px}.status .num{font-size:13px}header .bound{flex-wrap:wrap;gap:5px;padding-top:9px;padding-bottom:9px}header .logo{gap:7px}h1{font-size:18px}}@media(max-width:700px){.bound{padding-left:10px;padding-right:10px}.board{display:flex;flex-direction:column;align-items:stretch;padding-top:10px}.pan{height:104px}.main{padding:13px}.tabs{gap:2px;padding:0 4px}.tabs button{flex:1;padding:12px 3px;font-size:13px}.name{font-size:20px}.guide{padding:12px}.guide .gold{padding:9px 10px}.guide h2{font-size:16px}.mat{padding:6px;gap:5px;flex-wrap:wrap}.mat .icon{width:24px;height:24px}.inventory{grid-template-columns:repeat(3,minmax(0,1fr))}.status .bound{font-size:12px}.titleart{width:52px;height:52px}.footer{flex-wrap:wrap}.status .grow{display:none}header .row{gap:4px}header select,header button{font-size:12px;padding:5px 7px}.options{gap:4px;flex-wrap:wrap}.head{padding:11px}.toast{width:max-content;max-width:90vw}.route .icon{width:21px;height:21px}.guide .action{gap:7px}.guide .action button.gold{flex-grow:1}.tag{font-size:11px}}
 .pack{padding:9px 14px 0;font-size:13px}.pack em{font-size:12px}.mapgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.mapgrid button{background:#f6f6ed;text-align:left;border:1px solid var(--line);border-left:5px solid var(--zone);padding:9px}.mapgrid small{font-weight:400}.mapgrid button.local{background:#dff0e6}.mapgrid button.locked{color:#777d78;background:#ebece6}.mapgrid button.picked{outline:2px solid var(--zone);outline-offset:-2px}.site{padding:12px;border:1px solid var(--line);border-radius:8px;margin-top:9px;background:#fafbf5;font-size:13px}.mapgrid button.match,.site.match{background:#fff2cf;border-color:#cc9345}.site .flex{gap:4px}.site button{font-size:13px}.fieldstatus{background:#214a40;color:#fff8de;border-radius:9px;padding:12px 14px;margin:12px 0}.fieldstatus .bar{margin-top:7px;background:#496a5c}.fieldstatus i{background:#ffc860}.joblist{overflow-y:auto;scrollbar-gutter:stable;max-height:280px;overscroll-behavior:contain}.job{min-height:80px}.job b{font-size:12px}.job .progress{white-space:nowrap}.joblist::-webkit-scrollbar{width:13px}.joblist::-webkit-scrollbar-thumb{background:#7e9c90;border-radius:10px;border:3px solid #f4f5ed}.joblist::-webkit-scrollbar-track{background:#f4f5ed}.stock .num{font-size:12px}@media(max-width:580px){.mapgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.site .between{flex-wrap:wrap}.mapgrid button{padding:7px}.site button{font-size:12px}.site{padding:10px}}
@@ -252,14 +252,14 @@ dialog ul{margin:8px 0 16px;padding-left:20px;color:#4d5d57}dialog li{margin:5px
 .filterline{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}.filterline input{flex:1 1 145px;width:0;min-width:120px}.filterline select,#meOre,#meQty{background:var(--paper);border:1px solid var(--line);border-radius:7px;color:var(--ink);padding:7px;font:inherit}#meQty{width:96px}.meState{background:#17463f;color:#fffdf5;border-radius:10px;padding:14px;margin:14px 0}.meStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));font-size:13px;color:#d7f0e4;gap:4px;margin-top:12px}.meState button{color:white;border-color:#87a397;background:#28544c}summary{cursor:pointer}#meList .mat{font-size:13px;overflow-wrap:anywhere}
 
 </style><body>
-<header><div class="bound between"><div class="logo"><span id="mark"></span><h1>炉谷工坊</h1><span class="tag">v0.2.4 · 开发中</span></div><div class="row"><small id="saved" class="res-hide"></small><select aria-label="模拟速度" id="speed"><option value="1">原速 ×1</option><option value="10">工厂 ×10</option><option value="60">工厂 ×60</option><option value="600">工厂 ×600</option></select><button data-book="" title="右键物品可直达词条">工坊百科</button><button data-a="audio">♫ 声音</button><button data-a="changelog">更新日志</button><button data-a="help">玩法说明</button><button data-a="files">存档</button></div></div></header>
+<header><div class="bound between"><div class="logo"><span id="mark"></span><h1>炉谷工坊</h1><span class="tag">v0.2.5 · 开发中</span></div><div class="row"><small id="saved" class="res-hide"></small><select aria-label="模拟速度" id="speed"><option value="1">原速 ×1</option><option value="10">工厂 ×10</option><option value="60">工厂 ×60</option><option value="600">工厂 ×600</option></select><button data-book="" title="右键物品可直达词条">工坊百科</button><button data-a="audio">♫ 声音</button><button data-a="changelog">更新日志</button><button data-a="help">玩法说明</button><button data-a="files">存档</button></div></div></header>
 <div class="pan"><canvas id="valley" role="img" aria-label="山谷工厂，随建设进度扩张，昼夜交替"></canvas><div class="clock" title="山谷时间 · 现实 20 分钟一昼夜，不受工厂倍率影响"><span id="valleyPeriod"></span><time id="valleyTime" aria-label="山谷时间"></time></div></div>
 <div class="status"><div class="bound row">
  <div id="location"><span>当前地点 · <b id="place"></b></span><small id="activity"></small><button data-a="stop" hidden>停止采集</button><button data-a="home" hidden>回到基地</button><button data-a="pearl" data-v="基地" hidden>瞬回基地 · 珍珠 −1</button></div>
  <div id="meters"></div>
 </div></div>
 <div class="bound board"><aside class="left"><div class="panel" id="routebox"></div><div class="panel legend"><div class="head between"><h3>工坊日志</h3><button data-a="log">全部 ›</button></div><div id="logs" class="log"></div></div></aside><main class="panel"><div class="tabs" id="tabs"></div><div class="main" id="center"></div></main><aside><div class="panel"><div class="head between"><h2>生产队列 <small id="jobsN"></small></h2><button data-a="power">锅炉房 ›</button></div><div id="jobs"><div id="pause"></div><div class="joblist" id="queue"></div></div></div><div class="panel"><div class="head between"><h2>随身与仓储</h2><div id="stockTabs" class="row"></div></div><div id="stock"></div></div></aside></div>
-<div class="bound between footer"><span>炉谷工坊　/　强导压远征　　v0.2.4 开发中　　独立玩法原型 · 配方选摘自本机 GTNH 2.9.3</span><span class="row"><button data-a="changelog">更新日志</button><button data-a="data">配方依据与简化项 ↗</button></span></div><dialog id="modal"></dialog>
+<div class="bound between footer"><span>炉谷工坊　/　强导压远征　　v0.2.5 开发中　　独立玩法原型 · 配方选摘自本机 GTNH 2.9.3</span><span class="row"><button data-a="changelog">更新日志</button><button data-a="data">配方依据与简化项 ↗</button></span></div><dialog id="modal"></dialog>
 <dialog id="wiki" aria-label="工坊百科">
  <div class="whead between"><div class="row"><h2>工坊百科</h2><small>右键物品，直接查阅对应词条</small></div><div class="row"><button data-w="search">目录</button><button data-w="back">‹ 返回</button><button data-w="close">关闭 ×</button></div></div>
  <div id="wside"><input id="wquery" type="search" placeholder="查物品、地点、生物" aria-label="搜索百科"><div class="row"><select id="wgroup" aria-label="筛选分类"></select><small id="wcount"></small></div><div id="wlist"></div></div>
@@ -319,8 +319,45 @@ function tankControl(i,move){
 // 设施扩容。自动设施只记录总产量；工单设备另存溢出物，流体按罐隔离。
 const vaporPlants=['小型燃煤锅炉','高压蒸汽锅炉','大型钢锅炉'];
 const processFluids=new Set(['氢气','氧气','氯气','石脑油','乙烯','精炼煤油','火箭燃料','四氯化钛','冷却液']);
-const rack=k=>S.racks[k]||[],rackSize=n=>boxes[n]||tanks[n]||(n==='储物抽屉'?4096:0);
-const extraCap=k=>rack(k).reduce((q,a)=>q+rackSize(a.n),0),genCap=k=>gens[k].cap+extraCap(k);
+// 2.9.3 的抽屉升级为五槽加法；空抽屉按一倍算，装入第一枚后不额外加一。
+const drawerBase=4096,drawerSlots=5,drawerMods={};
+function installDrawers(){
+ // 对照 StorageDrawers 2.2.31 的 GTNH 注册。矿点、工具及板杆加工沿用本作简化工艺。
+ add('钢螺丝',4,{钢杆:1},'钳锉套件');add('金杆',1,{金锭:1},'钳锉套件');
+ add('抽屉升级模板',1,{储物抽屉:1,活塞:1,钢螺丝:4},'工作台|钳锉套件');
+ machineStep('LV','抽屉升级模板',1,{储物抽屉:1,活塞:1},'LV 组装机',60,16,'装配');
+ utilityNotes.抽屉升级模板='升级件的空白框架，每枚升级消耗 3 个模板。不是可复用的压印工装。用 LV 组装机可省去钢螺丝。';
+ machineStep('MV','钽板',2,{钽铁矿:4},'MV 卷板机',8,96,'精炼轧板');
+ const cores=['铁板','青铜板','钢板','铝板','钽板','不锈钢板','钛板'];
+ for(const [i,m] of ['铁','金','黑曜石','钻石','绿宝石','红宝石','坦桑石'].entries()){
+  const n=m+'抽屉升级',mult=2**(i+1),plate=m+'板',rod=m+'杆';
+  if(i>=2){
+   if(i===2)add(plate,1,{黑曜石:2},'铁锤');
+   else machineStep('MV',plate,2,{[m]:2,淡水:1},'MV 切割机',5,64,'切板');
+   add(rod,1,{[m]:1},'钳锉套件')
+  }
+  const c={抽屉升级模板:3,[plate]:4,[rod]:1};c[cores[i]]=(c[cores[i]]||0)+1;
+  add(n,1,c,'工作台');drawerMods[n]=mult;
+  utilityNotes[n]=`装入储物抽屉的一个升级槽，倍率 ×${mult}。单枚容量 ${(mult*drawerBase).toLocaleString('en-US')} 件，最多装 5 枚，可混装、可拆回。无需前一级升级。`
+ }
+}
+const drawerMult=(mods=[])=>mods.reduce((s,n)=>s+drawerMods[n],0)||1;
+const rack=k=>S.racks[k]||[],rackSize=(n,mods)=>boxes[n]||tanks[n]||(n==='储物抽屉'?drawerBase*drawerMult(mods):0);
+const extraCap=k=>rack(k).reduce((q,a)=>q+rackSize(a.n,a.mods),0),genBase=k=>gens[k].cap*Math.max(1,have(k)),genCap=k=>genBase(k)+extraCap(k);
+function changeDrawer(k,i,n,remove=false){
+ const a=rack(k)[i];if(!here()||!have(k)||a?.n!=='储物抽屉'||!Object.hasOwn(drawerMods,n))return '请回基地并检查抽屉';
+ const mods=[...(a.mods||[])];
+ if(remove){
+  const pos=mods.indexOf(n);if(pos<0)return '尚未安装';mods.splice(pos,1);
+  const remaining=genCap(k)-drawerBase*(drawerMult(a.mods)-drawerMult(mods));
+  if(S.gen[k]>remaining)return '请先取出 '+fmt(S.gen[k]-remaining)+' 件产物再拆卸';
+  if(!receive(n,1))return '请腾出空间存放拆下的升级'
+ }else{
+  if(mods.length>=drawerSlots)return '五个升级槽已满';if(!meFree(n))return '需要可用的'+n;
+  take(n,1);mods.push(n)
+ }
+ a.mods=mods;record(k+' · '+(remove?'拆回':'安装')+n);return ''
+}
 const steamExtra=()=>vaporPlants.reduce((s,k)=>s+1000*extraCap(k),0);
 const binUsed=k=>Object.entries(S.bins[k]||{}).reduce((s,[n,q])=>s+unit(n)*q,0);
 const binCap=k=>rack(k).reduce((q,a)=>q+(boxes[a.n]||0),0);
@@ -333,7 +370,7 @@ function fitTypes(k){
 function rackError(k,n,detach){
  if(!here()||!have(k)||!fitTypes(k).includes(n))return '请回基地并检查设施';
  if(!detach)return !meFree(n)?'需要'+n:boxes[n]&&capacity().free<boxes[n]?'先腾出一个基地'+n+'的空间':'';
- if(!rack(k).some(a=>a.n===n&&!a.q))return '请先收取罐中产物';
+ if(!rack(k).some(a=>a.n===n&&!a.q&&!a.mods?.length))return n==='储物抽屉'?'请先拆回抽屉中的升级':'请先收取罐中产物';
  if(gens[k]&&(S.gen[k]||0)>genCap(k)-rackSize(n)||vaporPlants.includes(k)&&S.steam>boiler().cap-1000*tanks[n]||!gens[k]&&boxes[n]&&binUsed(k)>binCap(k)-boxes[n])return '余量超过拆卸后的容量，请先取用';
  return ''
 }
@@ -341,7 +378,7 @@ function modifyRack(k,n,detach=false){
  const error=rackError(k,n,detach);if(error)return error;
  if(detach){
   if(!receive(n,1))return '需要腾出空间存放容器';
-  const list=rack(k);list.splice(list.findIndex(a=>a.n===n&&!a.q),1)
+  const list=rack(k);list.splice(list.findIndex(a=>a.n===n&&!a.q&&!a.mods?.length),1)
  }else{take(n,1);(S.racks[k]??=[]).push({n,q:0,f:''})}
  record(k+(detach?' · 拆下':' · 接入')+n);return ''
 }
@@ -371,6 +408,7 @@ function readStorage(t,whole,ok){
  for(const obj of [t.racks,t.bins])ok(typeof obj==='object'&&!Array.isArray(obj));
  for(const [k,list] of Object.entries(t.racks)){
   ok(items.includes(k)&&have(k)&&Array.isArray(list));const types=fitTypes(k),out=outputs(k);
+  for(const a of list)if(a.mods!==undefined)ok(a.n==='储物抽屉'&&Array.isArray(a.mods)&&a.mods.length<=drawerSlots&&a.mods.every(n=>typeof n==='string'&&Object.hasOwn(drawerMods,n)));
   ok(list.every(a=>types.includes(a.n)&&whole(a.q)&&(a.q?tanks[a.n]&&a.q<=tanks[a.n]&&out.includes(a.f)&&processFluids.has(a.f):a.f==='')))
  }
  for(const [k,bin] of Object.entries(t.bins))ok(items.includes(k)&&have(k)&&typeof bin==='object'&&!Array.isArray(bin)&&Object.entries(bin).every(([n,q])=>outputs(k).includes(n)&&!processFluids.has(n)&&whole(q))&&binUsed(k)<=binCap(k));
@@ -632,6 +670,12 @@ for(const [route,ps] of Object.entries(orbits))for(const z of ps){
 ore('月球','背面钨矿',6,{白钨矿:7,钼矿:3},5);ore('月球','石墨夹层',6,{石墨矿:7,月岩:3},4);
 ore('晶洞','赛特斯晶簇',5,{赛特斯石英:8,充能赛特斯石英:2},3.5);ore('月球','坠落的陨石核心',6,{陨石核心:6,陨铁:4});
 for(const z of [...Object.keys(planetData),'月球','晶洞'])for(const s of sites[z])if(s.type==='镐')for(const n of Object.keys(s.loot))wildMinerals.add(n);
+// 抽屉材料在赛特斯晶簇和暮色猎物之后追加，旧存档按下标恢复采集。
+ore('晶洞','绿柱石晶簇',5,{绿宝石:5,石英晶体:3,青金石:2},5);
+ore('雪山','钽铁矿带',5,{钽铁矿:6,铁矿:4},5);
+ore('暮色森林','红宝石矿脉',5,{红宝石:5,铬铁矿:3,金矿:2},5);
+ore('晶洞','蓝紫晶脉',6,{坦桑石:4,红宝石:2,石英晶体:4},6);
+for(const n of ['钽铁矿','绿宝石','红宝石','坦桑石'])wildMinerals.add(n);
 
 // 便利物品与旅行装备。配料和现实秒数按本作节奏折算，不占用主线目标。
 const boxes={木箱:1728,铜箱:2880,铁箱:3456,钢箱:4608,金箱:5184},boxNames=Object.keys(boxes);
@@ -642,7 +686,7 @@ const shields={木盾:1,皮盾:2,铁盾:3,钻石盾:5};
 const wideTools={采矿大锤:'镐',挖掘铲:'铲',伐木斧:'斧',铁镰刀:'手'};
 const terrestrial=z=>!planetData[z]&&!['下界','末地','暮色森林','月球'].includes(z);
 const utilityNotes={
- 储物抽屉:'单品专仓。在我的工厂接入一座固体自动设施，专存该产物 64 组（4,096 件）。不计入基地通用容量。',
+ 储物抽屉:'单品专仓。在「我的工厂 → 扩容」接入固体生产设施。基础 4,096 件，点「升级」装入最多 5 枚，倍率相加，单抽屉最多 2,621,440 件。不占用基地箱子。',
  搬运车:'在基地打开「我的工厂」，可一次收取全部固体设施和机器暂存的产物。按余量收取，装不下的原地保留。',
  管道疏通器:'工单机器的外接罐可排掉 1 份指定流体，释放被占用的存储。操作不可撤销。',
  小背包:'增加 36 组（2,304）通用随身容量。与工作台背包、冒险背包合计最多 4 个。',
@@ -666,6 +710,7 @@ function installUtility(){
   build(n,{[prev]:1,[mat]:8},'工作台');utilityNotes[n]=`基地或设施通用箱，容量 ${boxes[n]/64} 组（${boxes[n].toLocaleString('en-US')} 件）。升级保留库存，接入设施后不再占用基地仓位。`
  }
  add('储物抽屉',1,{木板:8,木棍:4},'工作台');add('搬运车',1,{铁杆:2,铁板:2,橡胶片:2},'工作台');add('管道疏通器',1,{木棍:2,橡胶片:2},'工作台');
+ installDrawers();
  add('物品转运器',1,{漏斗:1,末影珍珠:1,优良电子电路:1},'MV 蒸汽涡轮');add('流体转运器',1,{青铜管:2,末影珍珠:1,优良电子电路:1},'MV 蒸汽涡轮');
  group=groups.indexOf('行装');build('小背包',{鞣制皮革:2,棉布:4,钢杆:2},'工作台');build('工作台背包',{小背包:1,木板:4,铁板:2},'工作台');
  build('冒险背包',{工作台背包:1,睡袋:1,塑料板:4,'ULV 储罐':2},'MV 蒸汽涡轮');
@@ -697,13 +742,25 @@ function autoStore(k,q){
  if(q<before)transferRevision++;
  return q
 }
+// 一种设施只有一份进度。每步 20 毫秒，用百分之一秒记工，1.5 倍加成也能整算。
+const genHz=50,genWork=(k,n=have(k))=>n*yieldFactor(k)*gens[k].qty;
+const genRate=(k,n=have(k))=>genWork(k,n)/gens[k].period;
+function nextGen(k,g){
+ const ticks=Math.max(1,Math.ceil((g.period-(S.genT[k]||0))*genHz/genWork(k)-1e-9));
+ return (ticks-(S.genPhase[k]||0))/genHz
+}
 function accrueGen(k,g,seconds){
- const amt=S.gen[k]||0,cap=genCap(k),elapsed=(S.genT[k]||0)+seconds*yieldFactor(k);
- let cycles=Math.floor((elapsed+1e-9)/g.period);const fish=k==='鱼陷阱';
- if(fish)cycles=Math.min(cycles,S.bait);
- const made=cycles*g.qty,left=autoStore(k,amt+made),lost=Math.max(0,left-cap);
- S.gen[k]=left-lost;if(fish)S.bait-=made-lost;
- S.genT[k]=S.gen[k]===cap||fish&&!S.bait?0:Math.max(0,elapsed-cycles*g.period)
+ const phase=(S.genPhase[k]||0)+seconds*genHz,steps=Math.floor(phase+1e-9);
+ S.genPhase[k]=Math.max(0,phase-steps);if(!steps)return;
+ const amt=S.gen[k]||0,cap=genCap(k),fish=k==='鱼陷阱';
+ // 消除秒与百分秒互转的浮点尾差，旧档仍可保留不足百分秒的原进度。
+ const prev=(S.genT[k]||0)*100,base=Math.abs(prev-Math.round(prev))<1e-8?Math.round(prev):prev;
+ const work=base+steps*(100/genHz)*genWork(k),cost=g.period*100;
+ const units=Math.floor((work+1e-7)/cost),made=fish?Math.min(units,S.bait):units;
+ const left=autoStore(k,amt+made),lost=Math.max(0,left-cap);
+ S.gen[k]=Math.min(cap,left);if(fish)S.bait-=made-lost;
+ if(S.gen[k]===cap||fish&&!S.bait){S.genT[k]=0;S.genPhase[k]=0}
+ else S.genT[k]=Math.max(0,work-units*cost)/100
 }
 function travelPlan(z){
  const a=S.place,base=land[z][0]+land[a][0]-(z!=='基地'&&a!=='基地'?2:0),opts=[[base,'步行']];
@@ -892,7 +949,7 @@ build('LV 线材轧机',{'LV 电动马达':4,双股锡线:2,基础电子电路:2
 build('LV 卷板机',{'LV 电力活塞':2,'LV 电动马达':2,双股锡线:1,基础电子电路:2,'LV 机器方块':1},'工作台',M);
 const goals=[['燧石镐','在河床和树林备料，搭起工作台。'],['熔炉','圆石和燧石组成第一座熔炉。'],['铁锤','烧出铁锭。手锤用两锭换一板。'],['小型燃煤锅炉','研磨铜锡，烧青铜，造出蒸汽源。'],['蒸汽合金炉','这台炉子能让铜锡直接变成青铜。'],['蒸汽锻造锤','用合金炉做青铜，造出更省料的锻造锤。'],['蒸汽提取机','用锻造锤造板，准备从树脂提取生橡胶。'],['砖高炉控制器','先做控制器，再砌出独立的炉体。'],['砖高炉','32 块耐火砖块围出中空炉膛。'],['钢锭','第一炉钢，铁锭与煤在炉膛内反应。',8],['基础电子电路','红合金、真空管和电阻汇合在电路板上。'],['LV 蒸汽涡轮','把蒸汽变为 32 V 低压电。不重置生产线。'],['LV 线材轧机','四台马达带动轧辊，告别手工剪线。'],['铜线','用电轧出首批铜线，留给下一台机器。',16,'轧线'],['LV 卷板机','把轧出的铜线用在马达和电路里。'],['钢板','用电把钢锭一对一压成板。',4,'卷板']];
 const SAVE='valley.workshop.v2';
-function empty(){return {me:meEmpty(),version:4,structureRev:1,jigRev:1,anchors:[],links:{},jet:0,bait:0,probe:'',tanks:[],racks:{},bins:{},claimed:[],hunt:{},dragon:0,fed:0,mode:1,place:'基地',action:null,last:'',chest:{},wear:{},inv:{},made:{},jobs:[],gen:{},genT:{},day:0,speed:1,admin:false,heat:0,steam:0,eu:0,reserve:0,total:0,log:[],stamp:Date.now(),seq:0}}
+function empty(){return {me:meEmpty(),version:4,structureRev:1,jigRev:1,anchors:[],links:{},jet:0,bait:0,probe:'',tanks:[],racks:{},bins:{},claimed:[],hunt:{},dragon:0,fed:0,mode:1,place:'基地',action:null,last:'',chest:{},wear:{},inv:{},made:{},jobs:[],gen:{},genT:{},genPhase:{},day:0,speed:1,admin:false,heat:0,steam:0,eu:0,reserve:0,total:0,log:[],stamp:Date.now(),seq:0}}
 let S=empty();const have=n=>S.inv[n]||0, put=(n,v)=>S.inv[n]=have(n)+v, hist=(n,l='')=>S.made[l+n]||0, done=([n,_,q=1,l=''])=>hist(n,l)>=q, milestone=()=>goals.findIndex(g=>!done(g));
 function record(txt){
  const last=S.log[0];
@@ -947,7 +1004,7 @@ function advance(seconds,realSeconds=seconds){
    // 不会再有可用资源时一次跳过空转时间；有产能时等下一次设施出料。
    const charging=S.eu<gridBuffer()&&(industryPower()||(S.reserve||industrySteam()||S.steam)&&Object.keys(grids).some(t=>have(turbine(t))));
    if(!charging){let wait=Infinity;
-    if(ratio)for(const [k,g] of active)if((S.gen[k]||0)<genCap(k)&&(k!=='鱼陷阱'||S.bait))wait=Math.min(wait,(g.period-(S.genT[k]||0))/yieldFactor(k)/ratio);
+    if(ratio)for(const [k,g] of active)if((S.gen[k]||0)<genCap(k)&&(k!=='鱼陷阱'||S.bait))wait=Math.min(wait,nextGen(k,g)/ratio);
     const skip=Math.min(Math.floor(seconds),Math.ceil(wait-1e-7)-1);
     if(skip>0){step(skip);seconds-=skip}
    }
@@ -1202,7 +1259,7 @@ function production(){
  hv('数据存储器',1,{内存芯片:4,集成处理器:1,末地合金:1},'HV 电路组装机',4,320,'写入');
  hv('陨铁板',2,{陨铁:2},'HV 组装机',4,240,'冲压');
  hv('戴斯锭',2,{戴斯矿:2},'电力高炉',6,384,'熔炼','高压炉改装');
- station('月面观测站',{陨铁板:2,戴斯锭:2,月岩:4,数据存储器:1},'月球航线');
+ build('月面观测站',{陨铁板:2,戴斯锭:2,月岩:4,数据存储器:1},'月球航线');
  addGen('月面观测站','月岩',1,45,64);
  optional('LV','矿工背包','增加 960 格矿物专用容量，已有背包也算完成。',{煤炭:32});
  optional('LV','无限水','给锅炉接入稳定水源，手动装炉时优先取水。',{铁锭:12});
@@ -1220,7 +1277,7 @@ installWild();
 installUtility();
 installParts();
 // 限建规则供配方册、工厂、百科和实际扣料共用；旧存档已有的设施不回收。
-for(const n of ['工作台','下界门框','下界传送门',...packs,...Object.keys(gens)])uniqueBuilds.add(n);
+for(const n of ['工作台','下界门框','下界传送门',...packs])uniqueBuilds.add(n);
 const alreadyBuilt=n=>have(n)>0&&(uniqueBuilds.has(n)||retrofit[n]&&!upgradeRoom(n));
 
 // 主线骨架参考任务书 07、08、30。数量、能源与航线合并按工坊节奏设计。
@@ -2455,7 +2512,7 @@ function installArcane(){
  };
  const part=(n,q,c,desc,req='IV 组装机')=>{partNotes[n]=desc;return add(n,q,c,req,0,0,'','组装')};
  const arcGen=(n,c,out,qty,period,cap,desc)=>{
-  build(n,c,'IV 组装机');addGen(n,out,qty,period,cap);uniqueBuilds.add(n);partNotes[n]=desc;return n
+  build(n,c,'IV 组装机');addGen(n,out,qty,period,cap);partNotes[n]=desc;return n
  };
  const arcWeapon=(n,c,damage,max,s,e,label)=>{
   iv(n,1,c,'IV 组装机',s,e,label);tools[n]={type:'武器',max,damage}
@@ -2668,7 +2725,6 @@ function installLiving(){
  const fac=(n,cost,out,period,cap,req='工作台')=>{
   build(n,cost,req);
   addGen(n,out,1,period,cap);
-  uniqueBuilds.add(n);
  };
  const craft=(n,q,cost,req='工作台',label='组装')=>add(n,q,cost,req,0,0,'',label);
  const grill=(n,cost,time=10)=>{
@@ -6263,7 +6319,7 @@ const questIndex = {
 // 每节选择独立的实物目标；多条变体和说明页共用一个工坊验收，不把来源 ID 计作任务。
 sectionTab('试验农场');
 function nursery(n,c,out,s,req='工作台'){
- permanent(n,c,req,'每 '+s+' 秒生产 1 份'+out+'，基础缓存 32 件，可接自动收取。');addGen(n,out,1,s,32)
+ build(n,c,req);addGen(n,out,1,s,32)
 }
 nursery('花卉苗床',{树苗:2,麦种:4,泥土:4},'花粉',40);
 nursery('月光莉莉',{末影珍珠:4,花粉:4,末地石:4},'末影珍珠',180,'HV 组装机');
@@ -6402,6 +6458,10 @@ const spriteBook=(()=>{
  const paints={shell:'ce943a a46332 748496 da573e c4d4e2 46627b 738c98 ae633c 81d6fa 6fa699 d4e1dd d8ae49 8595a0 8363be 8867d8 c73754',furnace:'778589 985139 eba231 d7882f b84f31 58929f f47336 a04d35',boiler:'c48837 9c703f 6c8296 73b059',press:'cd803b 8c7ce8',drop:'c09642 50abce 9bb141 437dc2 5dac7f',arm:'94b4c2 82986b f0ae3a 9a72ec 633bd1 42a978',snow:'5bc3eb d3ebe0',bolt:'83b94c 88d5f1 b76cec d78940 9d75fc d461ee',fan:'daaf5a 738eb7 a36b36',tower:'7fa9bf b5844a e86e28 f6bc35 9579fa 84929b',dish:'8eb4cb 58c2d4 e79f23 58d995 ba6ef4',in:'79c957 30c39c',out:'ec7739 f1b234',fill:'42bffc 5a7be7',drain:'ac63f2',vent:'b5924b 498691',rack:'6c87ca c99853 f1944f 5972ad 45bbdf 58bc99 cf855b',screen:'4bb0ea 66d796 b677ff e56963 65d7ec f4a925 5c89ff',core:'8753ee 76cbee 4db6cb d748a2 d48af7',flask:'49b5ac a55ae2',drill:'f2ac36 ed6a2e a06be0',solar:'345caa 6087da c18d4a 715d43',shrine:'4ed7e6 8973f9 ffcb3f 72a4ef b1263c e72450 4ac7ec',control:'c25937 e5783c 977b51 789198 6ccbdf 8aa5c2 58b39c bfeee8 f8b237 d59439 8c5acb 6e68dd c02e4b a05639 ebb53c 749ae8 ce7031 b379ee 54c18a c6914b 5585c5 37becb 668e60 c76355'};
  for(const [mark,names] of Object.entries(sets))group('machine',names,paints[mark],mark);
  group('stamp','硅压印模板、逻辑压印模板、运算压印模板、工程压印模板','c0b1e1 fbc73a 8ebfff 50ecd9');
+ group('ore','钽铁矿','6d698a');group('crystal','绿宝石、红宝石、坦桑石','26cf82 e3315d 7466ee');
+ group('rod','钢螺丝、黑曜石杆、钻石杆、绿宝石杆、红宝石杆、坦桑石杆','66788c 493671 42eae1 26cf82 e3315d 7466ee');
+ group('plate','钽板、黑曜石板、钻石板、绿宝石板、红宝石板、坦桑石板','706785 493671 42eae1 26cf82 e3315d 7466ee');
+ group('chip','抽屉升级模板、铁抽屉升级、金抽屉升级、黑曜石抽屉升级、钻石抽屉升级、绿宝石抽屉升级、红宝石抽屉升级、坦桑石抽屉升级','b88654 b9c3cf f3b827 675092 36d8fb 30d67b f03662 7366ff');
  return table;
 })();
 
@@ -7515,8 +7575,12 @@ document.addEventListener('click',e=>{audioStart();let a=e.target.closest('butto
 document.addEventListener('visibilitychange',()=>{if(ac){if(document.hidden)ac.suspend().catch(()=>{});else audioStart()}});setInterval(musicLoop,85);
 
 let tab=0,goal=-1,sel='原木_0',count=1,cat=0,query='',stockTab=0,trail=[],lastTime=performance.now(),toastTimer,openDlg='',lastRoute='',step=null;
-const VERSION='0.2.4';
-const UPDATES=[{v:VERSION,date:'2026-12-28',title:'可复用工装',items:[
+const VERSION='0.2.5';
+const UPDATES=[{v:VERSION,date:'2026-12-28',title:'连续生产与抽屉扩容',items:[
+ '「我的工厂」可增建被动设施。同类合计速率和自带容量，外接仓位单独计算。300 台刷石机每 0.02 秒产 2 个圆石。',
+ '新增七档储物抽屉升级，在「扩容」中独立管理每个抽屉的五个槽位。最高单抽屉 2,621,440 件，拆卸返还升级。',
+ '新增晶洞、雪山和暮色森林矿点。升级倍率、槽数和配料参考 GTNH 2.9.3，矿点和板杆加工按本作简化。旧抽屉保留库存，默认空槽。']},
+{v:'0.2.4',date:'2026-12-28',title:'可复用工装',items:[
  '压印器改用硅、逻辑、运算和工程四种模板。先做陨石压印模具，再用它制造压印器及模板。旧档每台压印器已配齐一套。',
  '模板常驻基地，不按批次消耗。一张模板可连续压制；两台同时压同一种印板要两张。合成处理器本身不用模板。',
  '工装在配方树中以虚线标记。手动与 ME 共用，离线也按实际占用结算。点燃下界门只扣打火石 1 点耐久。']},
@@ -7638,25 +7702,29 @@ function target(){
  const progress=g[2]>1?`<div class="between smallgap"><small>累计完成 ${Math.min(hist(g[0],g[3]),g[2])} / ${g[2]}</small><div class="grow">${bar(hist(g[0],g[3]),g[2])}</div></div>`:'';
  return nav+headline(r,Math.ceil((g[2]||1)/r.qty),title,desc)+progress+reward+(done(g)?`<div class="notice gap">已完成，消耗该物品不会撤销进度。${button('item','查看工艺 ›','mini',r.out)}</div>`:k?guide(r,k):`<div class="guide">${lack()?button('power','补充蒸汽','gold'):'投料完成，正在加工。请查看生产队列。'}</div>`)+requirements(r,k||1)
 }
-function detail(){let r=by[sel],n=r.out,limit=uniqueBuilds.has(n)?1:Math.max(1,upgradeRoom(n));if(map[n])return rawDetail(n);if(gens[n]&&have(n))return `<div class="between">${button('back','‹ 返回','line mini')}${button('tab','我的工厂','line mini',3)}</div>`+genCard(n)+`<p class="desc">${wikiSummary(n)}${tools[n]?' 剩余总耐久 '+fmt(durability(n))+'。':''}</p><div class="row smallgap"><button class="wbookbtn" data-book="${n}">查百科 ›</button><button class="wbookbtn" data-book="${n}" data-tree="1">配方树 ›</button></div>`;count=Math.min(limit,count);let canDo=can(r,count),carry=portableContext(r);return `<div class="between" style="margin-bottom:12px">${button('back','‹ 返回','line mini')}${button('follow','当前目标 ›','mini accent')}</div><div class="row"><div class="titleart">${icon(n,48)}</div><div class="grow"><small>配方详情 · 已有 ${fmt(available(n))}</small><div class="name">${n} ×${r.qty*count}</div></div></div><p class="desc">${wikiSummary(n)}${tools[n]?' 剩余总耐久 '+fmt(durability(n))+'。':''}${carry?' 当前可用随身工作台，只用随身材料与工具。':''}</p><div class="row smallgap"><button class="wbookbtn" data-book="${n}">查百科 ›</button><button class="wbookbtn" data-book="${n}" data-tree="1">配方树 ›</button></div><div class="row options gap">${book[n].map(a=>button('recipe',(a.label||'手工')+' ×'+a.qty,a===r?'on':'',a.id)).join('')}</div>${meEligible(n)&&have('ME 终端')?meBtn('open','在 AE 中编码或下单 ›',n,false,'primary mini gap'):''}${r.cell?`<p>可用单元槽：${meSlots()} · 槽位不足时请建 ${button('item','ME 箱 · 1 槽','tool','ME 箱')} 或 ${button('item','ME 驱动器 · 10 槽','tool','ME 驱动器')}。</p>`:''}${requirements(r,count,carry)}${alreadyBuilt(n)?`<div class="notice gap">${retrofit[n]?'现有炉体已全部改装。':'已建成 · 仅需一座，无需重复建造。'}${button('tab','我的工厂 ›','line mini',3)}</div>`:`<div class="miniline">${limit===1?(retrofit[n]?`<small>可改装 ${upgradeRoom(n)} 座</small>`:'<small>限建 1 座</small>'):`<div class="row options wrap"><small>批数</small>${[1,4,16,64].map(q=>button('count',q,count===q?'on':'',q)).join('')}${button('count','最大 '+maxRuns(r),'',Math.max(1,maxRuns(r)))}${button('count','−','',Math.max(1,count-1))}<b>${count}</b>${button('count','+','',Math.min(limit,count+1))}</div>`}<div class="row gap">${button('do',verb(r)+' · '+n+' ×'+r.qty*count,'primary grow',sel+'@'+count,!canDo)}</div></div>${!carry&&crateCost(r.cost)*count>capacity().free+(boxes[r.out]||0)*count?'<p class="notice gap">箱内材料太多，先取出物品或再造木箱。</p>':!canDo?guide(r,count,carry):''}`}`}
+function detail(){let r=by[sel],n=r.out,limit=uniqueBuilds.has(n)?1:Math.max(1,upgradeRoom(n));if(map[n])return rawDetail(n);count=Math.min(limit,count);let canDo=can(r,count),carry=portableContext(r);return `<div class="between" style="margin-bottom:12px">${button('back','‹ 返回','line mini')}${gens[n]?button('tab','我的工厂 ›','mini accent',3):button('follow','当前目标 ›','mini accent')}</div>${gens[n]&&have(n)?genCard(n,false):''}<div class="row"><div class="titleart">${icon(n,48)}</div><div class="grow"><small>配方详情 · 已有 ${fmt(available(n))}</small><div class="name">${n} ×${r.qty*count}</div></div></div><p class="desc">${wikiSummary(n)}${tools[n]?' 剩余总耐久 '+fmt(durability(n))+'。':''}${carry?' 当前可用随身工作台，只用随身材料与工具。':''}</p><div class="row smallgap"><button class="wbookbtn" data-book="${n}">查百科 ›</button><button class="wbookbtn" data-book="${n}" data-tree="1">配方树 ›</button></div><div class="row options gap">${book[n].map(a=>button('recipe',(a.label||'手工')+' ×'+a.qty,a===r?'on':'',a.id)).join('')}</div>${meEligible(n)&&have('ME 终端')?meBtn('open','在 AE 中编码或下单 ›',n,false,'primary mini gap'):''}${r.cell?`<p>可用单元槽：${meSlots()} · 槽位不足时请建 ${button('item','ME 箱 · 1 槽','tool','ME 箱')} 或 ${button('item','ME 驱动器 · 10 槽','tool','ME 驱动器')}。</p>`:''}${gens[n]?`<p class="note smallgap">增建 ${fmt(count)} 座后：${genSpeed(n,have(n)+count)} · 总容量 ${fmt(genCap(n)+gens[n].cap*(count-(have(n)?0:1)))}</p>`:''}${requirements(r,count,carry)}${alreadyBuilt(n)?`<div class="notice gap">${retrofit[n]?'现有炉体已全部改装。':'已建成 · 仅需一座，无需重复建造。'}${button('tab','我的工厂 ›','line mini',3)}</div>`:`<div class="miniline">${limit===1?(retrofit[n]?`<small>可改装 ${upgradeRoom(n)} 座</small>`:'<small>限建 1 座</small>'):`<div class="row options wrap"><small>批数</small>${(gens[n]?[1,3,10,100,300,1000]:[1,4,16,64]).map(q=>button('count',q,count===q?'on':'',q)).join('')}${button('count','最大 '+maxRuns(r),'',Math.max(1,maxRuns(r)))}${button('count','−','',Math.max(1,count-1))}<b>${count}</b>${button('count','+','',Math.min(limit,count+1))}</div>`}<div class="row gap">${button('do',verb(r)+' · '+n+' ×'+r.qty*count,'primary grow',sel+'@'+count,!canDo)}</div></div>${!carry&&crateCost(r.cost)*count>capacity().free+(boxes[r.out]||0)*count?'<p class="notice gap">箱内材料太多，先取出物品或再造木箱。</p>':!canDo?guide(r,count,carry):''}`}`}
 function listings(){let list=items.filter(n=>!alreadyBuilt(n)).filter(n=>query?n.toLowerCase().includes(query.toLowerCase()):book[n].some(r=>r.group===cat)||(groups[cat]==='行装'&&tools[n]));return panelSort('book',list).map(n=>button('item',`${icon(n,30)}<span class="grow">${n}<br><small>${uniqueBuilds.has(n)?'限建 1 座 · ':jigs.has(n)?'工装 · 不消耗 · ':installed(n)?'可增建 · ':''}${tools[n]?(tools[n].level?'等级 '+tools[n].level+' · ':'')+(have(n)?'总耐久 '+fmt(durability(n)):'每件 +'+tools[n].max+' 耐久'):book[n].length>1?book[n].length+' 条工艺':map[n]||best(n).req[0]||'手工'}</small></span><em>${available(n)}</em>`,'mat',n)).join('')||(items.some(n=>alreadyBuilt(n)&&(query?n.toLowerCase().includes(query.toLowerCase()):book[n].some(r=>r.group===cat)))?'<small>限建设施已建成，可在「我的工厂」或百科查看。</small>':'<small>未找到，试试「铜」或「电路」。</small>')}
 function catalog(){return `<input id="search" placeholder="查找物品、设备，例如：铜线">${sortBar('book')}<div class="row wrap options gap">${groups.map((g,i)=>button('cat',g,i===cat?'on':'',i)).join('')}</div><div id="results" class="grid gap">${listings()}</div>`}
-function genCard(k){
+function genSpeed(k,n=Math.max(1,have(k))){
+ const rate=genRate(k,n),unit=gens[k].out==='水'?'桶水':'个'+gens[k].out;
+ return `${wikiNum(rate)} ${unit}/秒`+(rate>=genHz?` · 每 0.02 秒${rate%genHz?'约':''} ${wikiNum(rate/genHz)} ${gens[k].out==='水'?'桶':'件'}`:rate<1?` · ${wikiNum(1/rate)} 秒/件`:'')
+}
+function genCard(k,buildMore=true){
  const g=gens[k],water=g.out==='水',amount=S.gen[k]||0,ready=have(k),cap=genCap(k);
- return `<div class="site" data-facility="${k}"><div class="between"><div class="row">${icon(k,30)}<div><b>${k}</b><br><small>${g.period} 秒 / ${water?'桶水':'个'+g.out} · ${extraCap(k)?'已扩容 +'+fmt(extraCap(k)):'基础 '+fmt(g.cap)}</small></div></div>${ready?`<em data-level>${fmt(amount)} / ${fmt(cap)}</em>`:button('item','查看建造','line mini',k)}</div>${ready?bar(amount,cap)+`<div class="between smallgap"><small data-state>${genState(k)}</small><div class="row wrap">${k==='鱼陷阱'?button('feed',have('鱼饵')?'投饵 ×'+Math.min(64,have('鱼饵')):'制作鱼饵','mini','',!here()):''}${storageButton(k)}${button(water?'genOne':'gen',water?'装 1 桶':'收取产物','primary mini',k,!genMax(k))}</div></div>`:''}</div>`
+ return `<div class="site" data-facility="${k}"><div class="between wrap"><div class="row">${icon(k,30)}<div><b>${k}${ready?' ×'+fmt(ready):''}</b><br><small>${genSpeed(k)}</small></div></div>${ready?`<em data-level>${fmt(amount)} / ${fmt(cap)}</em>`:button('item','查看建造','line mini',k)}</div>${ready?bar(amount,cap)+`<div class="between wrap smallgap"><small data-state>${genState(k)}</small><div class="row wrap">${buildMore?button('item','增建','line mini',k):''}${k==='鱼陷阱'?button('feed',have('鱼饵')?'投饵 ×'+Math.min(64,have('鱼饵')):'制作鱼饵','mini','',!here()):''}${storageButton(k)}${button(water?'genOne':'gen',water?'装 1 桶':'收取产物','primary mini',k,!genMax(k))}</div></div>`:''}</div>`
 }
 function genState(k){const status=S.gen[k]>=genCap(k)?'已满 · 暂停生产':'生产中';return (k==='鱼陷阱'&&!S.bait?'缺鱼饵':status)+(S.links[k]?' · 转运中':'')+(k==='鱼陷阱'?' · 饵 '+fmt(S.bait):'')+(!here()?' · 回基地取用':k==='无限水'?' · '+tankHint('水桶'):S.gen[k]&&!genMax(k)?' · 请腾出空间':'')}
 function updateGens(){
  for(let el of document.querySelectorAll('[data-facility]')){
   const k=el.dataset.facility,cap=genCap(k),q=S.gen[k]||0;if(!el.querySelector('[data-level]'))continue;
-  el.querySelector('[data-level]').textContent=fmt(q)+' / '+fmt(cap);el.querySelector('[data-state]').textContent=genState(k);
+  el.querySelector('[data-level]')._q=q;el.querySelector('[data-level]').textContent=fmt(q)+' / '+fmt(cap);el.querySelector('[data-state]').textContent=genState(k);
   let b=el.querySelector('.bar i');b.style.width=100*q/cap+'%';b.style.background=q>=cap?'#ba5a32':'#268578';
   el.querySelector('[data-a=gen],[data-a=genOne]').disabled=!genMax(k)
  }
  for(const el of document.querySelectorAll('[data-bin]')){const html=storedOutput(el.dataset.bin);if(el._stock!==html){el.innerHTML=html;el._stock=html}}
 }
-function factory(){return `<div class="between wrap"><h2>我的工厂</h2>${button('tab','AE 网络','primary mini',6)}${have('搬运车')?button('haul','一键搬运','primary mini','',!here()):''}${button('power','锅炉房 ›','line mini')}</div><p class="desc">基础设施按现实时间生产，离线也会积存。满仓停产，取用后恢复。点「扩容」接入木箱或储罐。</p>${sortBar('fab','搜索设施、设备或产物')}<div id="fabResults">${factoryRows()}</div>`}
-function factoryRows(){const p=preference('fab'),matches=n=>[n,gens[n]?.out||'',...outputs(n)].some(x=>x.toLowerCase().includes(p.q)),sort=ns=>{const id='machine';preference(id).sort=p.sort;return panelSort(id,ns.filter(matches))},list=sort([...fixtures].filter(n=>have(n)&&!gens[n]));return `${sort(Object.keys(gens).sort((a,b)=>have(b)-have(a))).map(genCard).join('')}<h3 class="gap">加工与设备</h3><p class="desc">同类机器可并行处理工单。点击下方产物手动投料。</p>${list.map(n=>`<div class="miniline"><div class="between"><div class="row">${icon(n,32)}<b>${n} ×${have(n)}</b></div>${button('item',alreadyBuilt(n)?'已建成 · 查看':retrofit[n]?'改装下一座':tools[n]?'再做一件':'再造一台','mini line',n)}</div><div class="flex wrap smallgap">${plans[n]?`<button class="tool" data-book="${n}">结构蓝图</button>`:''}${n==='电力高炉'?button('item','中压改装 ×'+have('坎塔尔线圈组'),'tool','坎塔尔线圈组')+button('item','高压改装 ×'+have('高压炉改装'),'tool','高压炉改装')+furnaceSteps.slice(3).map(x=>button('item',x+' ×'+have(x),'tool',x)).join(''):''}${fitTypes(n).length?storageButton(n):''}<span class="row wrap" data-bin="${n}">${storedOutput(n)}</span>${Object.values(by).filter(a=>a.time&&a.req[0]===n).map(a=>button('recipe',a.out+' ×'+a.qty,'tool',a.id)).join('')}${n==='小型燃煤锅炉'?button('power','手动装煤加水','tool'):n.endsWith(' 蒸汽涡轮')?tag('按需供电 · '+grids[n.slice(0,2)]+' V'):''}</div></div>`).join('')||'<div class="empty">从第一把燧石镐开始吧。</div>'}`}
+function factory(){return `<div class="between wrap"><h2>我的工厂</h2>${button('tab','AE 网络','primary mini',6)}${have('搬运车')?button('haul','一键搬运','primary mini','',!here()):''}${button('power','锅炉房 ›','line mini')}</div><p class="desc">同类设施合计产速和自带容量，每 0.02 秒统一出料。满仓暂停，离线有效。点「扩容」接入抽屉、箱子或储罐。</p>${sortBar('fab','搜索设施、设备或产物')}<div id="fabResults">${factoryRows()}</div>`}
+function factoryRows(){const p=preference('fab'),matches=n=>[n,gens[n]?.out||'',...outputs(n)].some(x=>x.toLowerCase().includes(p.q)),sort=ns=>{const id='machine';preference(id).sort=p.sort;return panelSort(id,ns.filter(matches))},list=sort([...fixtures].filter(n=>have(n)&&!gens[n]));return `${sort(Object.keys(gens).sort((a,b)=>have(b)-have(a))).map(k=>genCard(k)).join('')}<h3 class="gap">加工与设备</h3><p class="desc">同类机器可并行处理工单。点击下方产物手动投料。</p>${list.map(n=>`<div class="miniline"><div class="between"><div class="row">${icon(n,32)}<b>${n} ×${have(n)}</b></div>${button('item',alreadyBuilt(n)?'已建成 · 查看':retrofit[n]?'改装下一座':tools[n]?'再做一件':'再造一台','mini line',n)}</div><div class="flex wrap smallgap">${plans[n]?`<button class="tool" data-book="${n}">结构蓝图</button>`:''}${n==='电力高炉'?button('item','中压改装 ×'+have('坎塔尔线圈组'),'tool','坎塔尔线圈组')+button('item','高压改装 ×'+have('高压炉改装'),'tool','高压炉改装')+furnaceSteps.slice(3).map(x=>button('item',x+' ×'+have(x),'tool',x)).join(''):''}${fitTypes(n).length?storageButton(n):''}<span class="row wrap" data-bin="${n}">${storedOutput(n)}</span>${Object.values(by).filter(a=>a.time&&a.req[0]===n).map(a=>button('recipe',a.out+' ×'+a.qty,'tool',a.id)).join('')}${n==='小型燃煤锅炉'?button('power','手动装煤加水','tool'):n.endsWith(' 蒸汽涡轮')?tag('按需供电 · '+grids[n.slice(0,2)]+' V'):''}</div></div>`).join('')||'<div class="empty">从第一把燧石镐开始吧。</div>'}`}
 function center(){document.body.classList.toggle('duel-mode',dragonLock());if(dragonLock()){if(!$('hp'))$('center').innerHTML=dragonView();return}set('tabs',['当前目标','野外采集','配方册','我的工厂'].map((n,i)=>button('tab',n,(tab===4?2:tab)===i?'sel':'',i)).join('')+(have('ME 终端')?button('tab','AE 网络',tab===6?'sel':'',6):''));$('center').innerHTML=[target,world,catalog,factory,detail,branchList,terminal][tab]();if(tab===2)$('search').value=query}
 function render(){meters();sidebar();jobs();scene();center();timer()}
 function dialog(title,html,id=''){openDlg=id;$('modal').innerHTML=`<div class="head between"><h2>${title}</h2>${button('close','关闭 ×','line')}</div><div class="pad">${html}</div>`;if(!$('modal').open)$('modal').showModal()}
@@ -7664,10 +7732,21 @@ function power(){let b=have('小型燃煤锅炉'),q=Math.min(32,have('煤炭'));
 function updatePower(){if($('livepower'))$('modal').querySelector('[data-a=fuel]').disabled=!here()||!have('小型燃煤锅炉')||!have('煤炭')||!(springReady()||available('水桶'));if($('livepower'))$('livepower').textContent=`现存 ${fmt(S.steam)} L　待产 ${fmt(S.reserve)} L　${gridBuffer()?'储能 '+fmt(S.eu)+' / '+fmt(gridBuffer())+' EU · 被动 '+fmt(industryPower())+' EU/s · 额外 '+fmt(industrySteam())+' L/s':''}${have('无限水')?'　水源 '+(S.gen.无限水||0)+' / '+fmt(genCap('无限水'))+' 桶':''}`}
 function list(){let o=tab===4?{r:by[sel],k:count}:current();if(!o)return;let p=plan(o.r,o.k);dialog('备料单 · '+o.r.out,`<p class="note">已扣除现有库存及在制物品，按已建设备选择工艺。工装按串行用量备一次，不消耗。行装需求按最低等级估计，制作工具按批磨损，锅炉补给另计。点击任一项可查看和更改工艺。</p>${p.waiting.length?`<div class="notice smallgap">在制：${p.waiting.join('、')}</div>`:''}<div class="grid gap">${p.steps.map(({r,k})=>button('recipe',`${icon(r.out,25)}<span class="grow">${r.out}<br><small>${jigs.has(r.out)?'工装 · 不消耗':(r.label||'手工')+' · '+k+' 批'}</small></span><em>×${k*r.qty}</em>`,'mat',r.id+'@'+k)).join('')}</div>`)}
 function persist(){$('saved').textContent=save()?'已自动保存':'未能保存，请导出'}
-function tick(){
+// 生产时钟最高 50 Hz；只轻量更新可见计数，订单、背包和百科不跟着逐步重绘。
+let slowFrame=null;
+function tick(pulse=false){
  const now=performance.now(),dt=(now-lastTime)/1000;lastTime=now;if(dt<=0)return;
- const before=S.log[0],old=lack(),qty=S.jobs.reduce((a,j)=>a+j.left,0),m=milestone(),rev=transferRevision;
- advance(dt*S.speed,dt);updateGens();meLive();
+ if(!slowFrame||slowFrame.state!==S)slowFrame={state:S,start:now-dt*1000,before:S.log[0],old:lack(),qty:S.jobs.reduce((a,j)=>a+j.left,0),m:milestone(),rev:transferRevision};
+ advance(dt*S.speed,dt);
+ if(pulse&&now-slowFrame.start<99){
+  if(tab===3||tab===4)for(const el of document.querySelectorAll('[data-facility] [data-level]')){
+   const k=el.closest('[data-facility]').dataset.facility,q=S.gen[k]||0;
+   if(el._q!==q){el._q=q;el.textContent=fmt(q)+' / '+fmt(genCap(k))}
+  }
+  return
+ }
+ const {before,old,qty,m,rev}=slowFrame;slowFrame=null;
+ updateGens();meLive();
  const result=settle(),changed=qty!==S.jobs.reduce((a,j)=>a+j.left,0),transferred=rev!==transferRevision;
  if(result){if(dragonLock()){$('modal').close();wiki.close();tab=1}if(!S.action){flash(result);sound('collect')}persist()}
  if((result||changed||transferred)&&openDlg==='bag'&&$('modal').open)manage();
@@ -7681,7 +7760,7 @@ let pendingSpeed=0;
 const adminCode=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}for(let i=s.length-1;i>=0;i--){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16).padStart(8,'0')};
 const adminCheck=s=>adminCode(String(s).trim())==='d7f83921';
 function askSpeed(want,msg=''){pendingSpeed=want;$('speed').value=S.speed;dialog('管理员验证',`<p>高倍速仅用于测试，输入管理员密码后才可使用。</p>${msg?`<p class="note rust">${msg}</p>`:''}<div class="row gap"><input id="adminPass" type="password" autocomplete="off" placeholder="请输入管理员密码" aria-label="管理员密码">${button('unlock','解锁','primary')}</div>`,'speed');$('adminPass').focus()}
-function resetView(){let tracked=sides.findIndex(g=>g[0]===S.tracking&&unlocked(g));goal=tracked<0?-1:goals.length+tracked;trail=[];pin='';region='';tab=here()?0:1;lastRoute='';stockTab=0;lastTime=performance.now();if(!S.admin&&S.speed!==1)S.speed=1;$('speed').value=S.speed;render();persist()}
+function resetView(){slowFrame=null;let tracked=sides.findIndex(g=>g[0]===S.tracking&&unlocked(g));goal=tracked<0?-1:goals.length+tracked;trail=[];pin='';region='';tab=here()?0:1;lastRoute='';stockTab=0;lastTime=performance.now();if(!S.admin&&S.speed!==1)S.speed=1;$('speed').value=S.speed;render();persist()}
 $('speed').onchange=e=>{tick();if(dragonLock())return;let v=+e.target.value;if(v>1&&S.admin!==true){e.target.value=String(S.speed);askSpeed(v);return}S.speed=v;persist();flash('工单与供能速度 ×'+S.speed)};
 $('importer').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let t=readSave(await f.text());if(!dragonLock()&&confirm('用导入的进度替换本地存档？')){S=t;record('已导入存档');$('modal').close();resetView()}}catch{alert('无法读取这个存档，原进度未改动。')}e.target.value=''};
 document.addEventListener('change',e=>{if(e.target.id==='jump'&&e.target.value!==''&&!dragonLock()){let i=+e.target.value;setTarget(i===milestone()?-1:i)}});
@@ -7861,7 +7940,7 @@ function wikiSummary(n){
  if(handbook[n])return handbook[n];
  if(b)return `向公共管网供汽。每台增加 ${fmt(b[0])} L/s 产汽速度和 ${fmt(b[1])} L 储量。作为最高档时，每份新煤产汽 ${fmt(b[2])} L。`;
  if(n.endsWith(' 蒸汽涡轮')){const v=grids[n.slice(0,2)];return `用蒸汽为 ${v} V 电网发电。每台上限 ${v} EU/t（${fmt(v*20)} EU/s）。同档功率相加，各档分别限流，蓄电柜的余电共享。`}
- if(g)return `每 ${wikiNum(g.period/yieldFactor(n))} 秒积存 ${g.qty} ${g.out==='水'?'桶水量':g.out}，当前上限 ${fmt(genCap(n))}。${g.out==='水'?'锅炉可直接取水，手动每次装 1 桶。':'回基地后在「我的工厂」收取。'}`;
+ if(g)return `单座基础产量：每 ${g.period} 秒 ${g.qty} ${g.out==='水'?'桶水量':g.out}，当前上限 ${fmt(genCap(n))}。${g.out==='水'?'锅炉可直接取水，手动每次装 1 桶。':'回基地后在「我的工厂」收取。'}`;
  if(packs.includes(n))return `自动分担 ${packs.indexOf(n)?'矿物':'土石'}类物品的负重，增加 960 专用容量。每种只可佩戴一个。`;
  if(t){const type=t.type;return (t.damage?`每次近战造成 ${t.damage} 点伤害，饱餐后 ${t.damage+2} 点。自动使用伤害最高的随身武器。`:type==='制作'?`${n==='研钵'?'研磨粉料、拌制混凝土':n==='铁锤'?'手工锻板、打制外壳':'加工线材、管件和小零件'}，每批扣 1 点耐久。`:`${t.level} 级${type}，速度 ×${t.speed}。${({镐:'开采矿脉和岩石',铲:'挖掘土层、砂砾和河床',斧:'加快伐木和采脂，可选徒手省耐久',钓竿:'在河流或海洋垂钓'})[type]}。`)+` 每件 ${fmt(t.max)} 耐久。`}
  if(n.startsWith('烤'))return '在野外遭遇中食用 1 份，接下来 12 次近战伤害 +2。再次进食重置次数，不能叠加，不影响远程或翼龙战。';
@@ -7884,19 +7963,22 @@ function wikiFacts(n){
  if(g||work.length||heatPlants[n])html+='<p>在「我的工厂」点扩容，可接入：'+fitTypes(n).map(k=>wikiLink(k)).join('、')+'。'+(g?'基础容量 '+fmt(g.cap)+'，外接 +'+fmt(extraCap(n))+'。':heatPlants[n]?'储罐扩充公共蒸汽总管。':'当常规仓储放不下时，外接容器可暂存出料。')+'</p>';
  if(places.length)html+='<p>开放地点：'+places.map(z=>wikiLink(z)).join('、')+'。</p>';
  if(boxes[n])html+=wikiTable(['箱子','格','容量'],boxNames.map(k=>[wikiLink(k),boxes[k]/64,fmt(boxes[k])]));
+ if(n==='储物抽屉'||n==='抽屉升级模板'||drawerMods[n])html+=`<p>进入「我的工厂 → 扩容」，接入${wikiLink('储物抽屉')}后点「升级」。五槽混装时倍率相加，例如铁和金共 ×6，能放 24,576 件。每枚用 3 个${wikiLink('抽屉升级模板')}。</p>`+wikiTable(['升级','倍率','单枚容量','五枚同级'],Object.entries(drawerMods).map(([k,m])=>[wikiLink(k),'×'+m,fmt(drawerBase*m),fmt(drawerBase*m*drawerSlots)]));
  if(t?.type==='盾')html+=wikiTable(['盾牌','开场盾击','耐久'],Object.keys(shields).map(k=>[wikiLink(k),shields[k],tools[k].max]));
  else if(t){const siblings=Object.keys(tools).filter(k=>tools[k].type===t.type).sort((a,b)=>(tools[a].level||0)-(tools[b].level||0));
   html+=`<p>当前总耐久 ${fmt(durability(n))}（随身 ${fmt(durability(n,'随身'))} / 箱内 ${fmt(durability(n,'箱内'))}）。同名合计，每${t.damage?'击':t.level?'次采集':'批制作'}扣 1。${n==='电动钻机'?'使用时不耗电。':''}</p>`;
   html+=wikiTable(['同类对比','等级','单件耐久',t.damage?'伤害 / 饱餐':t.level?'速度 / 用时占比':'可用工艺'],siblings.map(k=>{let v=tools[k];return [wikiLink(k),v.level||'—',fmt(v.max),v.damage?`${v.damage} / ${v.damage+2}`:v.level?`×${v.speed} / ${wikiNum(100/v.speed)}%`:wikiAssets[k].requires.length+' 条']}));
   if(t.level)html+='<p>可用地点：'+Object.keys(sites).filter(z=>sites[z].some(a=>a.type===t.type&&a.level<=t.level&&!a.mode&&(n!=='铁镰刀'||/甘蔗|芦苇|仙人掌/.test(a.name)))).map(z=>wikiLink(z)).join('、')+'。基础秒数 ÷ 速度倍率 = 每次耗时。</p>'
  }
- if(g)html+='<p>按现实时间积存，离线有效，满仓暂停。每小时可产 '+wikiNum(3600*g.qty/g.period)+'，从空到满需 '+tm(Math.ceil(genCap(n)/g.qty)*g.period)+'。限建 1 座。</p>';
+ if(g){const q=Math.max(1,have(n)),rate=genRate(n,q),fill=Math.ceil(genCap(n)*genHz/rate)/genHz;
+  html+=`<p>${have(n)?'已建 '+fmt(q)+' 座':'单座预览'} · ${genSpeed(n,q)}，每小时 ${wikiNum(3600*rate)}。单座自带 ${fmt(g.cap)}，共 ${fmt(genCap(n))}，不转运时约 ${tm(fill)} 存满。</p><p>同类设施可增建，每 0.02 秒合并出料，不足一件的进度留到下一步。按现实时间积存，离线有效，满仓暂停。</p>`
+ }
  if(packs.includes(n))html+='<p>可装：'+items.filter(x=>category(x)===packs.indexOf(n)).map(x=>wikiLink(x)).join('、')+'。</p>';
  if(heatPlants[n])html+=wikiTable(['锅炉','产汽 L/s','储量 L','最高档 L/煤'],Object.entries(heatPlants).map(([k,stats])=>[wikiLink(k),...stats.map(fmt)]))+'<p>产速与储量叠加，煤效只取最高档，不追补旧燃料。每次手动装 1–32 煤耗 1 桶水，优先用无限水。储满停烧。</p>';
  if(n.endsWith(' 蒸汽涡轮')||['循环冷却塔','蓄电柜'].includes(n))html+=wikiTable(['涡轮','每台 EU/t','每台 EU/s','满载 L/s','冷却后 L/s'],Object.entries(grids).map(([k,v])=>[wikiLink(turbine(k)),v,fmt(v*20),wikiNum(v*20/.425),fmt(v*40)]))+'<p>蒸汽共用，按需发电。每升产 0.425 EU，建循环冷却塔后为 0.5 EU。</p>';
  if(uniqueBuilds.has(n)&&!g)html+='<p>限建 1 座，效果不叠加。</p>';
  if(work.length)html+=`<h3>这台机器能做什么 · ${work.length} 条工艺</h3><p>下表按供能充足的单台原速计算。每台同时处理 1 批，缺能会减速，仓满等待入库。</p>`+wikiProcesses(work);
- if(map[n]){html+='<h3>获取途径</h3>'+wikiTable(['区域','来源','要求','掉落','基础 → 随身耗时'],routes(n).map(a=>wikiSpot(a,n)));for(const [k,gen] of Object.entries(gens))if(gen.out===n||n==='水桶'&&gen.out==='水')html+=`<p>基地来源：${wikiLink(k)}，${gen.period} 秒积存 ${gen.qty}，上限 ${fmt(genCap(k))}。${n==='水桶'?'用桶或储罐取水。':''}</p>`}
+ if(map[n]){html+='<h3>获取途径</h3>'+wikiTable(['区域','来源','要求','掉落','基础 → 随身耗时'],routes(n).map(a=>wikiSpot(a,n)));for(const [k,gen] of Object.entries(gens))if(gen.out===n||n==='水桶'&&gen.out==='水')html+=`<p>基地来源：${wikiLink(k)}，${genSpeed(k)}（${have(k)?fmt(have(k))+' 座':'单座预览'}），上限 ${fmt(genCap(k))}。${n==='水桶'?'用桶或储罐取水。':''}</p>`}
  else html+=`<h3>如何制作 · ${book[n].length} 条工艺</h3>`+wikiProcesses(book[n]);
  if(use.length)html+='<h3>作为材料 · 每批用量</h3><div class="refs">'+use.map(r=>wikiLink(r.out,`${r.out} ×${r.qty}　用 ${r.cost[n]}`)).join('')+'</div>';
  const borrowed=wikiAssets[n].reuse;
@@ -8176,13 +8258,37 @@ function storedOutput(k){
 }
 function rackPanel(k,err=''){
  const types=fitTypes(k),water=gens[k]?.out==='水',steam=vaporPlants.includes(k),extra=extraCap(k),solid=binCap(k);
- const info=gens[k]?`原有 ${fmt(gens[k].cap)} + 外接 ${fmt(extra)} = ${fmt(genCap(k))} ${water?'桶':'件'}`:steam?`总管 ${fmt(S.steam)} / ${fmt(boiler().cap)} L · 本机外接 ${fmt(extra*1000)} L`:`固体 ${fmt(binUsed(k))} / ${fmt(solid)} 件 · 流体 ${fmt(rack(k).reduce((s,a)=>s+a.q,0))} / ${fmt(extra-solid)} 份`;
- dialog(k+' · 扩容',`<h3>${info}</h3><p class="note smallgap">${gens[k]?'按原速度积存，满仓停产。拆卸前请先取走超出剩余容量的产物。':steam?'每桶增加 1,000 L 公共储汽，不改变产速。':'常规仓储放不下的出料存入本机。每罐限一种流体，每桶容量可放 1 份工艺流体。'}${types.includes('木箱')?'箱子接入后，等量基地仓位改为该设施专用。':''}</p><div class="row wrap">${storedOutput(k)}</div>${linkPanel(k)}${err?`<p class="notice gap">${err}</p>`:''}`+types.map(n=>{
+ const info=gens[k]?`${fmt(have(k))} 座自带 ${fmt(genBase(k))} + 外接 ${fmt(extra)} = ${fmt(genCap(k))} ${water?'桶':'件'}`:steam?`总管 ${fmt(S.steam)} / ${fmt(boiler().cap)} L · 本机外接 ${fmt(extra*1000)} L`:`固体 ${fmt(binUsed(k))} / ${fmt(solid)} 件 · 流体 ${fmt(rack(k).reduce((s,a)=>s+a.q,0))} / ${fmt(extra-solid)} 份`;
+ dialog(k+' · 扩容',`<h3>${info}</h3><p class="note smallgap">${gens[k]?'同类设施共享仓位，外接容量只计一次。满仓停产。拆卸前请先取走超出剩余容量的产物。':steam?'每桶增加 1,000 L 公共储汽，不改变产速。':'常规仓储放不下的出料存入本机。每罐限一种流体，每桶容量可放 1 份工艺流体。'}${types.includes('木箱')?'箱子接入后，等量基地仓位改为该设施专用。':''}</p><div class="row wrap">${storedOutput(k)}</div>${linkPanel(k)}${err?`<p class="notice gap">${err}</p>`:''}`+types.map(n=>{
   const count=rack(k).filter(a=>a.n===n).length,addError=rackError(k,n,false);
   return `<div class="miniline between wrap"><div class="row">${icon(n,31)}<div><b>${n} ×${count}</b><br><small>+${fmt(rackSize(n)*(steam?1000:1))} ${!tanks[n]?'件':steam?'L':water?'桶':'份'} · 可用 ${have(n)}</small></div></div><div class="row options">${button('item','配方','',n)}${button('detach','− 拆下','',k+'@'+n,!here()||!count)}${button('attach','＋ 接入','primary',k+'@'+n,!!addError)}</div></div>${have(n)&&addError&&here()?`<small class="rust">${addError}</small>`:''}`
- }).join('')+(!here()?'<p>回基地后可操作。</p>':''),'rack')
+ }).join('')+drawerList(k)+(!here()?'<p>回基地后可操作。</p>':''),'rack')
+}
+function drawerList(k){
+ if(!fitTypes(k).includes('储物抽屉'))return '';
+ let num=0;
+ const rows=rack(k).map((a,i)=>{
+  if(a.n!=='储物抽屉')return '';
+  return `<div class="miniline between wrap"><div><b>抽屉 ${++num} · ${fmt(rackSize(a.n,a.mods))} 件</b><br><small>升级槽 ${a.mods?.length||0} / 5 · ×${drawerMult(a.mods)}</small></div>${button('drawer','升级 ›','mini line',k+'@'+i)}</div>`
+ }).join('');
+ return `<h3 class="gap">抽屉升级</h3>`+(rows||`<p>接入抽屉后，每个可装 5 枚升级，单个最高 2,621,440 件。${button('item','先做升级模板','tool','抽屉升级模板')}</p>`)
+}
+function drawerPanel(k,i,err=''){
+ const list=rack(k),a=list[i];if(a?.n!=='储物抽屉')return rackPanel(k);
+ const mods=a.mods||[],mult=drawerMult(mods),size=drawerBase*mult,num=list.slice(0,i+1).filter(x=>x.n===a.n).length;
+ const slots=Array.from({length:drawerSlots},(_,j)=>mods[j]?`<span title="${mods[j]}">${icon(mods[j],28)} ×${drawerMods[mods[j]]}</span>`:'<span>空槽</span>').join('');
+ const rows=Object.entries(drawerMods).map(([n,m])=>{
+  const q=mods.filter(x=>x===n).length,v=k+'@'+i+'@'+n,free=meFree(n);
+  return `<div class="miniline between wrap"><div class="row">${icon(n,30)}<div><b>${n} · ×${m}</b><br><small>可用 ${fmt(free)} · 已装 ${q}${mods.length<drawerSlots?' · 装后 '+fmt(drawerBase*((mods.length?mult:0)+m))+' 件':''}</small></div></div><div class="row options">${button('item','配方','',n)}${q?button('drawerOut','拆回','',v,!here()):''}${button('drawerIn','装入','primary',v,!here()||!free||mods.length>=drawerSlots)}</div></div>`
+ }).join('');
+ dialog(k+' · 抽屉 '+num,`<div class="between wrap">${button('rack','‹ 返回扩容','line mini',k)}<b>${fmt(size)} 件 · ×${mult}</b></div><div class="row wrap gap">${slots}</div><p class="note">已装 ${mods.length} / 5。倍率相加，可重复或混装。所有槽为空时按 ×1 计算。拆回前请确保剩余容量足够。</p>${err?`<p class="notice">${err}</p>`:''}${rows}`,'drawer')
 }
 function storageEvent(a,v){
+ if(['drawer','drawerIn','drawerOut'].includes(a)){
+  const [k,i,n]=v.split('@');let err='';
+  if(a!=='drawer'){err=changeDrawer(k,+i,n,a==='drawerOut');if(!err){persist();render()}}
+  drawerPanel(k,+i,err);return true
+ }
  if(a==='tankMove'||a==='tankPour'){
   if(a==='tankPour'&&!confirm('倒掉此罐内的全部流体？空罐会保留。')){manage();return true}
   if(!tankControl(+v,a==='tankMove'))flash('请检查空间和所在位置');persist();render();manage();return true
@@ -8313,10 +8419,13 @@ function readSave(text,local=false){let t=JSON.parse(text),prev=S,num=x=>Number.
    const boxes=Math.max(0,Math.ceil((move*64-c.free)/1728));if(boxes)put('木箱',boxes);
    if(move)t.chest.氧气罐=stored('氧气罐')+move
   }
-  const amounts=t.gen,timers=t.genT;t.gen={};t.genT={};t.day=Number.isFinite(t.day)?((t.day%1)+1)%1:0;
+  const amounts=t.gen,timers=t.genT,phases=t.genPhase;t.gen={};t.genT={};t.genPhase={};t.day=Number.isFinite(t.day)?((t.day%1)+1)%1:0;
   for(const [k,g] of Object.entries(gens))if(have(k)){
    let v=amounts?.[k],r=timers?.[k];t.gen[k]=whole(v)?Math.min(genCap(k),v):0;
-   t.genT[k]=t.gen[k]<genCap(k)&&num(r)&&r<g.period?r:0
+   const room=t.gen[k]<genCap(k),p=phases?.[k];
+   t.genPhase[k]=room&&num(p)&&p<1?p:0;
+   // 旧档按整批计时。多产物的旧进度换成单件工时，已积满的部分在下一步到账。
+   t.genT[k]=room&&num(r)&&r<g.period*g.qty?r*(phases?1:g.qty):0
   }
   if([2,3].includes(t.version))Object.assign(t,{version:4,dragon:0,fed:0,hunt:{},claimed:[]});
   t.admin=t.admin===true;if(!t.admin)t.speed=1;
@@ -9411,6 +9520,6 @@ document.addEventListener('click',e=>{
  }
 });
 
-restore();$('mark').innerHTML=icon('熔炉',39);resetView();window.addEventListener('resize',scene);setInterval(tick,100);setInterval(persist,4000);window.addEventListener('pagehide',persist);document.addEventListener('visibilitychange',()=>{tick();persist()});
+restore();$('mark').innerHTML=icon('熔炉',39);resetView();window.addEventListener('resize',scene);setInterval(()=>tick(true),1000/genHz);setInterval(persist,4000);window.addEventListener('pagehide',persist);document.addEventListener('visibilitychange',()=>{tick();persist()});
 
 </script></body></html>

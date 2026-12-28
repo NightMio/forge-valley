@@ -205,7 +205,7 @@ function production(){
  hv('数据存储器',1,{内存芯片:4,集成处理器:1,末地合金:1},'HV 电路组装机',4,320,'写入');
  hv('陨铁板',2,{陨铁:2},'HV 组装机',4,240,'冲压');
  hv('戴斯锭',2,{戴斯矿:2},'电力高炉',6,384,'熔炼','高压炉改装');
- station('月面观测站',{陨铁板:2,戴斯锭:2,月岩:4,数据存储器:1},'月球航线');
+ build('月面观测站',{陨铁板:2,戴斯锭:2,月岩:4,数据存储器:1},'月球航线');
  addGen('月面观测站','月岩',1,45,64);
  optional('LV','矿工背包','增加 960 格矿物专用容量，已有背包也算完成。',{煤炭:32});
  optional('LV','无限水','给锅炉接入稳定水源，手动装炉时优先取水。',{铁锭:12});
@@ -223,5 +223,5 @@ installWild();
 installUtility();
 installParts();
 // 限建规则供配方册、工厂、百科和实际扣料共用；旧存档已有的设施不回收。
-for(const n of ['工作台','下界门框','下界传送门',...packs,...Object.keys(gens)])uniqueBuilds.add(n);
+for(const n of ['工作台','下界门框','下界传送门',...packs])uniqueBuilds.add(n);
 const alreadyBuilt=n=>have(n)>0&&(uniqueBuilds.has(n)||retrofit[n]&&!upgradeRoom(n));

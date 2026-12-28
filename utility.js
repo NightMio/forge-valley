@@ -7,7 +7,7 @@ const shields={木盾:1,皮盾:2,铁盾:3,钻石盾:5};
 const wideTools={采矿大锤:'镐',挖掘铲:'铲',伐木斧:'斧',铁镰刀:'手'};
 const terrestrial=z=>!planetData[z]&&!['下界','末地','暮色森林','月球'].includes(z);
 const utilityNotes={
- 储物抽屉:'单品专仓。在我的工厂接入一座固体自动设施，专存该产物 64 组（4,096 件）。不计入基地通用容量。',
+ 储物抽屉:'单品专仓。在「我的工厂 → 扩容」接入固体生产设施。基础 4,096 件，点「升级」装入最多 5 枚，倍率相加，单抽屉最多 2,621,440 件。不占用基地箱子。',
  搬运车:'在基地打开「我的工厂」，可一次收取全部固体设施和机器暂存的产物。按余量收取，装不下的原地保留。',
  管道疏通器:'工单机器的外接罐可排掉 1 份指定流体，释放被占用的存储。操作不可撤销。',
  小背包:'增加 36 组（2,304）通用随身容量。与工作台背包、冒险背包合计最多 4 个。',
@@ -31,6 +31,7 @@ function installUtility(){
   build(n,{[prev]:1,[mat]:8},'工作台');utilityNotes[n]=`基地或设施通用箱，容量 ${boxes[n]/64} 组（${boxes[n].toLocaleString('en-US')} 件）。升级保留库存，接入设施后不再占用基地仓位。`
  }
  add('储物抽屉',1,{木板:8,木棍:4},'工作台');add('搬运车',1,{铁杆:2,铁板:2,橡胶片:2},'工作台');add('管道疏通器',1,{木棍:2,橡胶片:2},'工作台');
+ installDrawers();
  add('物品转运器',1,{漏斗:1,末影珍珠:1,优良电子电路:1},'MV 蒸汽涡轮');add('流体转运器',1,{青铜管:2,末影珍珠:1,优良电子电路:1},'MV 蒸汽涡轮');
  group=groups.indexOf('行装');build('小背包',{鞣制皮革:2,棉布:4,钢杆:2},'工作台');build('工作台背包',{小背包:1,木板:4,铁板:2},'工作台');
  build('冒险背包',{工作台背包:1,睡袋:1,塑料板:4,'ULV 储罐':2},'MV 蒸汽涡轮');
@@ -62,13 +63,25 @@ function autoStore(k,q){
  if(q<before)transferRevision++;
  return q
 }
+// 一种设施只有一份进度。每步 20 毫秒，用百分之一秒记工，1.5 倍加成也能整算。
+const genHz=50,genWork=(k,n=have(k))=>n*yieldFactor(k)*gens[k].qty;
+const genRate=(k,n=have(k))=>genWork(k,n)/gens[k].period;
+function nextGen(k,g){
+ const ticks=Math.max(1,Math.ceil((g.period-(S.genT[k]||0))*genHz/genWork(k)-1e-9));
+ return (ticks-(S.genPhase[k]||0))/genHz
+}
 function accrueGen(k,g,seconds){
- const amt=S.gen[k]||0,cap=genCap(k),elapsed=(S.genT[k]||0)+seconds*yieldFactor(k);
- let cycles=Math.floor((elapsed+1e-9)/g.period);const fish=k==='鱼陷阱';
- if(fish)cycles=Math.min(cycles,S.bait);
- const made=cycles*g.qty,left=autoStore(k,amt+made),lost=Math.max(0,left-cap);
- S.gen[k]=left-lost;if(fish)S.bait-=made-lost;
- S.genT[k]=S.gen[k]===cap||fish&&!S.bait?0:Math.max(0,elapsed-cycles*g.period)
+ const phase=(S.genPhase[k]||0)+seconds*genHz,steps=Math.floor(phase+1e-9);
+ S.genPhase[k]=Math.max(0,phase-steps);if(!steps)return;
+ const amt=S.gen[k]||0,cap=genCap(k),fish=k==='鱼陷阱';
+ // 消除秒与百分秒互转的浮点尾差，旧档仍可保留不足百分秒的原进度。
+ const prev=(S.genT[k]||0)*100,base=Math.abs(prev-Math.round(prev))<1e-8?Math.round(prev):prev;
+ const work=base+steps*(100/genHz)*genWork(k),cost=g.period*100;
+ const units=Math.floor((work+1e-7)/cost),made=fish?Math.min(units,S.bait):units;
+ const left=autoStore(k,amt+made),lost=Math.max(0,left-cap);
+ S.gen[k]=Math.min(cap,left);if(fish)S.bait-=made-lost;
+ if(S.gen[k]===cap||fish&&!S.bait){S.genT[k]=0;S.genPhase[k]=0}
+ else S.genT[k]=Math.max(0,work-units*cost)/100
 }
 function travelPlan(z){
  const a=S.place,base=land[z][0]+land[a][0]-(z!=='基地'&&a!=='基地'?2:0),opts=[[base,'步行']];

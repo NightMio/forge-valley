@@ -8,7 +8,6 @@ function installLiving(){
  const fac=(n,cost,out,period,cap,req='工作台')=>{
   build(n,cost,req);
   addGen(n,out,1,period,cap);
-  uniqueBuilds.add(n);
  };
  const craft=(n,q,cost,req='工作台',label='组装')=>add(n,q,cost,req,0,0,'',label);
  const grill=(n,cost,time=10)=>{

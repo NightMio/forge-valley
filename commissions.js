@@ -1,7 +1,7 @@
 // 每节选择独立的实物目标；多条变体和说明页共用一个工坊验收，不把来源 ID 计作任务。
 sectionTab('试验农场');
 function nursery(n,c,out,s,req='工作台'){
- permanent(n,c,req,'每 '+s+' 秒生产 1 份'+out+'，基础缓存 32 件，可接自动收取。');addGen(n,out,1,s,32)
+ build(n,c,req);addGen(n,out,1,s,32)
 }
 nursery('花卉苗床',{树苗:2,麦种:4,泥土:4},'花粉',40);
 nursery('月光莉莉',{末影珍珠:4,花粉:4,末地石:4},'末影珍珠',180,'HV 组装机');

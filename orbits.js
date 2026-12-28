@@ -17,3 +17,9 @@ for(const [route,ps] of Object.entries(orbits))for(const z of ps){
 ore('月球','背面钨矿',6,{白钨矿:7,钼矿:3},5);ore('月球','石墨夹层',6,{石墨矿:7,月岩:3},4);
 ore('晶洞','赛特斯晶簇',5,{赛特斯石英:8,充能赛特斯石英:2},3.5);ore('月球','坠落的陨石核心',6,{陨石核心:6,陨铁:4});
 for(const z of [...Object.keys(planetData),'月球','晶洞'])for(const s of sites[z])if(s.type==='镐')for(const n of Object.keys(s.loot))wildMinerals.add(n);
+// 抽屉材料在赛特斯晶簇和暮色猎物之后追加，旧存档按下标恢复采集。
+ore('晶洞','绿柱石晶簇',5,{绿宝石:5,石英晶体:3,青金石:2},5);
+ore('雪山','钽铁矿带',5,{钽铁矿:6,铁矿:4},5);
+ore('暮色森林','红宝石矿脉',5,{红宝石:5,铬铁矿:3,金矿:2},5);
+ore('晶洞','蓝紫晶脉',6,{坦桑石:4,红宝石:2,石英晶体:4},6);
+for(const n of ['钽铁矿','绿宝石','红宝石','坦桑石'])wildMinerals.add(n);

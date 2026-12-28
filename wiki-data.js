@@ -18,7 +18,7 @@ function wikiSummary(n){
  if(handbook[n])return handbook[n];
  if(b)return `向公共管网供汽。每台增加 ${fmt(b[0])} L/s 产汽速度和 ${fmt(b[1])} L 储量。作为最高档时，每份新煤产汽 ${fmt(b[2])} L。`;
  if(n.endsWith(' 蒸汽涡轮')){const v=grids[n.slice(0,2)];return `用蒸汽为 ${v} V 电网发电。每台上限 ${v} EU/t（${fmt(v*20)} EU/s）。同档功率相加，各档分别限流，蓄电柜的余电共享。`}
- if(g)return `每 ${wikiNum(g.period/yieldFactor(n))} 秒积存 ${g.qty} ${g.out==='水'?'桶水量':g.out}，当前上限 ${fmt(genCap(n))}。${g.out==='水'?'锅炉可直接取水，手动每次装 1 桶。':'回基地后在「我的工厂」收取。'}`;
+ if(g)return `单座基础产量：每 ${g.period} 秒 ${g.qty} ${g.out==='水'?'桶水量':g.out}，当前上限 ${fmt(genCap(n))}。${g.out==='水'?'锅炉可直接取水，手动每次装 1 桶。':'回基地后在「我的工厂」收取。'}`;
  if(packs.includes(n))return `自动分担 ${packs.indexOf(n)?'矿物':'土石'}类物品的负重，增加 960 专用容量。每种只可佩戴一个。`;
  if(t){const type=t.type;return (t.damage?`每次近战造成 ${t.damage} 点伤害，饱餐后 ${t.damage+2} 点。自动使用伤害最高的随身武器。`:type==='制作'?`${n==='研钵'?'研磨粉料、拌制混凝土':n==='铁锤'?'手工锻板、打制外壳':'加工线材、管件和小零件'}，每批扣 1 点耐久。`:`${t.level} 级${type}，速度 ×${t.speed}。${({镐:'开采矿脉和岩石',铲:'挖掘土层、砂砾和河床',斧:'加快伐木和采脂，可选徒手省耐久',钓竿:'在河流或海洋垂钓'})[type]}。`)+` 每件 ${fmt(t.max)} 耐久。`}
  if(n.startsWith('烤'))return '在野外遭遇中食用 1 份，接下来 12 次近战伤害 +2。再次进食重置次数，不能叠加，不影响远程或翼龙战。';
@@ -41,19 +41,22 @@ function wikiFacts(n){
  if(g||work.length||heatPlants[n])html+='<p>在「我的工厂」点扩容，可接入：'+fitTypes(n).map(k=>wikiLink(k)).join('、')+'。'+(g?'基础容量 '+fmt(g.cap)+'，外接 +'+fmt(extraCap(n))+'。':heatPlants[n]?'储罐扩充公共蒸汽总管。':'当常规仓储放不下时，外接容器可暂存出料。')+'</p>';
  if(places.length)html+='<p>开放地点：'+places.map(z=>wikiLink(z)).join('、')+'。</p>';
  if(boxes[n])html+=wikiTable(['箱子','格','容量'],boxNames.map(k=>[wikiLink(k),boxes[k]/64,fmt(boxes[k])]));
+ if(n==='储物抽屉'||n==='抽屉升级模板'||drawerMods[n])html+=`<p>进入「我的工厂 → 扩容」，接入${wikiLink('储物抽屉')}后点「升级」。五槽混装时倍率相加，例如铁和金共 ×6，能放 24,576 件。每枚用 3 个${wikiLink('抽屉升级模板')}。</p>`+wikiTable(['升级','倍率','单枚容量','五枚同级'],Object.entries(drawerMods).map(([k,m])=>[wikiLink(k),'×'+m,fmt(drawerBase*m),fmt(drawerBase*m*drawerSlots)]));
  if(t?.type==='盾')html+=wikiTable(['盾牌','开场盾击','耐久'],Object.keys(shields).map(k=>[wikiLink(k),shields[k],tools[k].max]));
  else if(t){const siblings=Object.keys(tools).filter(k=>tools[k].type===t.type).sort((a,b)=>(tools[a].level||0)-(tools[b].level||0));
   html+=`<p>当前总耐久 ${fmt(durability(n))}（随身 ${fmt(durability(n,'随身'))} / 箱内 ${fmt(durability(n,'箱内'))}）。同名合计，每${t.damage?'击':t.level?'次采集':'批制作'}扣 1。${n==='电动钻机'?'使用时不耗电。':''}</p>`;
   html+=wikiTable(['同类对比','等级','单件耐久',t.damage?'伤害 / 饱餐':t.level?'速度 / 用时占比':'可用工艺'],siblings.map(k=>{let v=tools[k];return [wikiLink(k),v.level||'—',fmt(v.max),v.damage?`${v.damage} / ${v.damage+2}`:v.level?`×${v.speed} / ${wikiNum(100/v.speed)}%`:wikiAssets[k].requires.length+' 条']}));
   if(t.level)html+='<p>可用地点：'+Object.keys(sites).filter(z=>sites[z].some(a=>a.type===t.type&&a.level<=t.level&&!a.mode&&(n!=='铁镰刀'||/甘蔗|芦苇|仙人掌/.test(a.name)))).map(z=>wikiLink(z)).join('、')+'。基础秒数 ÷ 速度倍率 = 每次耗时。</p>'
  }
- if(g)html+='<p>按现实时间积存，离线有效，满仓暂停。每小时可产 '+wikiNum(3600*g.qty/g.period)+'，从空到满需 '+tm(Math.ceil(genCap(n)/g.qty)*g.period)+'。限建 1 座。</p>';
+ if(g){const q=Math.max(1,have(n)),rate=genRate(n,q),fill=Math.ceil(genCap(n)*genHz/rate)/genHz;
+  html+=`<p>${have(n)?'已建 '+fmt(q)+' 座':'单座预览'} · ${genSpeed(n,q)}，每小时 ${wikiNum(3600*rate)}。单座自带 ${fmt(g.cap)}，共 ${fmt(genCap(n))}，不转运时约 ${tm(fill)} 存满。</p><p>同类设施可增建，每 0.02 秒合并出料，不足一件的进度留到下一步。按现实时间积存，离线有效，满仓暂停。</p>`
+ }
  if(packs.includes(n))html+='<p>可装：'+items.filter(x=>category(x)===packs.indexOf(n)).map(x=>wikiLink(x)).join('、')+'。</p>';
  if(heatPlants[n])html+=wikiTable(['锅炉','产汽 L/s','储量 L','最高档 L/煤'],Object.entries(heatPlants).map(([k,stats])=>[wikiLink(k),...stats.map(fmt)]))+'<p>产速与储量叠加，煤效只取最高档，不追补旧燃料。每次手动装 1–32 煤耗 1 桶水，优先用无限水。储满停烧。</p>';
  if(n.endsWith(' 蒸汽涡轮')||['循环冷却塔','蓄电柜'].includes(n))html+=wikiTable(['涡轮','每台 EU/t','每台 EU/s','满载 L/s','冷却后 L/s'],Object.entries(grids).map(([k,v])=>[wikiLink(turbine(k)),v,fmt(v*20),wikiNum(v*20/.425),fmt(v*40)]))+'<p>蒸汽共用，按需发电。每升产 0.425 EU，建循环冷却塔后为 0.5 EU。</p>';
  if(uniqueBuilds.has(n)&&!g)html+='<p>限建 1 座，效果不叠加。</p>';
  if(work.length)html+=`<h3>这台机器能做什么 · ${work.length} 条工艺</h3><p>下表按供能充足的单台原速计算。每台同时处理 1 批，缺能会减速，仓满等待入库。</p>`+wikiProcesses(work);
- if(map[n]){html+='<h3>获取途径</h3>'+wikiTable(['区域','来源','要求','掉落','基础 → 随身耗时'],routes(n).map(a=>wikiSpot(a,n)));for(const [k,gen] of Object.entries(gens))if(gen.out===n||n==='水桶'&&gen.out==='水')html+=`<p>基地来源：${wikiLink(k)}，${gen.period} 秒积存 ${gen.qty}，上限 ${fmt(genCap(k))}。${n==='水桶'?'用桶或储罐取水。':''}</p>`}
+ if(map[n]){html+='<h3>获取途径</h3>'+wikiTable(['区域','来源','要求','掉落','基础 → 随身耗时'],routes(n).map(a=>wikiSpot(a,n)));for(const [k,gen] of Object.entries(gens))if(gen.out===n||n==='水桶'&&gen.out==='水')html+=`<p>基地来源：${wikiLink(k)}，${genSpeed(k)}（${have(k)?fmt(have(k))+' 座':'单座预览'}），上限 ${fmt(genCap(k))}。${n==='水桶'?'用桶或储罐取水。':''}</p>`}
  else html+=`<h3>如何制作 · ${book[n].length} 条工艺</h3>`+wikiProcesses(book[n]);
  if(use.length)html+='<h3>作为材料 · 每批用量</h3><div class="refs">'+use.map(r=>wikiLink(r.out,`${r.out} ×${r.qty}　用 ${r.cost[n]}`)).join('')+'</div>';
  const borrowed=wikiAssets[n].reuse;

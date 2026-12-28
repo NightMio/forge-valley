@@ -76,5 +76,9 @@ const spriteBook=(()=>{
  const paints={shell:'ce943a a46332 748496 da573e c4d4e2 46627b 738c98 ae633c 81d6fa 6fa699 d4e1dd d8ae49 8595a0 8363be 8867d8 c73754',furnace:'778589 985139 eba231 d7882f b84f31 58929f f47336 a04d35',boiler:'c48837 9c703f 6c8296 73b059',press:'cd803b 8c7ce8',drop:'c09642 50abce 9bb141 437dc2 5dac7f',arm:'94b4c2 82986b f0ae3a 9a72ec 633bd1 42a978',snow:'5bc3eb d3ebe0',bolt:'83b94c 88d5f1 b76cec d78940 9d75fc d461ee',fan:'daaf5a 738eb7 a36b36',tower:'7fa9bf b5844a e86e28 f6bc35 9579fa 84929b',dish:'8eb4cb 58c2d4 e79f23 58d995 ba6ef4',in:'79c957 30c39c',out:'ec7739 f1b234',fill:'42bffc 5a7be7',drain:'ac63f2',vent:'b5924b 498691',rack:'6c87ca c99853 f1944f 5972ad 45bbdf 58bc99 cf855b',screen:'4bb0ea 66d796 b677ff e56963 65d7ec f4a925 5c89ff',core:'8753ee 76cbee 4db6cb d748a2 d48af7',flask:'49b5ac a55ae2',drill:'f2ac36 ed6a2e a06be0',solar:'345caa 6087da c18d4a 715d43',shrine:'4ed7e6 8973f9 ffcb3f 72a4ef b1263c e72450 4ac7ec',control:'c25937 e5783c 977b51 789198 6ccbdf 8aa5c2 58b39c bfeee8 f8b237 d59439 8c5acb 6e68dd c02e4b a05639 ebb53c 749ae8 ce7031 b379ee 54c18a c6914b 5585c5 37becb 668e60 c76355'};
  for(const [mark,names] of Object.entries(sets))group('machine',names,paints[mark],mark);
  group('stamp','硅压印模板、逻辑压印模板、运算压印模板、工程压印模板','c0b1e1 fbc73a 8ebfff 50ecd9');
+ group('ore','钽铁矿','6d698a');group('crystal','绿宝石、红宝石、坦桑石','26cf82 e3315d 7466ee');
+ group('rod','钢螺丝、黑曜石杆、钻石杆、绿宝石杆、红宝石杆、坦桑石杆','66788c 493671 42eae1 26cf82 e3315d 7466ee');
+ group('plate','钽板、黑曜石板、钻石板、绿宝石板、红宝石板、坦桑石板','706785 493671 42eae1 26cf82 e3315d 7466ee');
+ group('chip','抽屉升级模板、铁抽屉升级、金抽屉升级、黑曜石抽屉升级、钻石抽屉升级、绿宝石抽屉升级、红宝石抽屉升级、坦桑石抽屉升级','b88654 b9c3cf f3b827 675092 36d8fb 30d67b f03662 7366ff');
  return table;
 })();

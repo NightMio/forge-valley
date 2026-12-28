@@ -21,7 +21,7 @@ function installArcane(){
  };
  const part=(n,q,c,desc,req='IV 组装机')=>{partNotes[n]=desc;return add(n,q,c,req,0,0,'','组装')};
  const arcGen=(n,c,out,qty,period,cap,desc)=>{
-  build(n,c,'IV 组装机');addGen(n,out,qty,period,cap);uniqueBuilds.add(n);partNotes[n]=desc;return n
+  build(n,c,'IV 组装机');addGen(n,out,qty,period,cap);partNotes[n]=desc;return n
  };
  const arcWeapon=(n,c,damage,max,s,e,label)=>{
   iv(n,1,c,'IV 组装机',s,e,label);tools[n]={type:'武器',max,damage}
