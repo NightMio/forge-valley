@@ -4,12 +4,12 @@ function meWorkers(){return meMemory()?1+have('合成协处理器')+64*have('64 
 const meUsed=()=>S.me.orders.reduce((v,t)=>v+(t.plan?.bytes||0),0);
 const meActive=()=>S.jobs.filter(j=>j.ae).length;
 const meFee=()=>have('ME 合成卡')?16:32;
-const meStock=n=>liquids.includes(n)?S.me.fluid[n]||0:here()||installed(n)?have(n):stored(n);
+const meStock=n=>liquids.includes(n)?S.me.fluid[n]||0:mineQty(n)+(here()||installed(n)?have(n):stored(n));
 function meLocked(n,except){let v=0;for(const t of S.me.orders)if(t!==except)v+=t.held?.[n]||0;return v}
 function meFree(n,t){return jigs.has(n)?reuseFree(n):Math.max(0,meStock(n)-meLocked(n,t))}
 const meFluidLabel=n=>liquids.includes(n)?fluidName(n)+'（千升）':n;
-const meAutoMine=n=>S.me.ore==='跟单'&&have('自动调度台')&&have('矿石钻机')&&mineable(n);
-const meAutoSupply=n=>!!(meAutoMine(n)||n==='水桶'&&S.me.pump&&have('无限水')&&have('ME 流体接口')||S.me.import&&have('ME 输入总线')&&Object.keys(gens).some(k=>have(k)&&gens[k].out===n));
+const meAutoMine=n=>drillCount('跟单')&&have('自动调度台')&&mineable(n);
+const meAutoSupply=n=>!!(drillCount(n)||meAutoMine(n)||n==='水桶'&&S.me.pump&&have('无限水')&&have('ME 流体接口')||S.me.import&&have('ME 输入总线')&&Object.keys(gens).some(k=>have(k)&&gens[k].out===n));
 function meBatchLimit(id){const s=S.me.samples?.find(a=>a.id===id);return s?.t==='大型分子装配器'?256:have('ME 加速卡')?64:16}
 // 先拓扑排序再汇总共享需求，库存只分配一次；根节点是新增数量，不减成品库存。
 function mePreview(n,q){
@@ -75,7 +75,7 @@ function mePut(n,q){
  const store=Math.min(q,Math.floor(capacity().free/unit(n)));if(q-store>(here()?room(n):0))return false;
  put(n,q);S.chest[n]=stored(n)+store;return true
 }
-function meTake(n,q){if(liquids.includes(n)){S.me.fluid[n]-=q;return}if(here())take(n,q);else{S.chest[n]-=q;put(n,-q)}}
+function meTake(n,q){if(liquids.includes(n)){S.me.fluid[n]-=q;return}q=useMine(n,q);if(!q)return;if(here())take(n,q);else{S.chest[n]-=q;put(n,-q)}}
 function meProduced(uid,r,q){
  const t=S.me.orders.find(a=>a.uid===uid);if(!t)return;
  if(t.n===r.out){t.done+=q;const f=S.me.finished;f[t.n]=(f[t.n]||0)+q}
@@ -102,9 +102,9 @@ function meDispatch(t,s,busy,limit){
  const c=costs(r,k);
  if(crateCost(c)>capacity().free)return '请先腾出箱内空间';
  if(Object.entries(c).some(([n,v])=>meFree(n,t)<v))return '等待原料';
- if(!r.time){const inv=S.inv,chest=S.chest,fluid=S.me.fluid;S.inv={...inv};S.chest={...chest};S.me.fluid={...fluid};
+ if(!r.time){const inv=S.inv,chest=S.chest,fluid=S.me.fluid,stock=S.me.mineStock;S.inv={...inv};S.chest={...chest};S.me.fluid={...fluid};S.me.mineStock={...stock};
   for(const [n,v] of Object.entries(c))meTake(n,v);
-  if(!mePut(r.out,r.qty*k)){S.inv=inv;S.chest=chest;S.me.fluid=fluid;return '等待仓位 · '+r.out}
+  if(!mePut(r.out,r.qty*k)){S.inv=inv;S.chest=chest;S.me.fluid=fluid;S.me.mineStock=stock;return '等待仓位 · '+r.out}
   credit(r,k);meProduced(t.uid,r,r.qty*k)
  }else{
   for(const [n,v] of Object.entries(c))meTake(n,v);
@@ -138,7 +138,7 @@ function meBuses(){
   for(const bin of Object.values(S.bins))for(const [n,q] of Object.entries(bin))if(q&&mePut(n,q)){delete bin[n];used=true}
   for(const rack of Object.values(S.racks))for(const a of rack)if(a.q&&mePut(a.f,a.q)){a.q=0;a.f='';used=true}
  }
- if(m.fuel&&have('ME 输出总线')&&have('小型燃煤锅炉')&&S.reserve<boiler().rate&&S.steam<boiler().cap*.8&&(S.jobs.length||m.orders.length||m.ore)){
+ if(m.fuel&&have('ME 输出总线')&&have('小型燃煤锅炉')&&S.reserve<boiler().rate&&S.steam<boiler().cap*.8&&(S.jobs.length||m.orders.length||m.drills.length)){
   const q=Math.min(32,meFree('煤炭'));if(q&&(springReady()||meFree('水桶'))){meTake('煤炭',q);if(springReady())S.gen.无限水--;else meTake('水桶',1);S.reserve+=q*boiler().yield;used=true}
  }
  return used
@@ -155,7 +155,7 @@ function meCycle(){
   meReserve(t);let why='',sent=false;
   for(const [n,v] of Object.entries(t.want)){
    const miss=v-meFree(n,t);if(miss<=0)continue;
-   if(!drilled&&meAutoMine(n)&&drillCycle(n,miss)){m.mined=(m.mined||0)+1;used=drilled=true;meReserve(t)}
+   if(!drilled&&meAutoMine(n)&&drillOutput(n,Math.min(miss,4*drillCount('跟单')))){m.mined=(m.mined||0)+1;used=drilled=true;meReserve(t)}
    if(meFree(n,t)<v)why||='缺 '+meFluidLabel(n)+' ×'+(v-meFree(n,t))
   }
   for(const s of t.plan.steps){if(!s.left||limit<=0)continue;
@@ -192,7 +192,7 @@ function meRead(t,ok,whole){
  const legacy=!t.me?.schema,m=t.me={...meEmpty(),...t.me};
  ok(['run','import','pump','fuel'].every(k=>typeof m[k]==='boolean')&&whole(m.issued)&&Number.isFinite(m.clock)&&m.clock>=0&&m.clock<=1);
  ok(!Array.isArray(m.fluid)&&Object.entries(m.fluid).every(([n,q])=>liquids.includes(n)&&whole(q))&&meWater()<=meCap(true)&&meSlots()>=0);
- ok(m.ore===''||mineable(m.ore)||m.ore==='跟单'&&have('矿石钻机')&&have('自动调度台'));
+ readDrills(m,ok,whole);
  ok(Array.isArray(m.favorites)&&m.favorites.every(n=>items.includes(n))&&Array.isArray(m.awards)&&m.awards.every(whole));
  const validCounts=d=>d&&!Array.isArray(d)&&typeof d==='object'&&Object.entries(d).every(([n,v])=>items.includes(n)&&whole(v));
  ok(validCounts(m.finished)&&Array.isArray(m.orders));

@@ -111,12 +111,12 @@ function change(r,k,commit){
   const freed=Object.entries(c).reduce((s,[n,v])=>s+unit(n)*v,0);
   if(Object.entries(c).some(([n,v])=>bag(n)<v||!liquids.includes(n)&&have(n)-meLocked(n)<v)||capacity().load-freed+unit(r.out)*r.qty*k>bagMax()||r.req.some(n=>tools[n]&&durability(n,'随身')<k))return false
  }else if(crateCost(c)>capacity().free+(boxes[r.out]||0)*k||r.out==='小背包'&&packCount()+k>4||Object.entries(c).some(([n,v])=>available(n)-meLocked(n)<v)||r.req.some(n=>tools[n]&&durability(n)<k))return false;
- const inv=S.inv,chest=S.chest,oldTanks=S.tanks,oldFluid=S.me.fluid;S.me.fluid={...oldFluid};
+ const inv=S.inv,chest=S.chest,oldTanks=S.tanks,oldFluid=S.me.fluid,stock=S.me.mineStock;S.me.fluid={...oldFluid};S.me.mineStock={...stock};
  S.inv={...inv};S.chest={...chest};if(oldTanks.length)S.tanks=oldTanks.map(t=>({...t}));
- for(const [n,v] of Object.entries(c))if(liquids.includes(n))drainFluid(n,v);else take(n,v);
+ for(const [n,v] of Object.entries(c))if(liquids.includes(n))drainFluid(n,v);else if(portable)take(n,v);else mineTake(n,v);
  if(r.out==='冒险背包')receive('ULV 储罐',2*k);
  const ok=r.time||(liquids.includes(r.out)?fillFluid(r.out,true,k*r.qty):receive(r.out,k*r.qty));
- if(!commit||!ok){S.inv=inv;S.chest=chest;S.tanks=oldTanks;S.me.fluid=oldFluid;return !!ok}
+ if(!commit||!ok){S.inv=inv;S.chest=chest;S.tanks=oldTanks;S.me.fluid=oldFluid;S.me.mineStock=stock;return !!ok}
  for(let n of r.req)if(tools[n])wear(n,k);if(r.fire)S.heat+=(c.煤炭||0)*8-k;
  if(c['ME 接口']||c.分子装配器){mePortEnsure(S.me);mePortAutoInstall(S.me)}
  if(r.time){S.jobs.push({id:r.id,left:k,start:k,p:0,uid:++S.seq});assign();record('投料 · '+r.out+' ×'+k*r.qty)}else{credit(r,k);if(jigs.has(r.out)||S.jobs.some(j=>by[j.id].req.includes(r.out)))assign();record((r.label||'制作')+' · '+r.out+' +'+k*r.qty)}return true}
@@ -138,6 +138,6 @@ function springReady(){return have('无限水')>0&&S.gen.无限水>=1}
 function loadFuel(f='煤炭'){
  if(!Object.hasOwn(fuels,f))return false;const q=Math.min(32,meFree(f)),spring=springReady();
  if(!here()||!have('小型燃煤锅炉')||!q||(!spring&&available('水桶')<=meLocked('水桶')))return false;
- take(f,q);if(spring)S.gen.无限水--;else drainFluid('水桶',1);
+ mineTake(f,q);if(spring)S.gen.无限水--;else drainFluid('水桶',1);
  S.reserve+=q*fuels[f]*boiler().yield;record('装炉 · '+f+' ×'+q+(spring?' / 无限水供水':' / 用水 1 桶'));return true
 }

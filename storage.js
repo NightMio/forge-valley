@@ -10,7 +10,7 @@ function installTanks(){
  add('超级储罐 I',1,{'HV 储罐':2,不锈钢板:8,塑料板:6,基础电子电路:8},'MV 蒸汽涡轮');
 }
 const fluidName=f=>f.slice(0,-1);
-function available(n){return have(n)+(S.me.fluid[n]||0)+(liquids.includes(n)?S.tanks.reduce((q,t)=>q+(t.f===n?t.q:0),0):0)}
+function available(n){return have(n)+mineQty(n)+(S.me.fluid[n]||0)+(liquids.includes(n)?S.tanks.reduce((q,t)=>q+(t.f===n?t.q:0),0):0)}
 function fillTarget(f,base=false){
  const t=S.tanks.find(t=>t.f===f&&(!t.box||base)&&t.q<tanks[t.n]);
  if(t)return {t,n:t.n};
@@ -77,13 +77,15 @@ function installDrawers(){
 const drawerMult=(mods=[])=>mods.reduce((s,n)=>s+drawerMods[n],0)||1;
 const rack=k=>S.racks[k]||[],rackSize=(n,mods)=>boxes[n]||tanks[n]||(n==='储物抽屉'?drawerBase*drawerMult(mods):0);
 const extraCap=k=>rack(k).reduce((q,a)=>q+rackSize(a.n,a.mods),0),genBase=k=>gens[k].cap*Math.max(1,have(k)),genCap=k=>genBase(k)+extraCap(k);
+const rackReady=k=>mineName(k)?have('矿石钻机')&&mineable(mineName(k)):have(k);
 function changeDrawer(k,i,n,remove=false){
- const a=rack(k)[i];if(!here()||!have(k)||a?.n!=='储物抽屉'||!Object.hasOwn(drawerMods,n))return '请回基地并检查抽屉';
+ const a=rack(k)[i];if(!here()||!rackReady(k)||a?.n!=='储物抽屉'||!Object.hasOwn(drawerMods,n))return '请回基地并检查抽屉';
  const mods=[...(a.mods||[])];
  if(remove){
   const pos=mods.indexOf(n);if(pos<0)return '尚未安装';mods.splice(pos,1);
-  const remaining=genCap(k)-drawerBase*(drawerMult(a.mods)-drawerMult(mods));
-  if(S.gen[k]>remaining)return '请先取出 '+fmt(S.gen[k]-remaining)+' 件产物再拆卸';
+  const ore=mineName(k),stock=ore?mineQty(ore):S.gen[k];
+  const remaining=(ore?mineCap(ore):genCap(k))-drawerBase*(drawerMult(a.mods)-drawerMult(mods));
+  if(stock>remaining)return '请先取出 '+fmt(stock-remaining)+' 件产物再拆卸';
   if(!receive(n,1))return '请腾出空间存放拆下的升级'
  }else{
   if(mods.length>=drawerSlots)return '五个升级槽已满';if(!meFree(n))return '需要可用的'+n;
@@ -96,14 +98,16 @@ const binUsed=k=>Object.entries(S.bins[k]||{}).reduce((s,[n,q])=>s+unit(n)*q,0);
 const binCap=k=>rack(k).reduce((q,a)=>q+(boxes[a.n]||0),0);
 function outputs(k){return Object.values(by).filter(r=>r.time&&r.req[0]===k).map(r=>r.out)}
 function fitTypes(k){
+ if(mineName(k))return ['储物抽屉'];
  if(gens[k])return gens[k].out==='水'?tankNames:[...boxNames,'储物抽屉'];
  if(vaporPlants.includes(k))return tankNames;
  const list=outputs(k);return [...(list.some(x=>!processFluids.has(x))?boxNames:[]),...(list.some(x=>processFluids.has(x))?tankNames:[])]
 }
 function rackError(k,n,detach){
- if(!here()||!have(k)||!fitTypes(k).includes(n))return '请回基地并检查设施';
+ if(!here()||!rackReady(k)||!fitTypes(k).includes(n))return '请回基地并检查设施';
  if(!detach)return !meFree(n)?'需要'+n:boxes[n]&&capacity().free<boxes[n]?'先腾出一个基地'+n+'的空间':'';
  if(!rack(k).some(a=>a.n===n&&!a.q&&!a.mods?.length))return n==='储物抽屉'?'请先拆回抽屉中的升级':'请先收取罐中产物';
+ if(mineName(k)&&mineQty(mineName(k))>extraCap(k)-drawerBase)return '请先取出超出剩余容量的矿物';
  if(gens[k]&&(S.gen[k]||0)>genCap(k)-rackSize(n)||vaporPlants.includes(k)&&S.steam>boiler().cap-1000*tanks[n]||!gens[k]&&boxes[n]&&binUsed(k)>binCap(k)-boxes[n])return '余量超过拆卸后的容量，请先取用';
  return ''
 }
@@ -140,9 +144,10 @@ function readStorage(t,whole,ok){
  ok(Array.isArray(t.tanks)&&t.tanks.every(a=>tankNames.includes(a.n)&&liquids.includes(a.f)&&whole(a.q)&&a.q>0&&a.q<=tanks[a.n]&&typeof a.box==='boolean'));
  for(const obj of [t.racks,t.bins])ok(typeof obj==='object'&&!Array.isArray(obj));
  for(const [k,list] of Object.entries(t.racks)){
-  ok(items.includes(k)&&have(k)&&Array.isArray(list));const types=fitTypes(k),out=outputs(k);
+  ok((mineName(k)||items.includes(k))&&rackReady(k)&&Array.isArray(list));const types=fitTypes(k),out=outputs(k);
   for(const a of list)if(a.mods!==undefined)ok(a.n==='储物抽屉'&&Array.isArray(a.mods)&&a.mods.length<=drawerSlots&&a.mods.every(n=>typeof n==='string'&&Object.hasOwn(drawerMods,n)));
   ok(list.every(a=>types.includes(a.n)&&whole(a.q)&&(a.q?tanks[a.n]&&a.q<=tanks[a.n]&&out.includes(a.f)&&processFluids.has(a.f):a.f==='')))
  }
+ for(const [n,q] of Object.entries(t.me.mineStock))ok(mineable(n)&&whole(q)&&q<=mineCap(n));
  for(const [k,bin] of Object.entries(t.bins))ok(items.includes(k)&&have(k)&&typeof bin==='object'&&!Array.isArray(bin)&&Object.entries(bin).every(([n,q])=>outputs(k).includes(n)&&!processFluids.has(n)&&whole(q))&&binUsed(k)<=binCap(k));
 }

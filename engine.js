@@ -159,7 +159,7 @@ function advance(seconds,realSeconds=seconds){
  const active=Object.entries(gens).filter(([k])=>have(k));
  function step(dt){if(ratio){const elapsed=dt*ratio;S.day=(S.day+elapsed/1200)%1;for(const [k,g] of active)accrueGen(k,g,elapsed)}return processJobs(dt)}
  while(seconds>1e-7){
-  if(!network()&&(!m.ore||m.ore==='跟单')){step(seconds);return}
+  if(!network()&&!m.drills.some(d=>d.n!=='跟单')){step(seconds);return}
   const dt=Math.min(1-m.clock,seconds),progress=step(dt);seconds-=dt;m.clock+=dt;
   if(m.clock<1-1e-7)continue;
   m.clock=0;const busy=network()&&meCycle(),drilled=drillCycle();

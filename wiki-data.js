@@ -41,7 +41,7 @@ function wikiFacts(n){
  if(g||work.length||heatPlants[n])html+='<p>在「我的工厂」点扩容，可接入：'+fitTypes(n).map(k=>wikiLink(k)).join('、')+'。'+(g?'基础容量 '+fmt(g.cap)+'，外接 +'+fmt(extraCap(n))+'。':heatPlants[n]?'储罐扩充公共蒸汽总管。':'当常规仓储放不下时，外接容器可暂存出料。')+'</p>';
  if(places.length)html+='<p>开放地点：'+places.map(z=>wikiLink(z)).join('、')+'。</p>';
  if(boxes[n])html+=wikiTable(['箱子','格','容量'],boxNames.map(k=>[wikiLink(k),boxes[k]/64,fmt(boxes[k])]));
- if(n==='储物抽屉'||n==='抽屉升级模板'||drawerMods[n])html+=`<p>进入「我的工厂 → 扩容」，接入${wikiLink('储物抽屉')}后点「升级」。五槽混装时倍率相加，例如铁和金共 ×6，能放 24,576 件。每枚用 3 个${wikiLink('抽屉升级模板')}。</p>`+wikiTable(['升级','倍率','单枚容量','五枚同级'],Object.entries(drawerMods).map(([k,m])=>[wikiLink(k),'×'+m,fmt(drawerBase*m),fmt(drawerBase*m*drawerSlots)]));
+ if(n==='储物抽屉'||n==='抽屉升级模板'||drawerMods[n])html+=`<p>进入「我的工厂 → 扩容」或「矿场管理 → 接入抽屉」，接入${wikiLink('储物抽屉')}后点「升级」。五槽混装时倍率相加，例如铁和金共 ×6，能放 24,576 件。每枚用 3 个${wikiLink('抽屉升级模板')}。</p>`+wikiTable(['升级','倍率','单枚容量','五枚同级'],Object.entries(drawerMods).map(([k,m])=>[wikiLink(k),'×'+m,fmt(drawerBase*m),fmt(drawerBase*m*drawerSlots)]));
  if(t?.type==='盾')html+=wikiTable(['盾牌','开场盾击','耐久'],Object.keys(shields).map(k=>[wikiLink(k),shields[k],tools[k].max]));
  else if(t){const siblings=Object.keys(tools).filter(k=>tools[k].type===t.type).sort((a,b)=>(tools[a].level||0)-(tools[b].level||0));
   html+=`<p>当前总耐久 ${fmt(durability(n))}（随身 ${fmt(durability(n,'随身'))} / 箱内 ${fmt(durability(n,'箱内'))}）。同名合计，每${t.damage?'击':t.level?'次采集':'批制作'}扣 1。${n==='电动钻机'?'使用时不耗电。':''}</p>`;

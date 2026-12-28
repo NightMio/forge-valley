@@ -1,3 +1,5 @@
+.mineEdit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px}
+.mineEdit select{min-width:0;width:100%}
 .meHead{gap:10px;flex-wrap:wrap}
 .meHead h2{letter-spacing:.04em}
 .meHead small{display:block;margin-top:2px;color:#66766d}

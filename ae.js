@@ -3,7 +3,7 @@ const meSizes=[1,4,16,64,256,1024],meDrives=()=>10*have('ME 驱动器')+have('ME
 const meName=(k,f)=>k+'k '+(f?'流体':'物品')+'存储单元';
 function meSlots(){let used=0;for(const k of meSizes)for(const f of [true,false])used+=have(meName(k,f));return meDrives()-used}
 function meCap(fluid=false){return meSizes.reduce((s,k)=>s+have(meName(k,fluid))*k*(fluid?128:8192),0)}
-function meEmpty(){return {schema:3,patterns:{},samples:[],pending:[],ports:{},favorites:[],finished:{},awards:[],orders:[],fluid:{},run:true,fuel:false,import:false,pump:false,clock:0,ore:'',progress:0,issued:0}}
+function meEmpty(){return {schema:3,patterns:{},samples:[],pending:[],ports:{},favorites:[],finished:{},awards:[],orders:[],fluid:{},run:true,fuel:false,import:false,pump:false,clock:0,drills:[],mineStock:{},mineTurn:0,progress:0,issued:0}}
 function installAE(){
  sectionTab('AE · 晶体');const e='EV 组装机',i='IV 组装机',p='压印器',d='ME 驱动器',m='ME 终端',a='ME 样板终端';
  const device=(n,c,req,txt,once=true)=>{partNotes[n]=txt;if(once)uniqueBuilds.add(n);return build(n,c,req)};

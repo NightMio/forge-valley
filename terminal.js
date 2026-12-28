@@ -82,8 +82,8 @@ function meEditor(compact=false){
  const canTake=can&&stored(n)>0,canStore=can&&b>0&&!installed(n);
  return `<div class="site meCard">
   <div class="meCardHead">
-   <div class="meWho"><span class="meIcon">${icon(n,34)}</span><div><b class="meTitle">${fav?'<span class="meFav">★</span> ':''}${invEsc(n)}</b><div class="meSubLine">可用 <em>${fmt(s)}</em> · ${liquids.includes(n)?'网络 '+fmt(meStock(n)*1000)+' L':jigs.has(n)?'常驻工装 · 占用 '+reuseBusy(n):installed(n)?'已安装':'仓库 '+fmt(stored(n))}${meLocked(n)?' · 预约 '+fmt(meLocked(n)):''}${b?` · 随身 ${fmt(b)}`:''}${pat?' · <span class="meOk">已编码</span>':''}</div></div></div>
-   <div class="row wrap">${meBtn('fav',fav?'取消收藏':'收藏',n,false,fav?'on mini':'line mini')}${button('item','百科 ›','line mini',n)}</div>
+   <div class="meWho"><span class="meIcon">${icon(n,34)}</span><div><b class="meTitle">${fav?'<span class="meFav">★</span> ':''}${invEsc(n)}</b><div class="meSubLine">可用 <em>${fmt(s)}</em> · ${liquids.includes(n)?'网络 '+fmt(meStock(n)*1000)+' L':jigs.has(n)?'常驻工装 · 占用 '+reuseBusy(n):installed(n)?'已安装':'仓库 '+fmt(stored(n))}${mineQty(n)?' · 矿仓 '+fmt(mineQty(n)):''}${meLocked(n)?' · 预约 '+fmt(meLocked(n)):''}${b?` · 随身 ${fmt(b)}`:''}${pat?' · <span class="meOk">已编码</span>':''}</div></div></div>
+   <div class="row wrap">${mineCap(n)?button('rack','矿仓 ›','line mini',mineKey(n)):''}${meBtn('fav',fav?'取消收藏':'收藏',n,false,fav?'on mini':'line mini')}${button('item','百科 ›','line mini',n)}</div>
   </div>
   ${jigs.has(n)?'<div class="meHintLine">常驻基地，不占背包。下单会增制工装，不会取走正在使用的模板。</div>':`<div class="meTakeRow"><span class="meTakeLbl">取出</span>${meBtn('take1','取 1',n,!canTake)}${meBtn('take64','取 64',n,!canTake)}${meBtn('takeAll','取全部',n,!canTake)}</div>
   <div class="meTakeRow"><span class="meTakeLbl">存回</span>${meBtn('store1','存 1',n,!canStore)}${meBtn('store64','存 64',n,!canStore)}${meBtn('storeAll','存全部',n,!canStore)}</div>
@@ -310,13 +310,11 @@ function meAutomation(){
  </div>`;
 }
 function drillPanel(){
- const on=have('矿石钻机'),access=meOnt();
- return `<div class="site meCard">
-  <div class="meSiteTitle"><h3>定向采矿 · ${on} 台</h3>${button('item','矿石钻机 ›','line mini','矿石钻机')}</div>
-  <p class="desc">每台每秒最多 4 件，每件 2,048 EU。只复采已采过的矿物，外出照常工作，满仓或缺电暂停。固定矿种不需要 ME；跟单模式按在线订单的缺口补矿，够用即停。</p>
-  <div class="row wrap"><select id="meOre" aria-label="钻机目标" ${!on||!access?'disabled':''}><option value="">停止钻探</option><option value="跟单" ${S.me.ore==='跟单'?'selected':''} ${have('自动调度台')?'':'disabled'}>跟单补矿 · IV 调度</option>${items.filter(mineable).map(n=>`<option ${S.me.ore===n?'selected':''}>${invEsc(n)}</option>`).join('')}</select>${button('item','自动调度台 ›','line mini','自动调度台')}</div>
-  ${access?'':'<p class="desc">外出需无线终端（异界与太空需量子网络桥）才能更改钻机目标。</p>'}
- </div>`;
+ const on=have('矿石钻机');
+ return `<div class="site meCard"><div class="meSiteTitle"><h3>矿石钻机 · ${on} 台</h3>${button('item','增建钻机 ›','line mini','矿石钻机')}</div>
+ <p class="desc">固定矿点独立运行，不受 ME 暂停影响。跟单钻机仅按订单缺口补矿。可按矿种接入抽屉。</p>
+ <div class="row wrap">${button('mines','矿场管理 · 空闲 '+idleDrills(),'primary mini','',!on)}${button('item','自动调度台 ›','line mini','自动调度台')}</div>
+ ${S.me.drills.map(d=>`<div class="between wrap miniline"><span>${d.n} ${d.site}</span><b>${d.q} 台</b></div>`).join('')}</div>`
 }
 function meNetworkView(){return `<div id="meBus">${meAutomation()}</div><div id="meDrill">${drillPanel()}</div>`}
 
@@ -440,7 +438,6 @@ document.addEventListener('input',e=>{
  if(e.target.id==='meRestockQ'){const n=Number(e.target.value);meRestockQ=Number.isFinite(n)?Math.max(1,Math.min(10000000,Math.floor(n))):1;return}
 });
 document.addEventListener('change',e=>{
- if(e.target.id==='meOre'){if(!meOnt()||!have('矿石钻机'))return;const n=e.target.value;S.me.ore=mineable(n)||n==='跟单'&&have('自动调度台')?n:'';persist();return}
  if(e.target.dataset.meChange==='restockpick'){
   if(!meOnt())return;
   const n=e.target.value;if(!mePats()[n])return;
