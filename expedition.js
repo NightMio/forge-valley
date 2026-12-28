@@ -58,7 +58,7 @@ function fieldEvent(a,v){
   persist();render();return true
  }
  if(a==='manage'){storageMode='随身';manage();return true}if(a==='storage'){storageMode=v;manage();return true}
- if(a==='gen'||a==='genOne'){let n=collectGen(v,a==='genOne'?1:Infinity);flash(n?(v==='无限水'?'装水 ×':'收取 · '+gens[v].out+' ×')+n:'请检查余量、容器和空间');persist();render();return true}
+ if(a==='gen'||a==='genOne'){let [k,lim]=String(v).split('@'),need=lim===''||lim==null?needAmount(gens[k]?.out):+lim,n=collectGen(k,a==='genOne'?1:need>0?need:Infinity);flash(n?(k==='无限水'?'装水 ×':'收取 · '+gens[k].out+' ×')+n:'请检查余量、容器和空间');persist();render();return true}
  if(['move','drop','stash'].includes(a)){let [n,m]=v.split('@');if(a==='stash'){for(let x of items)if(!tools[x]&&x!=='空桶'&&!tanks[x]&&!utilityNotes[x])carry(x,Infinity,true)}else if(a==='move'){if(!carry(n,+m,storageMode==='随身'))flash('空间不足，或需先回基地')}else if(m!=='all'||confirm('确定丢弃随身的全部'+n+'？'))discard(n,m==='all'?Infinity:1,liquids.includes(n)&&m!=='all');persist();render();manage();return true}
  if(a==='gear'){tab=2;cat=groups.indexOf('行装');query='';center();return true}
  if(a==='find'){findItem(v);return true}if(a==='locate'){[region,pin]=v.split('@');tab=1;center();if(S.place!=='基地'&&S.place!==region)$('atlas')?.scrollIntoView({block:'center'});return true}
