@@ -5,13 +5,13 @@ function fieldKit(){
 function wideButtons(a,i){const t=wideTool(a),probe=a.area!=='月球'&&a.type==='镐'&&bag('探矿棒');
  return !t&&!probe?'':`<div class="row wrap smallgap">${t?button('wide',`${t} · 范围采集 ×${Math.min(9,durability(t,'随身'))}`,'line mini',i,!!S.action):''}${probe?Object.keys(a.loot).filter(n=>category(n)===1).map(n=>button('probe',S.probe===n?'探测中 · '+n:bag(n)?'探测 '+n:'缺样 · '+n,S.probe===n?'primary mini':'mini',n,!!S.action||!bag(n))).join(''):''}</div>`
 }
-function portableTable(){dialog('随身工作台','<p class="note">每次制作一批，只使用随身材料。</p>'+outdoor.map(n=>{const r=book[n][0];return `<div class="miniline between wrap"><div><b>${icon(n,22)} ${n} ×${r.qty}</b><br><small>${lootText(r.cost)}</small></div>${button('makeOutside','制作','mini primary',n,!canOutdoor(r))}</div>`}).join(''),'outdoor')}
+function portableTable(){dialog('随身工作台','<p class="note">每次制作一批，只使用随身材料和工具，不调用基地库存。配方册里的手工配方现在都可在野外制作；这里保留常用快捷项。</p>'+outdoor.map(n=>{const r=book[n][0];return `<div class="miniline between wrap"><div><b>${icon(n,22)} ${n} ×${r.qty}</b><br><small>${lootText(r.cost)}</small></div>${button('makeOutside','制作','mini primary',n,!canOutdoor(r))}</div>`}).join('')+`<div class="row gap">${button('tab','打开配方册 · 全部手工配方 ›','line gap',4)}</div>`,'outdoor')}
 function linkPanel(k){if(!gens[k])return '';
  const n=transport(k);return `<div class="miniline between wrap"><div><b>${n}</b><br><small>${k==='无限水'?'只续装基地箱里的水罐':'自动送入基地箱'} · ${S.links[k]?'已接通':'可用 '+have(n)}</small></div><div class="row">${button('item','配方','mini',n)}${button('link',S.links[k]?'断开':'接通','mini primary',k,!here()||!S.links[k]&&!have(n))}</div></div>`
 }
 function utilityEvent(a,v){
  if(a==='outdoor'){portableTable();return true}
- if(a==='makeOutside'){const r=book[v][0];if(canOutdoor(r)){for(const [n,q] of Object.entries(r.cost))put(n,-q);give(r,1);record('野外制作 · '+v+' ×'+r.qty);persist();render()}portableTable();return true}
+ if(a==='makeOutside'){const r=book[v][0];if(change(r,1,true)){persist();render()}portableTable();return true}
  if(a==='wide'){if(!startWide(+v))flash('请检查空间、工具与地点')}
  else if(a==='probe'){if(!S.action&&(!v||bag('探矿棒')&&bag(v)&&category(v)===1))S.probe=S.probe===v?'':v}
  else if(a==='anchor'&&!S.action&&terrestrial(S.place)){

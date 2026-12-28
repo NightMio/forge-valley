@@ -98,8 +98,18 @@ function settle(now=Date.now()){
 // 入库采用事务：先尝试随身放置，放不下的才存箱。外出时机器只能向箱内出货。
 function receive(n,q,machine=false){if(installed(n)){put(n,q);return true}let toBag=machine&&!here()?0:Math.min(room(n),q);if((q-toBag)*unit(n)>capacity().free)return false;put(n,q);S.chest[n]=stored(n)+q-toBag;return true}
 function take(n,q){let fromBag=Math.min(q,bag(n));S.chest[n]=stored(n)-(q-fromBag);put(n,-q)}
-function change(r,k,commit){if(!here()||map[r.out]||!hasTools(r)||!Number.isInteger(k)||k<1||k>4096||r.cell&&k>meSlots()||k>upgradeRoom(r.out)||(uniqueBuilds.has(r.out)&&(have(r.out)||k>1)))return false;
- let c=costs(r,k);if(crateCost(c)>capacity().free+(boxes[r.out]||0)*k||r.out==='小背包'&&packCount()+k>4||Object.entries(c).some(([n,v])=>available(n)<v)||r.req.some(n=>tools[n]&&durability(n)<k))return false;
+// 随身工作台：只用手上的材料与工具，制作与基地相同的手工配方（不调用箱子和 ME）。
+const portableShape=r=>!r.time&&!r.fire&&!r.cell&&!map[r.out]&&!liquids.includes(r.out)&&!installed(r.out)&&!plans[r.out]&&!retrofit[r.out]&&!gens[r.out];
+const portableContext=r=>S.place!=='基地'&&!S.action&&!dragonLock()&&workPack()&&portableShape(r);
+const portableCraft=r=>portableContext(r)&&r.req.every(n=>n==='工作台'||(tools[n]&&bag(n)>0));
+function change(r,k,commit){
+ const portable=portableCraft(r);
+ if(!here()&&!portable||map[r.out]||!Number.isInteger(k)||k<1||k>4096||r.cell&&k>meSlots()||k>upgradeRoom(r.out)||(uniqueBuilds.has(r.out)&&(have(r.out)||k>1))||!portable&&!hasTools(r))return false;
+ const c=costs(r,k);
+ if(portable){
+  const freed=Object.entries(c).reduce((s,[n,v])=>s+unit(n)*v,0);
+  if(Object.entries(c).some(([n,v])=>bag(n)<v)||capacity().load-freed+unit(r.out)*r.qty*k>bagMax()||r.req.some(n=>tools[n]&&durability(n,'随身')<k))return false
+ }else if(crateCost(c)>capacity().free+(boxes[r.out]||0)*k||r.out==='小背包'&&packCount()+k>4||Object.entries(c).some(([n,v])=>available(n)<v)||r.req.some(n=>tools[n]&&durability(n)<k))return false;
  const inv=S.inv,chest=S.chest,oldTanks=S.tanks,oldFluid=S.me.fluid;S.me.fluid={...oldFluid};
  S.inv={...inv};S.chest={...chest};if(oldTanks.length)S.tanks=oldTanks.map(t=>({...t}));
  for(const [n,v] of Object.entries(c))if(liquids.includes(n))drainFluid(n,v);else take(n,v);

@@ -1,7 +1,7 @@
 // 便利物品与旅行装备。配料和现实秒数按本作节奏折算，不占用主线目标。
 const boxes={木箱:1728,铜箱:2880,铁箱:3456,钢箱:4608,金箱:5184},boxNames=Object.keys(boxes);
 const generalPacks=['小背包','工作台背包','冒险背包'],packCount=()=>generalPacks.reduce((s,n)=>s+have(n),0);
-const bagMax=()=>2304*(1+packCount()),workPack=()=>have('工作台背包')||have('冒险背包');
+const bagMax=()=>2304*(1+packCount()),workPack=()=>bag('工作台背包')>0||bag('冒险背包')>0;
 const outdoor=['木板','木棍','棉布','空桶','燧石镐','石镐','铁镐','石铲','石斧','钓鱼竿','石剑','燧石投刀','鱼饵','爆破包'];
 const shields={木盾:1,皮盾:2,铁盾:3,钻石盾:5};
 const wideTools={采矿大锤:'镐',挖掘铲:'铲',伐木斧:'斧',铁镰刀:'手'};
@@ -11,7 +11,7 @@ const utilityNotes={
  搬运车:'在基地打开「我的工厂」，可一次收取全部固体设施和机器暂存的产物。按余量收取，装不下的原地保留。',
  管道疏通器:'工单机器的外接罐可排掉 1 份指定流体，释放被占用的存储。操作不可撤销。',
  小背包:'增加 36 组（2,304）通用随身容量。与工作台背包、冒险背包合计最多 4 个。',
- 工作台背包:'增加 2,304 随身容量，野外可用随身材料快速制作工具、桶、鱼饵等，不调用基地库存。',
+ 工作台背包:'增加 2,304 随身容量。带在背包里时，野外可使用随身材料和工具，制作与基地相同的手工配方，不调用基地库存或机器。',
  冒险背包:'增加 2,304 随身容量，附野外工作台和睡袋。配套两只 32 桶储罐可单独使用，升级时保留这两只罐。',
  物品转运器:'在固体自动设施的扩容面板开启。每台占用一件，产物自动送入基地箱，装不下的留在设施内。',
  流体转运器:'在无限水的扩容面板开启。自动续装基地箱中已经装水的储罐，不占用空罐或随身容器。',
@@ -91,7 +91,7 @@ function startWide(i){
  const a=sites[S.place]?.[i],tool=a&&wideTool(a);if(!tool||S.action||dragonLock()||gate(S.place)||!Object.keys(a.loot).some(n=>room(n)))return false;
  const sec=a.sec/tools[tool].speed;S.action={i,tool,q:1,sec,limit:Math.min(9,durability(tool,'随身')),done:0,wide:true,end:Date.now()+sec*1000};return true
 }
-function canOutdoor(r){return S.place!=='基地'&&!dragonLock()&&!S.action&&workPack()&&outdoor.includes(r.out)&&Object.entries(r.cost).every(([n,q])=>bag(n)>=q)&&capacity().load-Object.values(r.cost).reduce((a,b)=>a+b,0)+r.qty<=bagMax()}
+function canOutdoor(r){return outdoor.includes(r.out)&&portableCraft(r)&&change(r,1,false)}
 function readUtility(t,whole,ok){
  t.anchors??=[];t.jet??=0;t.probe??='';t.links??={};t.bait??=0;
  ok(Array.isArray(t.anchors)&&t.anchors.every(z=>Object.hasOwn(land,z)&&terrestrial(z))&&new Set(t.anchors).size===t.anchors.length);

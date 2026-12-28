@@ -71,7 +71,7 @@ function record(txt){
 function give(r,num){put(r.out,num*r.qty);credit(r,num)}
 function credit(r,num){let q=num*r.qty;S.made[r.out]=hist(r.out)+q;if(r.label)S.made[r.label+r.out]=hist(r.out,r.label)+q}
 const hasTools=r=>r.req.every(n=>have(n)>0), pending=n=>S.jobs.reduce((a,j)=>a+(by[j.id].out===n?j.left*by[j.id].qty:0),0);
-function best(n){return book[n].filter(hasTools).at(-1)||book[n][0]}
+function best(n){if(S.place!=='基地'&&workPack())return book[n].find(portableShape)||book[n].filter(hasTools).at(-1)||book[n][0];return book[n].filter(hasTools).at(-1)||book[n][0]}
 function costs(r,k,heat=S.heat){let c={};for(let [n,m] of Object.entries(r.cost))c[n]=m*k;if(r.fire&&heat<k)c.煤炭=Math.ceil((k-heat)/8);return c}
 function can(r,k){return change(r,k,false)}
 function maxRuns(r){let lo=0,hi=4096;while(lo<hi){let m=Math.ceil((lo+hi)/2);if(can(r,m))lo=m;else hi=m-1}return lo}

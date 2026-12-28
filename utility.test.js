@@ -29,5 +29,11 @@
  fresh({空桶:20});S.place='河流';gather(3);S.action.q=16;delete S.tanks;round();settle(S.action.end);ok(have('水桶')===1&&have('空桶')===19&&!S.action,'旧档单次装液只取一桶');
  fresh({刷石机:1,木箱:1});S.links.刷石机=true;resetView();stockTab=1;storageMode='箱内';manage();lastTime-=3100;tick();
  ok(stored('圆石')===1&&$('stock').textContent.includes('圆石')&&$('modal').textContent.includes('圆石 ×1'),'转运时更新仓储与整理面板');$('modal').close();
- fresh({});resetView();return '储罐、扩容、物流、'+uniqueBuilds.size+' 种限建、旅行、装备及旧档通过'
+ fresh({工作台背包:1,燧石:3,木棍:2});S.place='森林';let pr=book['燧石镐'][0];let pc=can(pr,1);ok(pc,'野外手工可预览');let pk=act(pr.id,1);ok(pk,'野外手工可执行');ok(bag('燧石镐')===1,'野外手工产物');ok(bag('工作台背包')===1,'随身背包保留');
+ fresh({工作台背包:1,铁锤:1});S.place='森林';pr=book['铁板'][0];for(const n of Object.keys(pr.cost))S.inv[n]=pr.cost[n];ok(can(pr,1)&&act(pr.id,1)&&bag('铁板')===1,'野外带工具手工');
+ fresh({工作台背包:1});S.place='森林';S.chest={燧石:3,木棍:2};ok(!can(book['燧石镐'][0],1),'野外不调用基地箱');
+ fresh({工作台背包:1});S.place='森林';S.inv={};S.chest={工作台背包:1,燧石:3,木棍:2};ok(!workPack()&&!can(book['燧石镐'][0],1),'工作台背包在箱中不可用');
+ fresh({工作台背包:1,木板:4});S.place='森林';ok(!can(book['木箱'][0],1),'野外不做设施');
+ fresh({工作台背包:1,原木:2});S.place='森林';pr=book['铁锭'].find(r=>r.req[0]==='熔炉');ok(!can(pr,1),'野外不开炉');
+ fresh({});resetView();return '储罐、扩容、物流、'+uniqueBuilds.size+' 种限建、旅行、装备、随身手工及旧档通过'
 }
