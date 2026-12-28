@@ -1,6 +1,10 @@
 let tab=0,goal=-1,sel='原木_0',count=1,cat=0,query='',stockTab=0,trail=[],lastTime=performance.now(),toastTimer,openDlg='',lastRoute='',step=null;
-const VERSION='0.2.2';
-const UPDATES=[{v:VERSION,date:'2026-12-28',title:'随身手工合成修复',items:[
+const VERSION='0.2.3';
+const UPDATES=[{v:VERSION,date:'2026-12-28',title:'应用能源 · 自动化重构',items:[
+ '建成 ME 终端后从独立页管理物品、接口与库存。每道工艺消耗一张空白样板，每个接口只服务一台机器的九个位置。',
+ '下单前可预览工序与内存，CPU 容量累加，协处理器增加并行。取消网络通道限制。',
+ '外出与离线时基地照常工作；自动合成直接抽取网络流体，不动随身桶。']},
+{v:'0.2.2',date:'2026-12-28',title:'随身手工合成修复',items:[
  '携带工作台背包时，野外可直接用随身材料和工具完成手工配方，与基地配方册使用同一套规则。',
  '随身合成本次只使用背包内的材料、工具和空间，不调用基地箱子、储罐或设备；机器加工仍需回基地。']},
 {v:'0.2.1',date:'2026-12-28',title:'山谷新貌与物品图谱',items:[
@@ -123,7 +127,7 @@ function updateGens(){
 }
 function factory(){return `<div class="between wrap"><h2>我的工厂</h2>${button('tab','AE 网络','primary mini',6)}${have('搬运车')?button('haul','一键搬运','primary mini','',!here()):''}${button('power','锅炉房 ›','line mini')}</div><p class="desc">基础设施按现实时间生产，离线也会积存。满仓停产，取用后恢复。点「扩容」接入木箱或储罐。</p>${sortBar('fab','搜索设施、设备或产物')}<div id="fabResults">${factoryRows()}</div>`}
 function factoryRows(){const p=preference('fab'),matches=n=>[n,gens[n]?.out||'',...outputs(n)].some(x=>x.toLowerCase().includes(p.q)),sort=ns=>{const id='machine';preference(id).sort=p.sort;return panelSort(id,ns.filter(matches))},list=sort([...fixtures].filter(n=>have(n)&&!gens[n]));return `${sort(Object.keys(gens).sort((a,b)=>have(b)-have(a))).map(genCard).join('')}<h3 class="gap">加工与设备</h3><p class="desc">同类机器可并行处理工单。点击下方产物手动投料。</p>${list.map(n=>`<div class="miniline"><div class="between"><div class="row">${icon(n,32)}<b>${n} ×${have(n)}</b></div>${button('item',alreadyBuilt(n)?'已建成 · 查看':retrofit[n]?'改装下一座':tools[n]?'再做一件':'再造一台','mini line',n)}</div><div class="flex wrap smallgap">${plans[n]?`<button class="tool" data-book="${n}">结构蓝图</button>`:''}${n==='电力高炉'?button('item','中压改装 ×'+have('坎塔尔线圈组'),'tool','坎塔尔线圈组')+button('item','高压改装 ×'+have('高压炉改装'),'tool','高压炉改装')+furnaceSteps.slice(3).map(x=>button('item',x+' ×'+have(x),'tool',x)).join(''):''}${fitTypes(n).length?storageButton(n):''}<span class="row wrap" data-bin="${n}">${storedOutput(n)}</span>${Object.values(by).filter(a=>a.time&&a.req[0]===n).map(a=>button('recipe',a.out+' ×'+a.qty,'tool',a.id)).join('')}${n==='小型燃煤锅炉'?button('power','手动装煤加水','tool'):n.endsWith(' 蒸汽涡轮')?tag('按需供电 · '+grids[n.slice(0,2)]+' V'):''}</div></div>`).join('')||'<div class="empty">从第一把燧石镐开始吧。</div>'}`}
-function center(){document.body.classList.toggle('duel-mode',dragonLock());if(dragonLock()){if(!$('hp'))$('center').innerHTML=dragonView();return}set('tabs',['当前目标','野外采集','配方册','我的工厂'].map((n,i)=>button('tab',n,(tab===4?2:tab===6?3:tab)===i?'sel':'',i)).join(''));$('center').innerHTML=[target,world,catalog,factory,detail,branchList,terminal][tab]();if(tab===2)$('search').value=query}
+function center(){document.body.classList.toggle('duel-mode',dragonLock());if(dragonLock()){if(!$('hp'))$('center').innerHTML=dragonView();return}set('tabs',['当前目标','野外采集','配方册','我的工厂'].map((n,i)=>button('tab',n,(tab===4?2:tab)===i?'sel':'',i)).join('')+(have('ME 终端')?button('tab','AE 网络',tab===6?'sel':'',6):''));$('center').innerHTML=[target,world,catalog,factory,detail,branchList,terminal][tab]();if(tab===2)$('search').value=query}
 function render(){meters();sidebar();jobs();scene();center();timer()}
 function dialog(title,html,id=''){openDlg=id;$('modal').innerHTML=`<div class="head between"><h2>${title}</h2>${button('close','关闭 ×','line')}</div><div class="pad">${html}</div>`;if(!$('modal').open)$('modal').showModal()}
 function power(){let b=have('小型燃煤锅炉'),q=Math.min(32,have('煤炭'));dialog('锅炉房 · 手动补给',`<div class="row">${icon('小型燃煤锅炉',54)}<div><h2>燃煤锅炉 ×${b}</h2><small>总产汽 ${fmt(boiler().rate)} L/s · 储汽上限 ${fmt(boiler().cap)} L</small></div></div><p class="gap" id="livepower"></p><div class="grid gap">${Object.entries(grids).map(([t,v])=>button('item',`${t} · ${v} V ×${have(turbine(t))} 台`,'mat',turbine(t))).join('')}${button('item',have('高压蒸汽锅炉')?'大型钢锅炉':'高压蒸汽锅炉','mat',have('高压蒸汽锅炉')?'大型钢锅炉':'高压蒸汽锅炉')}</div><p class="note gap">各档独立供电，共用蒸汽。每升蒸汽可发 ${have('循环冷却塔')?0.5:0.425} EU。${have('蓄电柜')?'蓄电柜优先释放余电。':''}</p><div class="grid gap">${mat('煤炭',32)}${mat('水桶',1)}</div><div class="row gap wrap">${button('find','寻找煤炭','line','煤炭')}${button('find','寻找水源','line','水桶')}${button('fuel',`装炉 · ${q} 煤 + 1 水`,'primary','',!here()||!b||!q||!(springReady()||available('水桶')))}</div><div class="row gap wrap">${Object.keys(fuels).slice(1).filter(n=>have(n)).map(n=>button('fuel','装入 '+n+' ×'+Math.min(have(n),32),'line mini',n,!here()||!b||!(springReady()||available('水桶')))).join('')}</div><p class="note gap">上限 32 煤，每煤折合 ${fmt(boiler().yield)} L 蒸汽，储汽满时停烧，优先消耗无限水中的 1 桶水量，容器用空后自动归还。蒸汽优先按工单顺序分配，涡轮按工单和蓄电柜的需求耗汽。燃料折算、水桶和管网为试玩简化。熔炉与砖高炉另算燃料。</p>${button('item',b?'增建锅炉':'查看锅炉配方','line gap','小型燃煤锅炉')}`,'power');updatePower()}
@@ -133,7 +137,7 @@ function persist(){$('saved').textContent=save()?'已自动保存':'未能保存
 function tick(){
  const now=performance.now(),dt=(now-lastTime)/1000;lastTime=now;if(dt<=0)return;
  const before=S.log[0],old=lack(),qty=S.jobs.reduce((a,j)=>a+j.left,0),m=milestone(),rev=transferRevision;
- advance(Math.min(dt*S.speed,86400),dt);updateGens();meLive();
+ advance(dt*S.speed,dt);updateGens();meLive();
  const result=settle(),changed=qty!==S.jobs.reduce((a,j)=>a+j.left,0),transferred=rev!==transferRevision;
  if(result){if(dragonLock()){$('modal').close();wiki.close();tab=1}if(!S.action){flash(result);sound('collect')}persist()}
  if((result||changed||transferred)&&openDlg==='bag'&&$('modal').open)manage();

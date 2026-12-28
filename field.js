@@ -37,15 +37,15 @@ function capacity(){let normal=0,aux=[0,0],store=0;for(let n in S.inv){if(instal
  let used=aux.map((v,i)=>Math.min(v,have(packs[i])?960:0));return {used,store,free:chestMax()-store,load:normal+aux[0]+aux[1]-used[0]-used[1]}}
 function room(n){let c=capacity(),i=category(n);return Math.floor((bagMax()-c.load+(i>=0&&have(packs[i])?960-c.used[i]:0))/unit(n))}
 function fits(){let c=capacity();return c.load<=bagMax()&&c.free>=0}
-function carry(n,q,toChest){if(!here()||!book[n]||installed(n))return 0;let amount=Math.min(q,toChest?bag(n):stored(n),toChest?Math.floor(capacity().free/unit(n)):room(n));if(amount>0)S.chest[n]=stored(n)+(toChest?amount:-amount);return amount}
-function discard(n,q,pour=false){if(dragonLock()||S.action||installed(n)||!bag(n))return;let v=Math.min(bag(n),q);put(n,-v);if(pour&&liquids.includes(n))put('空桶',v);if(tools[n])delete S.wear[n];record((pour?'倒空':'丢弃')+' · '+n+' ×'+v)}
+function carry(n,q,toChest){if(!here()||!book[n]||installed(n))return 0;let amount=Math.min(q,toChest?bag(n):Math.min(stored(n),Math.max(0,have(n)-(liquids.includes(n)?0:meLocked(n)))),toChest?Math.floor(capacity().free/unit(n)):room(n));if(amount>0)S.chest[n]=stored(n)+(toChest?amount:-amount);return amount}
+function discard(n,q,pour=false){if(dragonLock()||S.action||installed(n)||!bag(n))return;let v=Math.min(bag(n),q,Math.max(0,have(n)-(liquids.includes(n)?0:meLocked(n))));put(n,-v);if(pour&&liquids.includes(n))put('空桶',v);if(tools[n])delete S.wear[n];record((pour?'倒空':'丢弃')+' · '+n+' ×'+v)}
 // 同名工具共享耐久池。整把优先入箱，零头留在随身池；全部入箱时零头也随之转移。
 function durability(n,where='全部'){
  const total=have(n)*tools[n].max-(S.wear[n]||0);
  const carried=Math.max(0,bag(n)*tools[n].max-(S.wear[n]||0));
  return where==='随身'?carried:where==='箱内'?total-carried:total
 }
-function wear(n,q){let total=(S.wear[n]||0)+q,max=tools[n].max,broken=Math.floor(total/max);S.wear[n]=total%max;if(broken){put(n,-broken);S.chest[n]=Math.min(stored(n),have(n));record(n+' 损坏 ×'+broken)}return broken}
+function wear(n,q,box=false){let total=(S.wear[n]||0)+q,max=tools[n].max,broken=Math.floor(total/max);S.wear[n]=total%max;if(broken){put(n,-broken);S.chest[n]=box?stored(n)-broken:Math.min(stored(n),have(n));record(n+' 损坏 ×'+broken)}return broken}
 function equip(a,all=false){if(a.type==='手'||a.type==='桶')return '';let valid=Object.keys(tools).filter(t=>(all?have(t):bag(t))&&!tools[t].wide&&tools[t].type===a.type&&tools[t].level>=a.level);return valid.sort((x,y)=>tools[y].level-tools[x].level)[0]||''}
 function gate(z){if(!Object.hasOwn(land,z))return '未知目的地';if(locks[z]&&!have(locks[z]))return '需先建造'+locks[z];if(z==='下界'&&!have('下界传送门'))return '先建下界门框，用打火石点火';if(z==='矿洞'&&!hist('熔炉'))return '先建造熔炉';if(z==='深层矿洞'&&!hist('钢锭'))return '先在砖高炉炼出钢锭';if(z==='峡谷'&&!hist('燧石镐'))return '先做一把燧石镐';if(z==='海洋'&&!have('工作台'))return '先搭工作台';return ''}
 function travelTime(z){return travelPlan(z).time}
@@ -108,8 +108,8 @@ function change(r,k,commit){
  const c=costs(r,k);
  if(portable){
   const freed=Object.entries(c).reduce((s,[n,v])=>s+unit(n)*v,0);
-  if(Object.entries(c).some(([n,v])=>bag(n)<v)||capacity().load-freed+unit(r.out)*r.qty*k>bagMax()||r.req.some(n=>tools[n]&&durability(n,'随身')<k))return false
- }else if(crateCost(c)>capacity().free+(boxes[r.out]||0)*k||r.out==='小背包'&&packCount()+k>4||Object.entries(c).some(([n,v])=>available(n)<v)||r.req.some(n=>tools[n]&&durability(n)<k))return false;
+  if(Object.entries(c).some(([n,v])=>bag(n)<v||!liquids.includes(n)&&have(n)-meLocked(n)<v)||capacity().load-freed+unit(r.out)*r.qty*k>bagMax()||r.req.some(n=>tools[n]&&durability(n,'随身')<k))return false
+ }else if(crateCost(c)>capacity().free+(boxes[r.out]||0)*k||r.out==='小背包'&&packCount()+k>4||Object.entries(c).some(([n,v])=>available(n)-meLocked(n)<v)||r.req.some(n=>tools[n]&&durability(n)<k))return false;
  const inv=S.inv,chest=S.chest,oldTanks=S.tanks,oldFluid=S.me.fluid;S.me.fluid={...oldFluid};
  S.inv={...inv};S.chest={...chest};if(oldTanks.length)S.tanks=oldTanks.map(t=>({...t}));
  for(const [n,v] of Object.entries(c))if(liquids.includes(n))drainFluid(n,v);else take(n,v);
@@ -117,8 +117,9 @@ function change(r,k,commit){
  const ok=r.time||(liquids.includes(r.out)?fillFluid(r.out,true,k*r.qty):receive(r.out,k*r.qty));
  if(!commit||!ok){S.inv=inv;S.chest=chest;S.tanks=oldTanks;S.me.fluid=oldFluid;return !!ok}
  for(let n of r.req)if(tools[n])wear(n,k);if(r.fire)S.heat+=(c.煤炭||0)*8-k;
+ if(c['ME 接口']||c.分子装配器){mePortEnsure(S.me);mePortAutoInstall(S.me)}
  if(r.time){S.jobs.push({id:r.id,left:k,start:k,p:0,uid:++S.seq});record('投料 · '+r.out+' ×'+k*r.qty)}else{credit(r,k);record((r.label||'制作')+' · '+r.out+' +'+k*r.qty)}return true}
-function cancel(uid){if(!here())return false;let i=S.jobs.findIndex(j=>j.uid===uid);if(i<0)return false;let j=S.jobs[i],r=by[j.id],inv=S.inv,chest=S.chest;S.inv={...inv};S.chest={...chest};for(let [n,v] of Object.entries(r.cost))if(!receive(n,v*j.left)){S.inv=inv;S.chest=chest;return false}S.jobs.splice(i,1);if(r.fire)S.heat+=j.left;record('撤单 · 退回未完成的原料');return true}
+function cancel(uid){if(!here())return false;let i=S.jobs.findIndex(j=>j.uid===uid);if(i<0||S.jobs[i].station)return false;let j=S.jobs[i],r=by[j.id],inv=S.inv,chest=S.chest;S.inv={...inv};S.chest={...chest};for(let [n,v] of Object.entries(r.cost))if(!receive(n,v*j.left)){S.inv=inv;S.chest=chest;return false}S.jobs.splice(i,1);if(r.fire)S.heat+=j.left;record('撤单 · 退回未完成的原料');return true}
 // 手动装液始终为一桶，不随所持容器数量或规格放大。
 function genMax(k){
  if(!here()||!Object.hasOwn(gens,k)||!have(k))return 0;
@@ -134,8 +135,8 @@ function collectGen(k,limit=Infinity){
 }
 function springReady(){return have('无限水')>0&&S.gen.无限水>=1}
 function loadFuel(f='煤炭'){
- if(!Object.hasOwn(fuels,f))return false;const q=Math.min(32,have(f)),spring=springReady();
- if(!here()||!have('小型燃煤锅炉')||!q||(!spring&&!available('水桶')))return false;
+ if(!Object.hasOwn(fuels,f))return false;const q=Math.min(32,meFree(f)),spring=springReady();
+ if(!here()||!have('小型燃煤锅炉')||!q||(!spring&&available('水桶')<=meLocked('水桶')))return false;
  take(f,q);if(spring)S.gen.无限水--;else drainFluid('水桶',1);
  S.reserve+=q*fuels[f]*boiler().yield;record('装炉 · '+f+' ×'+q+(spring?' / 无限水供水':' / 用水 1 桶'));return true
 }

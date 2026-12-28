@@ -78,15 +78,15 @@ function maxRuns(r){let lo=0,hi=4096;while(lo<hi){let m=Math.ceil((lo+hi)/2);if(
 function act(id,k){return !!by[id]&&change(by[id],k,true)}
 // 每台设备有独立进度；先到先得，工单可同时占用多个空闲槽。
 function assign(){
- const free={},furnaces=furnaceSteps.map((n,i)=>have(n)-have(furnaceSteps[i+1]));
+ const used={};
  for(const j of S.jobs){
-  const r=by[j.id],m=r.req[0];j.slots??=[];let count=0;
-  if(m==='电力高炉'){
-   // 先用满足炉次的最低档，保证同一座炉不能在两个档位同时开工。
-   const tier=furnaceSteps.findLastIndex(n=>r.req.includes(n));
-   for(let i=tier;i<furnaces.length&&count<j.left;i++){const q=Math.min(furnaces[i],j.left-count);count+=q;furnaces[i]-=q}
-  }else{free[m]??=have(m);count=Math.min(free[m],j.left);free[m]-=count}
-  while(j.slots.length<count)j.slots.push(0);j.active=count
+  const r=by[j.id],m=r.req[0],taken=used[m]??=new Set();j.slots??=[];j.assigned=[];
+  // 编号越小的电炉升级越早。手动优先使用满足条件的最低档，自动只占绑定的那一台。
+  const cap=m==='电力高炉'?have(furnaceSteps[furnaceSteps.findLastIndex(n=>r.req.includes(n))]):have(m);
+  for(let i=j.station||cap;i>0&&j.assigned.length<j.left;i--){
+   if(i<=cap&&!taken.has(i)){taken.add(i);j.assigned.push(i)}if(j.station)break
+  }
+  j.active=j.assigned.length;while(j.slots.length<j.active)j.slots.push(0)
  }
 }
 // 被动设施和时钟按现实秒推进，工厂倍速仅用于工单与供能。
@@ -98,17 +98,29 @@ function accrue(seconds){
   accrueGen(k,g,seconds);
  }
 }
-function advance(seconds,realSeconds=seconds){accrue(realSeconds);
- // 调度时钟按模拟秒走，跨帧保留相位；原有工单按半秒或出料边界结算。
- const m=S.me,network=have('ME 终端')&&m.run&&(m.orders.length||m.import||m.pump||m.fuel);
- if(!network&&!m.ore){processJobs(seconds);return}
- while(seconds>1e-7){const dt=Math.min(1-m.clock,seconds);processJobs(dt);seconds-=dt;m.clock+=dt;
-  if(m.clock>=1-1e-7){m.clock=0;const busy=network&&meCycle();const drilled=drillCycle();
-   if(!busy&&!drilled&&!S.jobs.length&&!m.ore&&S.eu>=32){processJobs(seconds);break}
+function advance(seconds,realSeconds=seconds){
+ if(!Number.isFinite(seconds)||seconds<=0){accrue(realSeconds);return}
+ const m=S.me,ratio=realSeconds/seconds,network=()=>have('ME 终端')&&m.run&&(m.orders.length||m.import||m.pump||m.fuel);
+ const active=Object.entries(gens).filter(([k])=>have(k));
+ function step(dt){if(ratio){const elapsed=dt*ratio;S.day=(S.day+elapsed/1200)%1;for(const [k,g] of active)accrueGen(k,g,elapsed)}return processJobs(dt)}
+ while(seconds>1e-7){
+  if(!network()&&(!m.ore||m.ore==='跟单')){step(seconds);return}
+  const dt=Math.min(1-m.clock,seconds),progress=step(dt);seconds-=dt;m.clock+=dt;
+  if(m.clock<1-1e-7)continue;
+  m.clock=0;const busy=network()&&meCycle(),drilled=drillCycle();
+  if(!busy&&!drilled&&!progress&&seconds>1){
+   // 不会再有可用资源时一次跳过空转时间；有产能时等下一次设施出料。
+   const charging=S.eu<gridBuffer()&&(industryPower()||(S.reserve||industrySteam()||S.steam)&&Object.keys(grids).some(t=>have(turbine(t))));
+   if(!charging){let wait=Infinity;
+    if(ratio)for(const [k,g] of active)if((S.gen[k]||0)<genCap(k)&&(k!=='鱼陷阱'||S.bait))wait=Math.min(wait,(g.period-(S.genT[k]||0))/yieldFactor(k)/ratio);
+    const skip=Math.min(Math.floor(seconds),Math.ceil(wait-1e-7)-1);
+    if(skip>0){step(skip);seconds-=skip}
+   }
   }
  }
 }
 function processJobs(seconds){
+ let progress=false;
  const b=boiler(),eff=have('循环冷却塔')?.5:.425,buffer=gridBuffer(),base=industryPower(),steam=industrySteam();
  const power=Object.fromEntries(Object.entries(grids).map(([t,v])=>[t,v*20*have(turbine(t))]));
 while(seconds>1e-7&&(S.jobs.length||(S.reserve>0||steam)&&S.steam<b.cap||(base||S.steam>0)&&S.eu<buffer)){
@@ -127,14 +139,14 @@ while(seconds>1e-7&&(S.jobs.length||(S.reserve>0||steam)&&S.steam<b.cap||(base||
   const spent=Math.min(need,S.eu);S.eu-=spent;current[t]+=spent;work=spent/draw
  }
  if(work>0)moved=true;let running=j.slots.filter(p=>p<r.time-1e-7).length;
- for(let i=count-1;i>=0;i--){if(j.slots[i]<r.time-1e-7)j.slots[i]+=work/running;if(j.slots[i]>=r.time-1e-7){j.slots[i]=r.time;if(!machineOutput(r)){j.block=true;continue}credit(r,1);moved=true;j.slots.splice(i,1);j.left--;if(!j.left)record('出料 · '+r.out+' +'+j.start*r.qty)}}
+ for(let i=count-1;i>=0;i--){if(j.slots[i]<r.time-1e-7)j.slots[i]+=work/running;if(j.slots[i]>=r.time-1e-7){j.slots[i]=r.time;if(!(j.station?mePut(r.out,r.qty):machineOutput(r))){j.block=true;continue}credit(r,1);if(j.ae)meProduced(j.ae,r,r.qty);moved=true;j.slots.splice(i,1);j.left--;if(!j.left)record('出料 · '+r.out+' +'+j.start*r.qty)}}
  }
  if(buffer&&S.eu<buffer&&S.steam>0){
   const spare=Object.keys(power).reduce((sum,t)=>sum+Math.max(0,power[t]*dt-current[t]),0);
   const charge=Math.min(buffer-S.eu,S.steam*eff,spare);S.steam=Math.max(0,S.steam-charge/eff);S.total+=charge;S.eu+=charge;if(charge>0)moved=true
  }
- S.jobs=S.jobs.filter(j=>j.left);if(!moved&&!prod&&!passive&&!vapor)break;
- }assign()}
+ if(moved||prod||passive||vapor)progress=true;S.jobs=S.jobs.filter(j=>j.left);if(!moved&&!prod&&!passive&&!vapor)break;
+ }assign();return progress}
 // 从目标向下展开，合并共享零件，扣除已预留和在制库存。只给建议，不执行。
 function plan(r,k){let need={},order=[],visited=new Set(),route={},tools=new Set(),heat=S.heat;
  function visit(a){if(visited.has(a.out))return;visited.add(a.out);route[a.out]=a;for(let n of [...a.req.filter(n=>!have(n)),...Object.keys(a.cost),...(a.fire?['煤炭']:[])])visit(best(n));order.unshift(a.out)}visit(r);need[r.out]=k*r.qty;let steps=[],waiting=[];
@@ -144,4 +156,5 @@ function plan(r,k){let need={},order=[],visited=new Set(),route={},tools=new Set
  }return {steps,waiting,need}}
 function nextStep(p){let fallback=null,part=null;for(let s of p.steps){let r=s.r;if(!hasTools(r))continue;if(map[r.out]){fallback??=s;continue}let k=Math.min(s.k,4096);if(can(r,k))return {r,k};let partial=Math.min(k,maxRuns(r));if(partial&&!part)part={r,k:partial}}return part||fallback}
 function save(){try{S.stamp=Date.now();localStorage.setItem(SAVE,JSON.stringify(S));return true}catch{return false}}
-function restore(){try{let text=localStorage.getItem(SAVE)||localStorage.getItem('valley.workshop.v1');if(text){S=readSave(text,true);let elapsed=Math.max(0,(Date.now()-S.stamp)/1000);advance(Math.min(elapsed*S.speed,86400),elapsed);settle();if(elapsed>10)record('返回工坊 · 已结算离开期间的工单')}}catch(e){S=empty();console.warn(e);record('无法恢复原存档，建议导入备份')}}
+function restore(){try{let text=localStorage.getItem(SAVE)||localStorage.getItem('valley.workshop.v1');if(text){S=readSave(text,true);let elapsed=Math.max(0,(Date.now()-S.stamp)/1000);const away=elapsed,m=S.me,count=m.completed||0,before={...m.finished};if(S.action?.dest&&S.action.end<=Date.now()){const travel=Math.min(elapsed,Math.max(0,(S.action.end-S.stamp)/1000));advance(travel*S.speed,travel);settle();elapsed-=travel}
+ advance(elapsed*S.speed,elapsed);settle();if(away>10){const out=Object.keys(m.finished).filter(n=>m.finished[n]> (before[n]||0)).map(n=>n+' +'+(m.finished[n]-(before[n]||0)));record('离线 '+tm(away)+' · 完成 '+((m.completed||0)-count)+' 单'+(out.length?' · '+out.slice(0,4).join('、'):'')+(m.orders.some(t=>t.plan)?' · '+m.orders.find(t=>t.plan).why:''))}}}catch(e){S=empty();console.warn(e);record('无法恢复原存档，建议导入备份')}}

@@ -16,8 +16,8 @@ function fillTarget(f,base=false){
  if(t)return {t,n:t.n};
  const c=capacity(),back=bagMax()-c.load;
  for(const n of [...bySize,'空桶']){
-  if(bag(n)&&(back>=63||base&&c.free>=64))return {n,fromBox:false,box:back<63};
-  if(base&&stored(n)&&(c.free>=63||back>=64))return {n,fromBox:true,box:c.free>=63};
+  if(have(n)>meLocked(n)&&bag(n)&&(back>=63||base&&c.free>=64))return {n,fromBox:false,box:back<63};
+  if(base&&have(n)>meLocked(n)&&stored(n)&&(c.free>=63||back>=64))return {n,fromBox:true,box:c.free>=63};
  }
 }
 function fillFluid(f,base=false,qty=1){
@@ -65,7 +65,7 @@ function fitTypes(k){
 }
 function rackError(k,n,detach){
  if(!here()||!have(k)||!fitTypes(k).includes(n))return '请回基地并检查设施';
- if(!detach)return !have(n)?'需要'+n:boxes[n]&&capacity().free<boxes[n]?'先腾出一个基地'+n+'的空间':'';
+ if(!detach)return !meFree(n)?'需要'+n:boxes[n]&&capacity().free<boxes[n]?'先腾出一个基地'+n+'的空间':'';
  if(!rack(k).some(a=>a.n===n&&!a.q))return '请先收取罐中产物';
  if(gens[k]&&(S.gen[k]||0)>genCap(k)-rackSize(n)||vaporPlants.includes(k)&&S.steam>boiler().cap-1000*tanks[n]||!gens[k]&&boxes[n]&&binUsed(k)>binCap(k)-boxes[n])return '余量超过拆卸后的容量，请先取用';
  return ''

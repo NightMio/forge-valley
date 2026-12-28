@@ -138,6 +138,7 @@ function paintSprite(n,spec){
  case 'chip':{
   if(/集群|超级计算机|主机|总成/.test(n)){panel(7,7,50,50,lo);for(let x of [21,43])for(let y of [21,43])chip(x,y,8,base);if(n.includes('主机'))panel(23,6,18,51,base)}
   else{chip(32,32,22,lo);panel(18,18,28,28);if(n.includes('量子'))ring(32,32,10,sea);else if(n.includes('纳米'))gem(32,32,10,hi);else{rect(23,23,18,18,dark);for(let j=0;j<=i%4;j++)rect(25+j*4,26,2,12,hi)}}break}
+ case 'cpuDisk':panel(6,5,52,54,lo);panel(11,10,42,36,ink);chip(32,28,13,base);rect(25,23,14,10,hi);for(let j=0;j<=i;j++)rect(16+j*5.5,49,4,5,base);break;
  case 'disk':if(mark==='存储组件'){chip(32,32,22,lo);gem(32,30,16)}else{panel(9,5,46,54,silver);panel(14,10,36,35,ink);if(mark==='物品存储单元')brick(18,27,17,12,base);else drop(32,27,12,base);rect(14,47,36,8,ink)}for(let j=0;j<=i;j++)rect(16+j*5.5,49,4,5,base);break;
  case 'machine':machine();break;
  default:throw Error('未绘制图标：'+n);

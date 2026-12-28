@@ -1,0 +1,209 @@
+.meHead{gap:10px;flex-wrap:wrap}
+.meHead h2{letter-spacing:.04em}
+.meHead small{display:block;margin-top:2px;color:#66766d}
+.meState{background:linear-gradient(160deg,#17463f 0%,#1f5348 100%);color:#fffdf5;border-radius:12px;padding:13px 15px;margin:13px 0 10px;box-shadow:0 2px 0 #0f2f2a,0 8px 18px #17463f1f}
+.meState .meStateLine{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.meState .meStateLine>b{display:inline-flex;align-items:center;gap:7px;font-size:14px;letter-spacing:.02em}
+.meState button{color:#fff;border-color:#87a397;background:#28544c;font-size:12px;padding:5px 10px}
+.meState button:hover:not(:disabled){background:#35655c}
+.meState button:disabled{opacity:.45}
+.meState .meStats{margin-top:11px;grid-template-columns:repeat(auto-fit,minmax(94px,1fr))}
+.meStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:5px 14px;font-size:12px}
+.meStats>span{display:flex;flex-direction:column;gap:1px;line-height:1.4;color:#5a6b62;min-width:0}
+.meStats>span>b{font:600 13px/1.45 Consolas,'Microsoft YaHei UI',monospace;color:#203934;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.meState .meStats>span{color:#cfe7dc}
+.meState .meStats>span>b{color:#fffdf5}
+.meDot{display:inline-block;width:9px;height:9px;border-radius:3px;background:#7fe0a9;box-shadow:0 0 8px #7fe0a9aa;flex-shrink:0}
+.meDot.off{background:#ffbe54;box-shadow:0 0 8px #ffbe5480}
+.meBar{height:5px;border-radius:9px;background:#ffffff2e;overflow:hidden;margin-top:8px}
+.meBar i{display:block;height:100%;border-radius:9px;background:#7fe0b4;transition:width .25s}
+.meBar.warn i{background:#ffbe54}
+.meMon .meBar{background:#e4e6db}
+.meMon .meBar i{background:#298374}
+.meMon .meBar.warn i{background:#d98a32}
+.meMon .meStats>span{color:#5a6b62}
+.meMon .meStats>span>b{color:#203934}
+
+.meTabs{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 12px}
+.meTabs button{font-size:13px;font-weight:600;padding:7px 12px;border:1px solid #d9dbd0;background:#fffef9;border-radius:18px;color:#4c6057;transition:background .12s,border-color .12s}
+.meTabs button:hover:not(:disabled){background:#eef2e8}
+.meTabs button.on,.meTabs button.on:hover{background:#1a6756;border-color:#155648;color:#fffef4;box-shadow:0 2px 0 #104c43}
+
+.meLock{display:flex;align-items:center;gap:11px;border:1px dashed #d8c9a8;background:#fff8e8;border-radius:10px;padding:14px 15px;color:#6b4b22;font-size:13px;margin-top:10px}
+.meLock .icon{flex-shrink:0}
+.meLock small{display:block;color:#8a6c44;margin-top:2px}
+.meLock b{display:block}
+
+.meModeRow{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;margin:8px 0 8px}
+.meModeRow .options{gap:4px;flex-wrap:wrap;margin:0}
+.meModeRow .options button{font-size:12px;padding:5px 10px;border:1px solid var(--line);border-radius:16px;background:#fffef9}
+.meModeRow .options button.on,.meModeRow .options button.on:hover{background:#d9ecdf;border-color:#7cb3a2;color:#145b50}
+.meCount{font-size:12px;color:#68786f}
+.mePager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:13px 0 8px}
+.mePager small{white-space:nowrap}
+#meList .grid,#mePatList .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#meList .mat,#mePatList .mat{font-size:13px;overflow-wrap:anywhere}
+.meRow{display:flex;align-items:center;gap:3px;padding:4px 5px 4px 4px;min-height:49px;flex-wrap:nowrap}
+.meRow .meRowMain{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:7px;text-align:left;background:transparent;border:0;padding:5px 4px;border-radius:6px;font-weight:600;font-size:13px;color:var(--ink);line-height:1.35}
+.meRow .meRowMain:hover{background:#eef3e9}
+.meRow .meRowMain .grow{display:flex;flex-direction:column;gap:1px;min-width:0}
+.meName{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meMeta{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:11px;color:#6b7a71;font-weight:400;line-height:1.35}
+.meMeta em{font-size:12px;color:#1f6f61}
+.meMeta em.zero{color:#b44c27}
+.meMeta .meOk{color:#106c60}
+.meFav{color:#cf8f26}
+.meRowActs{display:flex;align-items:center;gap:3px;flex-shrink:0}
+.meRowActs .mini{padding:5px 7px;font-size:12px;min-width:32px;line-height:1.1;text-align:center}
+#mePatList .meRowActs{display:none}
+
+.meCard{background:#fffef8}
+.meCard.meHint .empty{padding:11px 2px;min-height:0}
+.meCard .meCardHead{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+.meCard .meCardHead .meWho{display:flex;align-items:center;gap:9px;min-width:0}
+.meCard .meIcon{display:grid;place-items:center;width:42px;height:42px;border:1px solid #e1dec7;background:#f5f0dc;border-radius:9px;flex-shrink:0}
+.meCard .meTitle{font-size:15px;letter-spacing:.01em;line-height:1.35}
+.meCard .meTitle .meFav{margin-right:2px}
+.meCard .meSubLine{font-size:12px;color:#64746b;margin-top:1px}
+.meCard .meSubLine em{color:#1f6f61}
+.meCard .meSubLine .meWarn{color:#b44c27}
+.meTakeRow{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:9px}
+.meTakeRow .meTakeLbl{width:30px;flex-shrink:0;font-size:12px;color:#68786f}
+.meTakeRow .mini{padding:5px 9px}
+.meCard .meHintLine{margin-top:7px;font-size:11px;color:#77867d;line-height:1.6}
+.meQtyRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;padding-top:9px;border-top:1px dashed #dadbce}
+.meQtyRow label{font-size:12px;color:#5d6f64}
+#meQty{width:96px;padding:6px 8px;text-align:right;font:600 13px/1.4 Consolas,'Microsoft YaHei UI',monospace;background:#fffef9;border:1px solid var(--line);border-radius:7px;color:var(--ink)}
+.meQtyRow .meQtyUnit{font-size:12px;color:#68786f}
+
+.mePlanBox{border:1px solid #dfe3d5;background:#f7f9f1;border-radius:9px;padding:10px 11px;margin-top:10px}
+.mePlanBox.hot{border-color:#e8bc67;background:#fff8e8}
+.mePlanTitle{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+.mePlanTitle b{font-size:13px;letter-spacing:.01em}
+.mePlanTitle .mini{padding:4px 8px}
+.mePlanStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;font-size:12px;color:#4c5f55;margin:8px 0 2px}
+.mePlanStats em{font:600 13px Consolas,'Microsoft YaHei UI',monospace;color:#106c60;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.mePlanStats .meStatWarn em{color:#b44c27}
+.meStepsTitle{font-size:11px;color:#6d7c72;letter-spacing:1px;margin-top:9px;font-weight:600}
+.meMatList{display:flex;flex-direction:column;gap:3px;margin-top:5px}
+.meMatLine{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:12px;line-height:1.35;padding:3px 6px;border-radius:5px;background:#fffef9;border:1px solid #eceee4}
+.meMatLine.miss{border-color:#ecc4ac;background:#fff5ee}
+.meMatLine .icon{flex-shrink:0}
+.meMatLine .meMatName{flex:1 1 74px;min-width:56px;font-weight:600;overflow-wrap:anywhere}
+.meMatLine .meNeed,.meMatLine .meStock,.meMatLine .meMake{white-space:nowrap;color:#5f7067}
+.meMatLine .meStock{color:#1f6f61}
+.meMatLine .meMake{color:#8a6a1c}
+.meMatLine .meMiss{color:#b44c27;font-weight:700;white-space:nowrap}
+.meMatLine .meEnough{color:#106c60;white-space:nowrap}
+.meAutoTag{font-size:10px;padding:1px 5px;border-radius:4px;background:#e2f0e5;color:#156759;white-space:nowrap;font-weight:600}
+.meStepList{position:relative;margin:5px 0 0 8px;padding-left:11px;border-left:2px solid #d9e5d9}
+.meStep{display:flex;align-items:center;gap:5px;font-size:12px;line-height:1.4;padding:2px 0;min-width:0}
+.meStep .meStepNo{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;background:#e4efe6;color:#1c6558;font:600 10px Consolas,monospace;flex-shrink:0}
+.meStep .icon{flex-shrink:0}
+.meStep .meStepName{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meStep small{white-space:nowrap;flex-shrink:0}
+.meStep .meStepRecipe{color:#7c8c82;font-size:11px;margin-left:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46%}
+.mePlanNotice{font-size:12px;color:#7a4b22;background:#fff3d6;border:1px solid #f0d49a;border-radius:6px;padding:6px 8px;margin-top:7px;line-height:1.55}
+.mePlainHint{font-size:12px;color:#62736a;line-height:1.65}
+.mePlanActs{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:9px}
+.mePlanBox>.meHintLine{margin-top:7px;font-size:11px;color:#77867d;line-height:1.55}
+
+.meDeployFoot{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.meDeployFoot .grow{flex:1 1 140px}
+#modal .meSumLine{justify-content:flex-start}
+.meSumLine{display:flex;flex-wrap:wrap;align-items:center;gap:4px 13px;font-size:12px;color:#4f6157;margin-top:7px;line-height:1.6}
+.meSumLine em{font:600 13px Consolas,'Microsoft YaHei UI',monospace;color:#106c60}
+.meSumLine b.rust{color:#b44c27}
+.meSumLine b.ok{color:#106c60}
+
+.meOrder{border:1px solid #dfe3d5;background:#fffef9;border-radius:9px;padding:10px 11px;margin-top:8px;font-size:13px}
+.meOrder.urgent{border-left:4px solid #e79a2f}
+.meOrderTop{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.meOrderTop .row{flex-wrap:wrap;min-width:0}
+.meOrderTop b{font-size:13px;overflow-wrap:anywhere}
+.meOrderTop .mini{padding:4px 8px}
+.meOrderMeta{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:11px;color:#62746a;margin-top:5px}
+.meOrder .bar{margin:6px 0 0}
+.meWhy{font-size:12px;color:#56685f;margin-top:5px;overflow-wrap:anywhere;line-height:1.55}
+.meWhy.meWhyWarn{color:#b44c27}
+.meMon .between small{color:#62746a}
+
+.meForm{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-top:9px}
+.meField{display:flex;flex-direction:column;gap:3px;font-size:11px;color:#65736c;min-width:0}
+.meField select{max-width:200px;padding:6px 8px;font-size:13px;background:#fffef9;border:1px solid var(--line);border-radius:7px;color:var(--ink)}
+.meField input{width:104px;padding:6px 8px;text-align:right;font:600 13px/1.4 Consolas,'Microsoft YaHei UI',monospace;background:#fffef9;border:1px solid var(--line);border-radius:7px;color:var(--ink)}
+.meForm>.row,.meForm>button{margin-left:auto}
+
+.meNetGrid{display:flex;flex-direction:column;gap:0}
+.meAutoRow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px dashed #e3e5db}
+.meAutoRow:last-child{border-bottom:0}
+.meAutoRow .meAutoName{display:flex;align-items:center;gap:7px;min-width:0;font-size:13px}
+.meAutoRow small{color:#6a7a71}
+.meFluidNote{font-size:11px;color:#78877e;margin-top:6px;line-height:1.6}
+.meSiteTitle{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;margin-bottom:4px}
+.meSiteTitle h3{font-size:15px}
+
+.meGuide{background:#fbfcf6}
+.meGuide summary b{font-size:14px}
+.meGuide .meGuideRules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}
+.meGuide .meRule{border:1px solid #e3e6da;background:#fffef9;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.65;color:#41554b}
+.meGuide .meRule b{display:block;color:#155e52;margin-bottom:1px}
+.meGuide .meParts h3{font-size:13px;margin-top:11px}
+.meGuide .meLessons{margin-top:10px}
+.meGuide .meParts .row{margin-top:5px}
+.meGuide p.desc{margin-top:6px}
+.meGuide .tag{white-space:nowrap}
+
+@media(max-width:900px){
+ .meState{padding:12px}
+ .meStats{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+ .meCard .meCardHead{gap:6px}
+}
+@media(max-width:720px){
+ .meTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px} .meTabs button:last-child{grid-column:span 2}
+ .meTabs button{flex:1 1 auto;padding:8px 9px;font-size:12px;text-align:center}
+ .meRowActs .mini{padding:6px 7px;font-size:12px;min-width:34px}
+ .meCard .meIcon{width:38px;height:38px}
+ .mePlanStats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .meGuide .meGuideRules{grid-template-columns:1fr}
+ .meField select{max-width:160px}
+ .meField input{width:92px}
+ .meMon,.meCard,.meOrder{padding:10px}
+}
+@media(max-width:620px){
+ #meList .grid,#mePatList .grid{grid-template-columns:1fr}
+ .meRow{min-height:52px}
+ .meRowActs .mini{min-width:38px;padding:7px 9px}
+ .meRow .meRowMain{padding:6px 4px}
+ .mePlanStats{grid-template-columns:1fr 1fr}
+ .meStep .meStepRecipe{display:none}
+ .meQtyRow{gap:5px}
+ #meQty{width:88px}
+ .meForm{gap:6px}
+ .meField{flex:1 1 90px}
+ .meField select{max-width:none;width:100%}
+ .meField input{width:100%}
+ .meForm>button{flex:1 1 100%;margin-left:0}
+ .meOrderTop .row{gap:4px}
+}
+@media(max-width:420px){
+ .meStats{grid-template-columns:1fr 1fr}
+ .meTakeRow .mini{padding:6px 8px}
+ .meRowActs{gap:2px}
+ .meRowActs .mini{min-width:32px;padding:7px 6px}
+}
+
+.mePorts>.site{margin-top:9px}
+.mePorts .meSlot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 10px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;margin-top:5px;background:#fbfcf6;font-size:12px}
+.mePorts .meSlot.meEmpty{color:#83948a;background:#f6f8f1;border-style:dashed;min-height:36px;justify-content:center}
+.mePorts .meSlot select{max-width:100%}
+.mePorts .meSlot b{font-size:12.5px}
+.mePorts .meSlot small{color:#5c6c62;font-size:11.5px}
+.mePorts h3{font-size:13px;margin:0}
+.mePreview{font-size:12px;line-height:1.65}
+.mePreview .mePreviewList{display:flex;flex-direction:column;gap:4px;margin:6px 0;padding:7px 9px;border:1px solid #e2dcc2;border-radius:7px;background:#fffdf5}
+.mePreview .mePreviewList em{font-style:normal;font-size:11.5px;color:#4f6157}
+.mePreview .mePreviewList em.ok{color:#106c60}
+.mePreview .mePreviewList em.rust,.mePreview .desc.rust{color:#b44c27}
+
+.mePlanActs button.primary:disabled,.meForm button.primary:disabled{background:#e2e9e1;color:#7a8a81;border-color:#cdd8cf;box-shadow:none}

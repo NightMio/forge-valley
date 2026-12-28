@@ -59,7 +59,8 @@ const spriteBook=(()=>{
  group('chip','集成逻辑芯片、内存芯片、中央处理器芯片、集成处理器、处理器集群、数据存储器、纳米芯片、纳米处理器、纳米处理器集群、纳米超级计算机、纳米主机、量子位芯片、量子处理器、量子处理器集群、量子超级计算机、量子主机、片上系统、强导压总成、逻辑处理器、运算处理器、工程处理器、合成处理单元、合成存储器、合成协处理器、64 倍合成协处理器、工坊机务芯、升降压模块、星辉热芯、工坊算力芯片、调度逻辑件、路由模块、标准工件、分拣工装','5f70ab 36a969 be724b f16e4f bd5c33 8197cd b473ee 945bdf 7637c9 6744a9 5f3b9e 6cd3ed 28bbd2 149bad 3c89bc 3760b2 ec629d f6c538 fdb634 eb5054 459adb 76dfb9 5aa9df b88de3 f3b861 d77d39 c5a83d b260db 48c6b4 5e8cdb 7c7bcb 96b2bb e6ad47');
  const tiers=['LV','MV','HV','EV','IV'];
  for(const [i,t] of tiers.entries())for(const [name,mark] of Object.entries({电动马达:'motor',机器外壳:'shell',机器方块:'block',蒸汽涡轮:'fan',线材轧机:'roll',卷板机:'sheet',组装机:'arm',研磨机:'grind',电解机:'power',能源仓:'bolt',电路组装机:'chip',搅拌机:'mix',化学反应釜:'flask',蒸馏塔:'tower',切割机:'saw',激光雕刻机:'laser',混合机:'swirl',化学槽:'drop',输入总线:'in',输出总线:'out',输入仓:'fill',输出仓:'drain',消音仓:'vent'}))table.set(t+' '+name,{type:'machine',color:['27ac8e','428bdd','a05add','ed7345','ffc337'][i],mark,i});
- for(const [i,k] of [1,4,16,64,256,1024].entries())for(const mark of ['存储组件','物品存储单元','流体存储单元'])table.set(k+'k '+mark,{type:'disk',color:['67c46c','32bbdf','f2a535','df564f','ab65e8','e654ae'][i],mark,i});
+ for(const [i,k] of [1,4,16,64,256,1024].entries())for(const mark of ['存储组件','物品存储单元','流体存储单元'])table.set(mark==='存储组件'?k+'K ME 存储组件':k+'k '+mark,{type:'disk',color:['67c46c','32bbdf','f2a535','df564f','ab65e8','e654ae'][i],mark,i});
+ for(const [i,k] of meSizes.entries())table.set(k+'K 合成存储器',{type:'cpuDisk',color:['67c46c','32bbdf','f2a535','df564f','ab65e8','e654ae'][i],mark:'存储组件',i});
  const sets={
   shell:'青铜机壳、青铜砖机壳、钢制外壳、耐热机器外壳、洁净不锈钢机器外壳、坚固钢机器外壳、钢制管道外壳、钢制火箱外壳、防霜机器外壳、化学惰性机器外壳、洁净室壳体、装配线外壳、钻机框架、分子装配器外壳、星辉机壳、血契机壳',
   furnace:'熔炉、熔炉组件、高炉芯、蒸汽合金炉、砖高炉、电力高炉、固体燃料火箱、热解窑',boiler:'小型燃煤锅炉、高压蒸汽锅炉、大型钢锅炉、沼气室',
