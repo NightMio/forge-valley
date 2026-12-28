@@ -8,6 +8,18 @@ function add(out,qty,cost={},req='',time=0,rate=0,source='',label=''){
  if(!book[out]){book[out]=[];items.push(out)}book[out].push(r);by[id]=r;return r;
 }
 function build(out,cost,req='',src=''){fixtures.add(out);return add(out,1,cost,req,0,0,src,'建造')}
+// 工装留在基地；只按实际开工的工位占用，不进入消耗、退料和耐久账本。
+const jigs=new Set();
+function tooling(n,c,req,note){
+ jigs.add(n);fixtures.add(n);partNotes[n]=note;
+ return add(n,1,c,req,0,0,'','制模')
+}
+function reuseBusy(n){return S.jobs.reduce((sum,j)=>sum+(by[j.id].reuse?.[n]||0)*(j.active||0),0)}
+function reuseFree(n){return Math.max(0,have(n)-reuseBusy(n))}
+function reuseWait(r){
+ for(const n in r.reuse)if(reuseFree(n)<r.reuse[n])return (have(n)<r.reuse[n]?'缺工装 · ':'等待工装释放 · ')+n;
+ return ''
+}
 const M='机器注册表',C='手工配方表',Q='任务书配料',P='金属加工表',A='合金配方表';
 installField();
 group=1;
@@ -60,7 +72,7 @@ build('LV 线材轧机',{'LV 电动马达':4,双股锡线:2,基础电子电路:2
 build('LV 卷板机',{'LV 电力活塞':2,'LV 电动马达':2,双股锡线:1,基础电子电路:2,'LV 机器方块':1},'工作台',M);
 const goals=[['燧石镐','在河床和树林备料，搭起工作台。'],['熔炉','圆石和燧石组成第一座熔炉。'],['铁锤','烧出铁锭。手锤用两锭换一板。'],['小型燃煤锅炉','研磨铜锡，烧青铜，造出蒸汽源。'],['蒸汽合金炉','这台炉子能让铜锡直接变成青铜。'],['蒸汽锻造锤','用合金炉做青铜，造出更省料的锻造锤。'],['蒸汽提取机','用锻造锤造板，准备从树脂提取生橡胶。'],['砖高炉控制器','先做控制器，再砌出独立的炉体。'],['砖高炉','32 块耐火砖块围出中空炉膛。'],['钢锭','第一炉钢，铁锭与煤在炉膛内反应。',8],['基础电子电路','红合金、真空管和电阻汇合在电路板上。'],['LV 蒸汽涡轮','把蒸汽变为 32 V 低压电。不重置生产线。'],['LV 线材轧机','四台马达带动轧辊，告别手工剪线。'],['铜线','用电轧出首批铜线，留给下一台机器。',16,'轧线'],['LV 卷板机','把轧出的铜线用在马达和电路里。'],['钢板','用电把钢锭一对一压成板。',4,'卷板']];
 const SAVE='valley.workshop.v2';
-function empty(){return {me:meEmpty(),version:4,structureRev:1,anchors:[],links:{},jet:0,bait:0,probe:'',tanks:[],racks:{},bins:{},claimed:[],hunt:{},dragon:0,fed:0,mode:1,place:'基地',action:null,last:'',chest:{},wear:{},inv:{},made:{},jobs:[],gen:{},genT:{},day:0,speed:1,admin:false,heat:0,steam:0,eu:0,reserve:0,total:0,log:[],stamp:Date.now(),seq:0}}
+function empty(){return {me:meEmpty(),version:4,structureRev:1,jigRev:1,anchors:[],links:{},jet:0,bait:0,probe:'',tanks:[],racks:{},bins:{},claimed:[],hunt:{},dragon:0,fed:0,mode:1,place:'基地',action:null,last:'',chest:{},wear:{},inv:{},made:{},jobs:[],gen:{},genT:{},day:0,speed:1,admin:false,heat:0,steam:0,eu:0,reserve:0,total:0,log:[],stamp:Date.now(),seq:0}}
 let S=empty();const have=n=>S.inv[n]||0, put=(n,v)=>S.inv[n]=have(n)+v, hist=(n,l='')=>S.made[l+n]||0, done=([n,_,q=1,l=''])=>hist(n,l)>=q, milestone=()=>goals.findIndex(g=>!done(g));
 function record(txt){
  const last=S.log[0];
@@ -78,15 +90,18 @@ function maxRuns(r){let lo=0,hi=4096;while(lo<hi){let m=Math.ceil((lo+hi)/2);if(
 function act(id,k){return !!by[id]&&change(by[id],k,true)}
 // 每台设备有独立进度；先到先得，工单可同时占用多个空闲槽。
 function assign(){
- const used={};
+ const used={},inUse={};
  for(const j of S.jobs){
   const r=by[j.id],m=r.req[0],taken=used[m]??=new Set();j.slots??=[];j.assigned=[];
   // 编号越小的电炉升级越早。手动优先使用满足条件的最低档，自动只占绑定的那一台。
   const cap=m==='电力高炉'?have(furnaceSteps[furnaceSteps.findLastIndex(n=>r.req.includes(n))]):have(m);
-  for(let i=j.station||cap;i>0&&j.assigned.length<j.left;i--){
+  let limit=j.left;
+  for(const n in r.reuse)limit=Math.min(limit,Math.floor((have(n)-(inUse[n]||0))/r.reuse[n]));
+  for(let i=j.station||cap;i>0&&j.assigned.length<limit;i--){
    if(i<=cap&&!taken.has(i)){taken.add(i);j.assigned.push(i)}if(j.station)break
   }
   j.active=j.assigned.length;while(j.slots.length<j.active)j.slots.push(0)
+  for(const n in r.reuse)inUse[n]=(inUse[n]||0)+j.active*r.reuse[n];
  }
 }
 // 被动设施和时钟按现实秒推进，工厂倍速仅用于工单与供能。
@@ -138,7 +153,7 @@ while(seconds>1e-7&&(S.jobs.length||(S.reserve>0||steam)&&S.steam<b.cap||(base||
   S.steam=Math.max(0,S.steam-gen/eff);S.total+=gen;S.eu+=gen;
   const spent=Math.min(need,S.eu);S.eu-=spent;current[t]+=spent;work=spent/draw
  }
- if(work>0)moved=true;let running=j.slots.filter(p=>p<r.time-1e-7).length;
+ if(work>0)moved=true;let running=j.slots.slice(0,count).filter(p=>p<r.time-1e-7).length;
  for(let i=count-1;i>=0;i--){if(j.slots[i]<r.time-1e-7)j.slots[i]+=work/running;if(j.slots[i]>=r.time-1e-7){j.slots[i]=r.time;if(!(j.station?mePut(r.out,r.qty):machineOutput(r))){j.block=true;continue}credit(r,1);if(j.ae)meProduced(j.ae,r,r.qty);moved=true;j.slots.splice(i,1);j.left--;if(!j.left)record('出料 · '+r.out+' +'+j.start*r.qty)}}
  }
  if(buffer&&S.eu<buffer&&S.steam>0){
@@ -149,9 +164,10 @@ while(seconds>1e-7&&(S.jobs.length||(S.reserve>0||steam)&&S.steam<b.cap||(base||
  }assign();return progress}
 // 从目标向下展开，合并共享零件，扣除已预留和在制库存。只给建议，不执行。
 function plan(r,k){let need={},order=[],visited=new Set(),route={},tools=new Set(),heat=S.heat;
- function visit(a){if(visited.has(a.out))return;visited.add(a.out);route[a.out]=a;for(let n of [...a.req.filter(n=>!have(n)),...Object.keys(a.cost),...(a.fire?['煤炭']:[])])visit(best(n));order.unshift(a.out)}visit(r);need[r.out]=k*r.qty;let steps=[],waiting=[];
+ function visit(a){if(visited.has(a.out))return;visited.add(a.out);route[a.out]=a;for(let n of [...a.req.filter(n=>!have(n)),...Object.keys(a.reuse||{}),...Object.keys(a.cost),...(a.fire?['煤炭']:[])])visit(best(n));order.unshift(a.out)}visit(r);need[r.out]=k*r.qty;let steps=[],waiting=[];
  for(let n of order){let a=route[n],num=need[n]||0;if(!num)continue;let missing=num-(n===r.out?0:available(n));if(missing<=0)continue;
  if(n!==r.out&&pending(n)){waiting.push(n);missing-=pending(n)}if(missing<=0)continue;let q=Math.ceil(missing/a.qty);steps.unshift({r:a,k:q});
+ for(const t in a.reuse)need[t]=Math.max(a.reuse[t],need[t]||0);
  for(let t of a.req){tools.add(t);need[t]=Math.max(1,need[t]||0)}let c=costs(a,q,heat);if(a.fire)heat+=8*(c.煤炭||0)-q;for(let [z,v] of Object.entries(c))need[z]=(need[z]||0)+v;
  }return {steps,waiting,need}}
 function nextStep(p){let fallback=null,part=null;for(let s of p.steps){let r=s.r;if(!hasTools(r))continue;if(map[r.out]){fallback??=s;continue}let k=Math.min(s.k,4096);if(can(r,k))return {r,k};let partial=Math.min(k,maxRuns(r));if(partial&&!part)part={r,k:partial}}return part||fallback}

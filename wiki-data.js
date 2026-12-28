@@ -1,7 +1,7 @@
 // 物品百科。直接读取游戏中的工序、采集点和装备数据，不查询网络或改动库存。
 const wikiRecipes=Object.values(by).filter(r=>!map[r.out]);
 const wikiAssets=Object.fromEntries(items.map(n=>[n,{
- use:wikiRecipes.filter(r=>r.cost[n]),work:wikiRecipes.filter(r=>r.time&&r.req[0]===n),requires:wikiRecipes.filter(r=>r.req.includes(n)&&(!r.time||r.req[0]!==n))
+ use:wikiRecipes.filter(r=>r.cost[n]),reuse:wikiRecipes.filter(r=>r.reuse?.[n]),work:wikiRecipes.filter(r=>r.time&&r.req[0]===n),requires:wikiRecipes.filter(r=>r.req.includes(n)&&(!r.time||r.req[0]!==n))
 }]));
 const heatPlants={'小型燃煤锅炉':[120,16000,4800],'高压蒸汽锅炉':[6500,160000,48000],'大型钢锅炉':[25000,640000,192000]};
 const placesNeeded={...locks,峡谷:'燧石镐',矿洞:'熔炉',海洋:'工作台',深层矿洞:'钢锭'};
@@ -31,7 +31,7 @@ function wikiSummary(n){
 }
 function wikiTable(headers,rows){return `<div class="wtable"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(cols=>`<tr>${cols.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 function wikiEnergy(r){return r.fire?'每煤 8 批':r.rate?`${Math.abs(r.rate)} ${r.rate<0?'EU':'L'}/t · ${wikiNum(Math.abs(r.rate)*20*r.time)} ${r.rate<0?'EU':'L 蒸汽'}/批`:r.req.some(x=>tools[x])?'耐久 −1 / 批':r.time?'煤已列入配料':'无额外消耗'}
-function wikiProcesses(rs){return wikiTable(['产物 / 批','工艺与所需条件','配料 / 批','用时 · 单台产速','消耗（20 t/s）'],rs.map(r=>[wikiLink(r.out,r.out+' ×'+r.qty),(r.label||'手工')+'<br>'+ (r.req.map(n=>wikiLink(n)).join(' + ')||'徒手'),wikiCost(r.cost),r.time?`${r.time} 秒 · ${wikiNum(r.qty*60/r.time)}/分`:'即时',wikiEnergy(r)]))}
+function wikiProcesses(rs){return wikiTable(['产物 / 批','工艺与所需条件','配料 / 批','用时 · 单台产速','消耗（20 t/s）'],rs.map(r=>[wikiLink(r.out,r.out+' ×'+r.qty),(r.label||'手工')+'<br>'+ (r.req.map(n=>wikiLink(n)+(tools[n]?'（扣耐久）':'')).join(' + ')||'徒手'),(wikiCost(r.cost)||'无耗材')+(r.reuse?`<br><b>每工位 · 不消耗</b> ${wikiCost(r.reuse)}`:''),r.time?`${r.time} 秒 · ${wikiNum(r.qty*60/r.time)}/分`:'即时',wikiEnergy(r)]))}
 function wikiSpot(a,n){return [wikiLink(a.area),a.mode?wikiLink(a.name):a.name,a.mode==='milk'?'用桶或储罐挤奶':a.mode?'击败 · '+fauna[a.name][0]+' 生命':a.type==='桶'?'桶或储罐 · 1 桶/轮':a.level?`${a.level} 级${a.type}以上`:a.type==='斧'?'徒手或斧':'徒手',a.mode?'每次 ×'+a.loot[n]:wikiNum(100*prob(a,n))+'%',a.mode?'手动':a.sec+' 秒'+(equip(a)?' → '+wikiNum(fieldInfo(a).sec)+' 秒（'+equip(a)+'）':'')]}
 function wikiFacts(n){
  let t=tools[n],g=gens[n],html=drawing(n,true),{work,requires,use}=wikiAssets[n],places=Object.keys(placesNeeded).filter(z=>placesNeeded[z]===n);
@@ -56,6 +56,8 @@ function wikiFacts(n){
  if(map[n]){html+='<h3>获取途径</h3>'+wikiTable(['区域','来源','要求','掉落','基础 → 随身耗时'],routes(n).map(a=>wikiSpot(a,n)));for(const [k,gen] of Object.entries(gens))if(gen.out===n||n==='水桶'&&gen.out==='水')html+=`<p>基地来源：${wikiLink(k)}，${gen.period} 秒积存 ${gen.qty}，上限 ${fmt(genCap(k))}。${n==='水桶'?'用桶或储罐取水。':''}</p>`}
  else html+=`<h3>如何制作 · ${book[n].length} 条工艺</h3>`+wikiProcesses(book[n]);
  if(use.length)html+='<h3>作为材料 · 每批用量</h3><div class="refs">'+use.map(r=>wikiLink(r.out,`${r.out} ×${r.qty}　用 ${r.cost[n]}`)).join('')+'</div>';
+ const borrowed=wikiAssets[n].reuse;
+ if(borrowed.length)html+=`<h3>作为工装 · 不消耗</h3><p>基地可用 ${reuseFree(n)} / ${have(n)}，占用 ${reuseBusy(n)}。每个工位单独借用，出料或撤回未完成投料后释放。</p><div class="refs">${borrowed.map(r=>wikiLink(r.out,r.out+' · 每工位 ×'+r.reuse[n])).join('')}</div>`;
  if(requires.length)html+='<h3>作为前置条件 · 不消耗本体</h3><div class="refs">'+[...new Set(requires.map(r=>r.out))].map(x=>wikiLink(x)).join('')+'</div>';
  for(const s of sides)if(s[0]===n||s.reward[n])html+=`<p>支线 ${wikiLink(s[0])} · ${s.t||'开局'} · 目标 ×${s[2]}，一次性奖励 ${wikiCost(s.reward)}。</p>`;
  return html

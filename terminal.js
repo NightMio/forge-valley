@@ -44,19 +44,19 @@ const meCapN=f=>{try{if(typeof meCap==='function')return meCap(!!f)}catch(err){}
 // ── 物品列表 ───────────────────────────────────────────────
 function meModeFilter(list,mode){
  const pats=mePats(),favs=meFavs();
- if(mode==='已存')return list.filter(n=>meStock(n)>0&&!installed(n));
+ if(mode==='已存')return list.filter(n=>meStock(n)>0&&(!installed(n)||jigs.has(n)));
  if(mode==='可合成')return list.filter(n=>pats[n]&&S.me.samples?.some(s=>s.id===pats[n]));
  if(mode==='收藏')return list.filter(n=>favs.includes(n));
  if(mode==='缺货'){
   const low={};for(const t of meOrders())if(t&&t.keep&&t.n)low[t.n]=Math.max(low[t.n]||0,meSafeInt(t.low));
-  return list.filter(n=>((pats[n]||favs.includes(n))&&meFree(n)<=0)||(low[n]&&meFree(n)<low[n]));
+  return list.filter(n=>((pats[n]||favs.includes(n))&&(jigs.has(n)?have(n):meFree(n))<=0)||(low[n]&&(jigs.has(n)?have(n):meFree(n))<low[n]));
  }
  return list;
 }
 function meItemRow(n){
- const pat=mePats()[n],s=meFree(n),b=Math.max(0,bag(n)),can=meOnt()&&here();
+ const pat=mePats()[n],s=meFree(n),b=installed(n)?0:Math.max(0,bag(n)),can=meOnt()&&here();
  return `<div class="mat meRow ${n===mePick?'okbg':''}">
-  <button class="meRowMain" data-me="select" data-v="${invEsc(n)}" title="左键选中 · Shift 存回 · 中键看计划 · 右键图标查百科">${icon(n,22)}<span class="grow"><span class="meName">${meIsFav(n)?'<span class="meFav">★</span> ':''}${invEsc(n)}</span><span class="meMeta"><em class="${s>0?'':'zero'}">可用 ${fmt(s)}</em>${b?`<span>随身 ${fmt(b)}</span>`:''}${pat?'<span class="meOk">已编码</span>':''}</span></span></button>
+  <button class="meRowMain" data-me="select" data-v="${invEsc(n)}" title="左键选中 · Shift 存回 · 中键看计划 · 右键图标查百科">${icon(n,22)}<span class="grow"><span class="meName">${meIsFav(n)?'<span class="meFav">★</span> ':''}${invEsc(n)}</span><span class="meMeta"><em class="${s>0?'':'zero'}">可用 ${fmt(s)}</em>${jigs.has(n)?`<span>工装 · 占用 ${reuseBusy(n)}</span>`:''}${b?`<span>随身 ${fmt(b)}</span>`:''}${pat?'<span class="meOk">已编码</span>':''}</span></span></button>
   <span class="meRowActs">${meBtn('take64','取',n,!can||stored(n)<=0,'line mini')}${meBtn('storeAll','存',n,!can||installed(n)||bag(n)<=0,'line mini')}${meBtn('plan','单',n,false,'line mini')}</span>
  </div>`;
 }
@@ -78,16 +78,16 @@ function meItemsView(){
 function meEditor(compact=false){
  const n=mePick;
  if(!n)return `<div class="site meCard meHint"><div class="empty">在下方列表左键选中物品：用「取 / 存」按钮搬运随身，Shift+点击行把随身存回，中键或「单」查看合成计划，右键图标查百科。</div></div>`;
- const pat=mePats()[n],s=meFree(n),b=Math.max(0,bag(n)),can=meOnt()&&here(),fav=meIsFav(n);
+ const pat=mePats()[n],s=meFree(n),b=installed(n)?0:Math.max(0,bag(n)),can=meOnt()&&here(),fav=meIsFav(n);
  const canTake=can&&stored(n)>0,canStore=can&&b>0&&!installed(n);
  return `<div class="site meCard">
   <div class="meCardHead">
-   <div class="meWho"><span class="meIcon">${icon(n,34)}</span><div><b class="meTitle">${fav?'<span class="meFav">★</span> ':''}${invEsc(n)}</b><div class="meSubLine">可用 <em>${fmt(s)}</em> · ${liquids.includes(n)?'网络 '+fmt(meStock(n)*1000)+' L':installed(n)?'已安装':'仓库 '+fmt(stored(n))}${meLocked(n)?' · 预约 '+fmt(meLocked(n)):''}${b?` · 随身 ${fmt(b)}`:''}${pat?' · <span class="meOk">已编码</span>':''}</div></div></div>
+   <div class="meWho"><span class="meIcon">${icon(n,34)}</span><div><b class="meTitle">${fav?'<span class="meFav">★</span> ':''}${invEsc(n)}</b><div class="meSubLine">可用 <em>${fmt(s)}</em> · ${liquids.includes(n)?'网络 '+fmt(meStock(n)*1000)+' L':jigs.has(n)?'常驻工装 · 占用 '+reuseBusy(n):installed(n)?'已安装':'仓库 '+fmt(stored(n))}${meLocked(n)?' · 预约 '+fmt(meLocked(n)):''}${b?` · 随身 ${fmt(b)}`:''}${pat?' · <span class="meOk">已编码</span>':''}</div></div></div>
    <div class="row wrap">${meBtn('fav',fav?'取消收藏':'收藏',n,false,fav?'on mini':'line mini')}${button('item','百科 ›','line mini',n)}</div>
   </div>
-  <div class="meTakeRow"><span class="meTakeLbl">取出</span>${meBtn('take1','取 1',n,!canTake)}${meBtn('take64','取 64',n,!canTake)}${meBtn('takeAll','取全部',n,!canTake)}</div>
+  ${jigs.has(n)?'<div class="meHintLine">常驻基地，不占背包。下单会增制工装，不会取走正在使用的模板。</div>':`<div class="meTakeRow"><span class="meTakeLbl">取出</span>${meBtn('take1','取 1',n,!canTake)}${meBtn('take64','取 64',n,!canTake)}${meBtn('takeAll','取全部',n,!canTake)}</div>
   <div class="meTakeRow"><span class="meTakeLbl">存回</span>${meBtn('store1','存 1',n,!canStore)}${meBtn('store64','存 64',n,!canStore)}${meBtn('storeAll','存全部',n,!canStore)}</div>
-  <div class="meHintLine">${!here()?'随身存取需回基地；远程仍可下单与查看计划。':'点击列表行选中；Shift+点击行把随身存回；中键或「单」查看下单计划；右键图标查百科。'}</div>
+  <div class="meHintLine">${!here()?'随身存取需回基地；远程仍可下单与查看计划。':'点击列表行选中；Shift+点击行把随身存回；中键或「单」查看下单计划；右键图标查百科。'}</div>`}
   <div class="meQtyRow"><label for="meQty">下单数量</label><input id="meQty" type="number" min="1" max="10000000" step="1" inputmode="numeric" value="${meQ}"><span class="meQtyUnit">件</span></div>
   <div id="mePlan">${compact?'':mePlanBox(n)}</div>
  </div>`;
@@ -147,6 +147,7 @@ function mePlanBox(n){
   </div>
   ${blocked?`<div class="mePlanNotice">合成内存不足：当前最多可下单 ${fmt(max)} 件。请点右上角「按内存最大」或调小数量；不会自动截断数量。</div>`:''}
   ${missAny?`<div class="mePlanNotice">有 ${fmt(missAny)} 种原料/流体存在缺口：仍可下单，订单会排队等到料后继续。</div>`:''}
+  ${jigInfo(p.reusable)}
   ${matHtml?`<div class="meStepsTitle">层级原料 · 数量与缺失</div><div class="meMatList">${matHtml}</div>`:''}
   ${stepHtml?`<div class="meStepsTitle">配方树 · 叶 → 根</div><div class="meStepList">${stepHtml}</div>`:''}
   ${(!matHtml&&!stepHtml)?'<div class="mePlainHint">该物品可直接完成，无中间原料。</div>':''}
@@ -187,6 +188,7 @@ function mePatEditor(){
  return `<div class="site meCard">
   <div class="meCardHead">${who}<div class="row wrap">${button('item','百科 ›','line mini',n)}</div></div>
   <div class="row wrap smallgap">${(book[n]||[]).map(a=>meBtn('recipe',`${invEsc(a.label||a.req[0]||'手工')} ×${a.qty}`,a.id,false,a===r?'on mini':'line mini')).join('')}</div>
+  ${recipeJigs(r)}${toolInfo(r,1)}
   <p class="desc">${r.req[0]||'徒手'} · ${Object.entries(r.cost).map(([n,q])=>liquids.includes(n)?fluidName(n)+' '+fmt(q*1000)+' L':n+' ×'+q).join('、')} → ${liquids.includes(r.out)?fluidName(r.out)+' '+fmt(r.qty*1000)+' L':r.out+' ×'+r.qty}</p>
   <div class="mePlanActs">
    ${meBtn('write',mePortEncoded(r.id)?(r.id===pat?'已设首选':'设为首选'):'编码 1 张',r.id,!canWrite,'primary mini')}
@@ -231,6 +233,7 @@ function meOrderCard(t){
    <div class="row wrap">${meBtn('priority',t.urgent?'取消置顶':have('ME 控制器')?'置顶':'置顶需控制器',uid,!have('ME 控制器'),'line mini')}${meBtn('cancel','取消',uid,false,'line mini')}</div>
   </div>
   ${meta}
+  ${plan?.steps?.some(s=>by[s.id].reuse)?`<div class="meOrderMeta">${[...new Set(plan.steps.flatMap(s=>Object.keys(by[s.id].reuse||{})))].map(x=>`<span>${x} · 本单占用 ${S.jobs.filter(j=>j.ae===uid).reduce((v,j)=>v+(by[j.id].reuse?.[x]||0)*j.active,0)} / 基地共 ${have(x)}</span>`).join('')}</div>`:''}
   <div class="meOrderMeta"><span>预约内存 ${fmt(bytes)} 字节</span>${plan?`<span>计划 ${fmt(steps)} 步 · ${tm(secs)}</span>`:'<span>尚未生成计划</span>'}</div>
   <div class="meWhy ${warn&&!finished?'meWhyWarn':''}">${why?invEsc(why):(finished?(keep?'库存已达标，低于下限后继续补货':'已完成，等待从队列移除'):'等待调度')}</div>
  </div>`;
@@ -322,7 +325,7 @@ function meGuide(open){
  const force=open||!have('ME 终端');
  const part=(...names)=>{const n=names.find(x=>items.includes(x)||have(x)||by[x]);return n?button('item',(have(n)?'✓ ':'')+n,have(n)?'okbg mini':'line mini',n):''};
  const parts=[
-  ['接通网络',()=>['福鲁伊克斯水晶','压印器','能量接收器','ME 终端','ME 控制器'].map(n=>part(n)).join('')],
+  ['接通网络',()=>['福鲁伊克斯水晶','陨石压印模具','压印器','硅压印模板','逻辑压印模板','运算压印模板','工程压印模板','能量接收器','ME 终端','ME 控制器'].map(n=>part(n)).join('')],
   ['扩展仓库',()=>[part('ME 驱动器','ME 驱动器'),part('1k 物品存储单元','1k 物品存储单元','1K ME 存储组件','ME 存储组件'),part('1k 流体存储单元','1k 流体存储单元','1k 流体存储组件','ME 流体存储组件')].join('')],
   ['编码与派单',()=>[part('ME 合成终端'),part('ME 样板终端'),part('空白样板'),part('ME 接口'),part('分子装配器'),part('ME 合成 CPU'),part('合成协处理器'),part('4K 合成存储器','4K 合成存储器','合成存储器')].join('')],
   ['持续补货',()=>[part('ME 等级发射器'),part('ME 输入总线'),part('ME 输出总线'),part('ME 流体接口'),part('矿石钻机')].join('')],
@@ -417,6 +420,10 @@ function meLive(){
  if($('meBus'))meLiveSet('meBus',meAutomation());
  if($('meList'))meLiveSet('meList',meList());
  if($('mePlan'))meLiveSet('mePlan',mePlanBox(mePick));
+ if(meSection==='patterns'&&$('center').querySelector('.jigInfo')){
+  const r=by[meId]||meRecipe(mePick),card=$('center').querySelector('.jigInfo');
+  if(r?.out===mePick&&r.reuse){const html=recipeJigs(r);if(card.outerHTML!==html)card.outerHTML=html}
+ }
 }
 
 // ── 事件 ───────────────────────────────────────────────────

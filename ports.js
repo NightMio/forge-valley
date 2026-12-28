@@ -318,7 +318,10 @@ function mePortWanted(r,chain){
   function add(rr){if(!rr||!rr.id||seen[rr.id]||!meEligible(rr.out))return;seen[rr.id]=1;out.push(rr)}
   add(r);
   if(chain){
-    for(var i=0;i<out.length;i++)for(const n of Object.keys(out[i].cost||{}))add(mePortChainRecipe(n));
+    for(var i=0;i<out.length;i++){
+      for(const n in out[i].cost)add(mePortChainRecipe(n));
+      for(const n in out[i].reuse)if(have(n)<out[i].reuse[n])add(mePortChainRecipe(n));
+    }
   }
   return out.map(function(x){return {id:x.id,r:x}});
 }
@@ -463,6 +466,7 @@ function mePortPreviewHtml(r,wanted,plan,ideal,free,ports,missing,chain,machineS
   for(i=0;i<wanted.length;i++){
     var w=wanted[i],rid=w.id;
     var line=e(w.r.out)+' · '+e(mePortLabel(w.r));
+    if(w.r.reuse)line+=' · 借用 '+Object.keys(w.r.reuse).map(e).join('、')+'（不消耗）';
     if(mePortEncoded(rid))line+=' <em class="ok">已编码</em>';
     else if(skipMap[rid])line+=' <em class="rust">'+(skipMap[rid].reason==='缺机器'?('缺执行机器 '+e(skipMap[rid].type||'')):'缺样板位')+'</em>';
     else if(addMap[rid])line+=' → '+e(mePortAtLabel(addMap[rid].at))+' · 绑定 '+e(addMap[rid].t)+' #'+addMap[rid].n+' <em class="ok">待编码</em>';

@@ -34,6 +34,14 @@ function paintSprite(n,spec){
  // 专用剪影优先于同类模板，避免物件只靠近似色区分。
  if(special())return c;
  switch(type){
+ case 'stamp':{
+  panel(5,11,54,43,silver);rect(11,17,42,30,ink,0,3);
+  for(const x of [11,53])for(const y of [16,49])bolt(x,y);
+  if(i===0){ring(32,32,12,base,6);dot(32,32,3,ivory)}
+  if(i===1){line([17,24,27,24,37,40,47,40],base,5);dot(43,24,4,base);dot(21,40,4,base)}
+  if(i===2){chip(32,32,10,base);cross(32,32,ivory)}
+  if(i===3)gem(32,31,14);
+  rect(21,51,22,5,base,2,1);break}
  case 'ore':case 'rock':{
   const ore=type==='ore',a=ore?'#7e8694':base;
   poly([5,38,14,19,28,10,45,13,57,27,59,45,43,54,19,55,6,49],shade(a),4);

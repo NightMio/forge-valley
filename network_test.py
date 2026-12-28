@@ -38,4 +38,11 @@ with sync_playwright() as pw:
  ok("have('木棍')===16&&!meUsed()&&have('原木')===33")
  for section in ['items','patterns','ports','monitor','restock','network','guide']:
   ev('s=>{tab=6;mePick="木棍";meSection=s;center()}',section);ok('document.body.scrollWidth<=390')
- assert not err,err;print('两小时离线多步结算、分章、窄屏与景观重绘通过');b.close()
+ assert not err,err;print('两小时离线多步结算、分章、窄屏与景观重绘通过')
+ print('工装回归',ev((p/'tooling.test.js').read_text('utf8')))
+ ev('''()=>{tab=4;sel=best('逻辑电路印板').id;count=64;render()}''')
+ ok("document.body.scrollWidth<=390&&$('center').innerText.includes('不消耗')")
+ click('#center .jigItem');ok("wiki.open&&entry.n==='逻辑压印模板'");ev('wiki.close()')
+ for section in ['items','patterns']:
+  ev('s=>{tab=6;mePick="逻辑电路印板";meSection=s;render()}',section);ok("document.body.scrollWidth<=390&&$('center').innerText.includes('不消耗')")
+ assert not err,err;b.close()

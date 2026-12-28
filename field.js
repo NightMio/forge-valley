@@ -25,10 +25,10 @@ function installField(){
  group=groups.push('行装')-1;
  for(let [mat,ing,l,max,speed] of [['燧石','燧石',1,32,1],['石','圆石',2,96,1.45],['铁','铁锭',3,250,2.3],['青铜','青铜锭',4,400,2.9],['钢','钢锭',5,640,3.8]])for(let type of ['镐','铲','斧']){
  let n=mat+type;tools[n]={type,level:l,max,speed};if(n==='燧石镐')continue;add(n,1,{[ing]:type==='铲'?1:3,木棍:2},'工作台')}
- for(let [n,max] of [['铁锤',256],['钳锉套件',320],['研钵',128]])tools[n]={type:'制作',max};
+ for(let [n,max] of [['铁锤',256],['钳锉套件',320],['研钵',128],['打火石',64]])tools[n]={type:'制作',max};
  add('空桶',1,{铁锭:3},'工作台');installTanks();build('木箱',{木板:8},'工作台');add('棉布',1,{棉花:4},'工作台');add('鞣制皮革',1,{皮革:4,棉布:1},'工作台');
  for(let i=0;i<2;i++)build(packs[i],{皮革:4,鞣制皮革:1,棉布:2,[i?'铁锭':'圆石']:2},'工作台');
- add('黑曜石',1,{岩浆桶:1,水桶:1},'工作台',0,0,'','浇筑');add('打火石',1,{钢锭:1,燧石:1},'工作台');build('下界门框',{黑曜石:10},'工作台');build('下界传送门',{打火石:1},'下界门框').label='点火';
+ add('黑曜石',1,{岩浆桶:1,水桶:1},'工作台',0,0,'','浇筑');add('打火石',1,{钢锭:1,燧石:1},'工作台');build('下界门框',{黑曜石:10},'工作台');build('下界传送门',{},'下界门框|打火石').label='点火';
  group=1;
 }
 const here=()=>S.place==='基地'&&!S.action, installed=n=>fixtures.has(n)&&!tools[n], stored=n=>S.chest[n]||0, bag=n=>have(n)-stored(n), chestMax=()=>crateCost(S.inv)+meCap();
@@ -104,6 +104,7 @@ const portableContext=r=>S.place!=='基地'&&!S.action&&!dragonLock()&&workPack(
 const portableCraft=r=>portableContext(r)&&r.req.every(n=>n==='工作台'||(tools[n]&&bag(n)>0));
 function change(r,k,commit){
  const portable=portableCraft(r);
+ if(r.reuse&&(portable||reuseWait(r)))return false;
  if(!here()&&!portable||map[r.out]||!Number.isInteger(k)||k<1||k>4096||r.cell&&k>meSlots()||k>upgradeRoom(r.out)||(uniqueBuilds.has(r.out)&&(have(r.out)||k>1))||!portable&&!hasTools(r))return false;
  const c=costs(r,k);
  if(portable){
@@ -118,8 +119,8 @@ function change(r,k,commit){
  if(!commit||!ok){S.inv=inv;S.chest=chest;S.tanks=oldTanks;S.me.fluid=oldFluid;return !!ok}
  for(let n of r.req)if(tools[n])wear(n,k);if(r.fire)S.heat+=(c.煤炭||0)*8-k;
  if(c['ME 接口']||c.分子装配器){mePortEnsure(S.me);mePortAutoInstall(S.me)}
- if(r.time){S.jobs.push({id:r.id,left:k,start:k,p:0,uid:++S.seq});record('投料 · '+r.out+' ×'+k*r.qty)}else{credit(r,k);record((r.label||'制作')+' · '+r.out+' +'+k*r.qty)}return true}
-function cancel(uid){if(!here())return false;let i=S.jobs.findIndex(j=>j.uid===uid);if(i<0||S.jobs[i].station)return false;let j=S.jobs[i],r=by[j.id],inv=S.inv,chest=S.chest;S.inv={...inv};S.chest={...chest};for(let [n,v] of Object.entries(r.cost))if(!receive(n,v*j.left)){S.inv=inv;S.chest=chest;return false}S.jobs.splice(i,1);if(r.fire)S.heat+=j.left;record('撤单 · 退回未完成的原料');return true}
+ if(r.time){S.jobs.push({id:r.id,left:k,start:k,p:0,uid:++S.seq});assign();record('投料 · '+r.out+' ×'+k*r.qty)}else{credit(r,k);if(jigs.has(r.out))assign();record((r.label||'制作')+' · '+r.out+' +'+k*r.qty)}return true}
+function cancel(uid){if(!here())return false;let i=S.jobs.findIndex(j=>j.uid===uid);if(i<0||S.jobs[i].station)return false;let j=S.jobs[i],r=by[j.id],inv=S.inv,chest=S.chest;S.inv={...inv};S.chest={...chest};for(let [n,v] of Object.entries(r.cost))if(!receive(n,v*j.left)){S.inv=inv;S.chest=chest;return false}S.jobs.splice(i,1);assign();if(r.fire)S.heat+=j.left;record('撤单 · 退回未完成的原料');return true}
 // 手动装液始终为一桶，不随所持容器数量或规格放大。
 function genMax(k){
  if(!here()||!Object.hasOwn(gens,k)||!have(k))return 0;

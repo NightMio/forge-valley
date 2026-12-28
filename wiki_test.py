@@ -17,13 +17,15 @@ with sync_playwright() as pw:
    for(let i=0;i<=full.max;i++){
     const g=materialGraph(r.out,7,i,opts);checks++;let l=graphLayout(g);
     if(g.depth!==i||l.lines.some(d=>/undefined|NaN/.test(d))||new Set(g.nodes.map(v=>v.n)).size!==g.nodes.length)throw Error('布局 '+r.out);
-    for(const v of g.nodes){if(v.need!==(v===g.nodes[0]?7:v.parents.reduce((s,e)=>s+e.amount,0)))throw Error('合计 '+v.n);
+    for(const v of g.nodes){if(v.need!==(v===g.nodes[0]?7:jigs.has(v.n)?Math.max(...v.parents.map(e=>e.amount)):v.parents.reduce((s,e)=>s+e.amount,0)))throw Error('合计 '+v.n);
      if(v.batches&&v.batches!==Math.ceil(v.need/v.r.qty))throw Error('取整 '+v.n);
-     if(v.children.some(e=>e.amount!==v.batches*v.r.cost[e.to.n]))throw Error('非材料 '+v.n);
+     if(v.children.some(e=>e.amount!==(e.reuse?v.r.reuse[e.to.n]:v.batches*v.r.cost[e.to.n])))throw Error('非材料 '+v.n);
     }
    }
   }
  }
+ const stamp=materialGraph('逻辑处理器',16000,99),die=stamp.nodes.find(v=>v.n==='陨石压印模具');
+ if(die.need!==1||die.parents.length!==2||stamp.nodes.filter(v=>v.reusable&&v.need===1).length!==3||stamp.nodes.find(v=>v.n==='陨石核心').need!==2)throw Error('千批共用母模');
  const shared=materialGraph('刷石机',1,99),chest=shared.nodes.find(v=>v.n==='木箱');if(chest.need!==2||chest.parents.length!==2||shared.leaves.find(v=>v.n==='原木').need!==8)throw Error('跨层木箱');
  const plate=materialGraph('钢板',3,1,{钢板:'钢板_1'});if(plate.nodes.length!==2||plate.leaves[0].need!==6||plate.nodes[0].extra!==1)throw Error('锻造');
  if(JSON.stringify(S)!==before)throw Error('影响生产');return checks+' 组图通过'}'''),flush=True)

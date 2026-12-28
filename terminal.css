@@ -207,3 +207,7 @@
 .mePreview .mePreviewList em.rust,.mePreview .desc.rust{color:#b44c27}
 
 .mePlanActs button.primary:disabled,.meForm button.primary:disabled{background:#e2e9e1;color:#7a8a81;border-color:#cdd8cf;box-shadow:none}
+
+.jigInfo{padding:9px 12px;border:1px solid #b9ced9;border-radius:9px;background:#f2f8fc;margin:10px 0;color:#244865;font-size:13px}
+.jigInfo small{display:block;margin:3px 0 6px}.jigInfo .jigItem{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:500;font-size:13px;padding:6px 0;background:none;width:100%;text-align:left;border-top:1px dashed #b9ced9;border-radius:0}
+.jigInfo strong{margin-left:auto}.jigInfo .jigItem:hover{background:#e1f0f9}

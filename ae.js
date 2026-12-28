@@ -10,9 +10,20 @@ function installAE(){
  add('充能赛特斯石英粉',8,{赛特斯石英:4,红石粉:4},'HV 搅拌机');
  machineStep('HV','福鲁伊克斯水晶',8,{充能赛特斯石英:2,石英晶体:2,红石粉:2,淡水:1},'HV 搅拌机',4,256,'浸润');
  add('石英光纤',16,{玻璃:4,赛特斯石英:2},e);add('ME 玻璃线缆',16,{石英光纤:8,福鲁伊克斯水晶:4},e);
- add('陨石压印模具',1,{陨石核心:2,钛板:1},e);device(p,{陨石压印模具:1,活塞:2,福鲁伊克斯水晶:2},e,'把陨石模具装入压印器，生产硅片及三种处理器。',false);
- const stamp=(n,c)=>machineStep('EV',n,16,c,p,3,512,'压印');stamp('压印硅片',{硅晶圆:2});
- for(const [n,b] of [['逻辑','金锭'],['运算','赛特斯石英'],['工程','钻石']]){stamp(n+'电路印板',{[b]:2});stamp(n+'处理器',{[n+'电路印板']:8,压印硅片:8,红石粉:4})}
+ // 任务书 34 [178] 的四种印模。以月球陨石母模和 EV 制模替代陨石箱抽取。
+ tooling('陨石压印模具',{陨石核心:2,钛板:1},e,'常驻基地的母模。制造压印器和四种压印模板时共用，不消耗。它不能代替成品模板。');
+ device(p,{活塞:2,福鲁伊克斯水晶:2},e,'压硅片或电路印板时，每个工位借用一张对应模板。组装处理器只用两种印件和红石粉，不借模板。',false).reuse={陨石压印模具:1};
+ const stamp=(n,c)=>machineStep('EV',n,16,c,p,3,512,'压印');
+ for(const [n,b] of [['硅','硅晶圆'],['逻辑','金锭'],['运算','赛特斯石英'],['工程','钻石']]){
+  const die=n+'压印模板',out=n==='硅'?'压印硅片':n+'电路印板';
+  tooling(die,{铁板:1,[b]:1},e,`常驻基地，压制${out}时每个工位占用一张，不消耗。多造可并行；不是用于编码的空白样板。`).reuse={陨石压印模具:1};
+  stamp(out,{[b]:2}).reuse={[die]:1};
+  partNotes[out]=`每批用 2 份${b}压出 16 件，${die}用后保留。${n==='硅'?'三种处理器都用这种硅片。':'与压印硅片、红石粉组合成'+n+'处理器。'}`;
+  if(n!=='硅'){
+   stamp(n+'处理器',{[out]:8,压印硅片:8,红石粉:4});
+   partNotes[n+'处理器']=`在压印器中将${out}和压印硅片用红石粉组合。印件会消耗，组合这一步不需要模板。`
+  }
+ }
  add('照明面板',8,{玻璃:4,萤石粉:2,红石粉:2},e);add('形成核心',8,{赛特斯石英:2,逻辑处理器:2},e);add('破坏核心',8,{石英晶体:2,逻辑处理器:2},e);
  sectionTab('AE · 存储');
  device('能量接收器',{'ME 玻璃线缆':2,福鲁伊克斯水晶:4,铝电缆:2},e,'接入 EV 后提供 65,536 EU 调度缓冲。每次自动投料另付 32 EU。');
@@ -51,5 +62,5 @@ function installAE(){
 installAE();
 const meAccess=()=>here()||!!(have('无线终端')&&(terrestrial(S.place)||have('量子网络桥')));
 const meWater=()=>Object.values(S.me.fluid).reduce((a,b)=>a+b,0);
-function meEligible(n){return !!book[n]&&!map[n]&&!installed(n)}
+function meEligible(n){return !!book[n]&&!map[n]&&(!installed(n)||jigs.has(n))}
 function meRecipe(n){return by[S.me.patterns[n]]||best(n)}

@@ -6,40 +6,45 @@ const meActive=()=>S.jobs.filter(j=>j.ae).length;
 const meFee=()=>have('ME 合成卡')?16:32;
 const meStock=n=>liquids.includes(n)?S.me.fluid[n]||0:here()||installed(n)?have(n):stored(n);
 function meLocked(n,except){let v=0;for(const t of S.me.orders)if(t!==except)v+=t.held?.[n]||0;return v}
-function meFree(n,t){return Math.max(0,meStock(n)-meLocked(n,t))}
+function meFree(n,t){return jigs.has(n)?reuseFree(n):Math.max(0,meStock(n)-meLocked(n,t))}
 const meFluidLabel=n=>liquids.includes(n)?fluidName(n)+'（千升）':n;
 const meAutoMine=n=>S.me.ore==='跟单'&&have('自动调度台')&&have('矿石钻机')&&mineable(n);
 const meAutoSupply=n=>!!(meAutoMine(n)||n==='水桶'&&S.me.pump&&have('无限水')&&have('ME 流体接口')||S.me.import&&have('ME 输入总线')&&Object.keys(gens).some(k=>have(k)&&gens[k].out===n));
 function meBatchLimit(id){const s=S.me.samples?.find(a=>a.id===id);return s?.t==='大型分子装配器'?256:have('ME 加速卡')?64:16}
 // 先拓扑排序再汇总共享需求，库存只分配一次；根节点是新增数量，不减成品库存。
 function mePreview(n,q){
- const m=S.me,route={},order=[],visiting=new Set(),need={[n]:q},steps=[],materials=[];
- const failed=error=>({bytes:0,seconds:0,steps:[],materials:[],error});
+ const m=S.me,route={},order=[],visiting=new Set(),need={[n]:q},steps=[],materials=[],reusable=[];
+ const failed=error=>({bytes:0,seconds:0,steps:[],materials:[],reusable:[],error});
  if(!Number.isSafeInteger(q)||q<1||q>1e7)return failed('数量应在 1 到 1000 万之间');
  if(!m.patterns[n])return failed('尚未编码 '+n);
  let cycle='';
  function visit(x){if(visiting.has(x)){cycle=x;return}if(Object.hasOwn(route,x))return;
   const r=by[m.patterns[x]];route[x]=r;visiting.add(x);
-  if(r){for(const y in r.cost)visit(y);if(r.fire)visit('煤炭')}
+  if(r){for(const y in r.cost)visit(y);for(const y in r.reuse)visit(y);if(r.fire)visit('煤炭')}
   visiting.delete(x);order.push(x)
  }
  visit(n);if(cycle)return failed('配方循环：'+cycle+'，请切换工艺');
  let bytes=0,seconds=0,heat=S.heat;
  for(const x of order.reverse()){
   if(!need[x])continue;
-  const root=x===n,r=route[x],stock=root?0:meFree(x),use=Math.min(stock,need[x]),lack=need[x]-use,k=r?Math.ceil(lack/r.qty):0;
+  // 在用不等于缺货。缺少工装且有已安装样板才安排一次制模，否则等待玩家补齐。
+  const root=x===n,jig=!root&&jigs.has(x),stock=root?0:jig?have(x):meFree(x);
+  const r=jig&&!m.samples.some(s=>s.id===route[x]?.id)?null:route[x];
+  const use=Math.min(stock,need[x]),lack=need[x]-use,k=r?Math.ceil(lack/r.qty):0;
   if(!Number.isSafeInteger(need[x])||need[x]>=1e12)return failed('计划过大，请减少数量');
-  if(!root){const miss=r?0:lack;materials.push({n:x,need:need[x],stock,make:r?k*r.qty:0,miss,auto:!!miss&&meAutoSupply(x)});
+  if(jig){reusable.push({n:x,need:need[x],stock,free:reuseFree(x),make:k});bytes+=8+need[x]}
+  else if(!root){const miss=r?0:lack;materials.push({n:x,need:need[x],stock,make:r?k*r.qty:0,miss,auto:!!miss&&meAutoSupply(x)});
    bytes+=8+need[x];if(use||miss)bytes+=8+use+miss
   }
   if(!k)continue;
   if(!m.samples?.some(s=>s.id===r.id))return failed('请先在接口中安装 '+x+' 的样板');
   const cost=costs(r,k,heat);if(r.fire)heat+=(cost.煤炭||0)*8-k;
   for(const y in cost)need[y]=(need[y]||0)+cost[y];
+  for(const y in r.reuse)need[y]=Math.max(need[y]||0,r.reuse[y]);
   bytes+=8+(root?q:k*r.qty);seconds+=r.time?k*r.time:Math.ceil(k/meBatchLimit(r.id));
-  steps.push({id:r.id,k,left:k})
+  steps.push({id:r.id,k,left:k,...(jig?{until:need[x]}:{})})
  }
- return {bytes,seconds,steps:steps.reverse(),materials,error:''}
+ return {bytes,seconds,steps:steps.reverse(),materials,reusable,error:''}
 }
 function meMax(n,q){let lo=0,hi=Math.min(1e7,Math.floor(q)),free=meMemory()-meUsed();while(lo<hi){const v=Math.ceil((lo+hi)/2),p=mePreview(n,v);if(!p.error&&p.bytes<=free)lo=v;else hi=v-1}return lo}
 // 预约留在原仓位，取消只解锁；投料时才真实扣除。中间产物出料即归其订单。
@@ -64,6 +69,7 @@ function meRequest(n,q,keep=false,low=q){
 function mePriority(uid){const t=S.me.orders.find(x=>x.uid===+uid);if(!meAccess()||!t)return '订单不可用';if(!have('ME 控制器'))return '需要 ME 控制器';t.urgent=!t.urgent;return t.urgent?'已置顶':'恢复普通优先级'}
 function meCancel(uid){if(!meAccess())return '需要远程访问权限';const i=S.me.orders.findIndex(x=>x.uid===+uid);if(i<0)return '订单已结束';S.me.orders.splice(i,1);for(const j of S.jobs)if(j.ae===+uid)delete j.ae;return '已释放预约，已投料的工序仍将出料'}
 function mePut(n,q){
+ if(jigs.has(n)){put(n,q);assign();return true}
  if(liquids.includes(n)){if(meWater()+q>meCap(true))return false;S.me.fluid[n]=(S.me.fluid[n]||0)+q;return true}
  if(installed(n))return false;
  const store=Math.min(q,Math.floor(capacity().free/unit(n)));if(q-store>(here()?room(n):0))return false;
@@ -73,7 +79,7 @@ function meTake(n,q){if(liquids.includes(n)){S.me.fluid[n]-=q;return}if(here())t
 function meProduced(uid,r,q){
  const t=S.me.orders.find(a=>a.uid===uid);if(!t)return;
  if(t.n===r.out){t.done+=q;const f=S.me.finished;f[t.n]=(f[t.n]||0)+q}
- else{t.want[r.out]=(t.want[r.out]||0)+q;t.held[r.out]=(t.held[r.out]||0)+q}
+ else if(!jigs.has(r.out)){t.want[r.out]=(t.want[r.out]||0)+q;t.held[r.out]=(t.held[r.out]||0)+q}
 }
 function meFinish(t){
  if(!t.plan||t.plan.steps.some(s=>s.left)||S.jobs.some(j=>j.ae===t.uid&&j.left))return;
@@ -84,6 +90,7 @@ function meFinish(t){
 function meDispatch(t,s,busy,limit){
  const r=by[s.id],sample=S.me.samples.find(a=>a.id===s.id);if(!sample)return '等待安装样板 · '+r.out;
  const missing=r.req.find(n=>!have(n));if(missing)return '缺设备 · '+missing;
+ const waiting=reuseWait(r);if(waiting)return waiting;
  const machine=sample.t,slots=meMachines(s.id).filter(i=>!busy.has(machine+'#'+i)&&(!r.time||meMachineReady(r,i)));
  const slot=slots[0];if(!slot)return '等待空闲 · '+machine;
  let k=Math.min(s.left,r.time?Math.min(64,Math.ceil(s.left/Math.min(limit,slots.length))):meBatchLimit(s.id));
@@ -101,7 +108,7 @@ function meDispatch(t,s,busy,limit){
   credit(r,k);meProduced(t.uid,r,r.qty*k)
  }else{
   for(const [n,v] of Object.entries(c))meTake(n,v);
-  S.jobs.push({id:r.id,uid:++S.seq,ae:t.uid,station:slot,left:k,start:k,p:0,slots:[]});if(r.fire)S.heat+=(c.煤炭||0)*8-k
+  S.jobs.push({id:r.id,uid:++S.seq,ae:t.uid,station:slot,left:k,start:k,p:0,slots:[]});assign();if(r.fire)S.heat+=(c.煤炭||0)*8-k
  }
  for(const [n,v] of Object.entries(c)){t.want[n]=Math.max(0,(t.want[n]||0)-v);t.held[n]=Math.max(0,(t.held[n]||0)-v)}
  for(const x of r.req)if(tools[x])wear(x,k,!here());
@@ -137,6 +144,11 @@ function meCycle(){
    if(meFree(n,t)<v)why||='缺 '+meFluidLabel(n)+' ×'+(v-meFree(n,t))
   }
   for(const s of t.plan.steps){if(!s.left||limit<=0)continue;
+   // 其他订单或玩家已补齐时跳过制模，释放这一步预留的原料。直接下单增制不跳过。
+   const r=by[s.id];if(s.until&&have(r.out)>=s.until){
+    for(const [n,v] of Object.entries(r.cost)){t.want[n]=Math.max(0,(t.want[n]||0)-v*s.left);t.held[n]=Math.min(t.held[n]||0,t.want[n])}
+    s.left=0;continue
+   }
    do{const err=meDispatch(t,s,busy,limit);if(err){why||=err;break}sent=used=true;limit--}while(limit&&s.left)
   }
   const job=S.jobs.find(j=>j.ae===t.uid);
@@ -154,6 +166,14 @@ function meRename(t){
  if(t.me?.orders)for(const o of t.me.orders)o.n=rename(o.n)
 }
 function meRead(t,ok,whole){
+ // 老压印器自带整套印模。一次拆出到基地，不占随身或箱位，不增加历史产量。
+ if(t.jigRev==null){
+  const presses=have('压印器');
+  if(t.chest)delete t.chest.陨石压印模具;
+  if(presses)for(const n of ['陨石压印模具','硅压印模板','逻辑压印模板','运算压印模板','工程压印模板'])put(n,presses);
+  t.jigRev=1
+ }
+ ok(t.jigRev===1);
  const legacy=!t.me?.schema,m=t.me={...meEmpty(),...t.me};
  ok(['run','import','pump','fuel'].every(k=>typeof m[k]==='boolean')&&whole(m.issued)&&Number.isFinite(m.clock)&&m.clock>=0&&m.clock<=1);
  ok(!Array.isArray(m.fluid)&&Object.entries(m.fluid).every(([n,q])=>liquids.includes(n)&&whole(q))&&meWater()<=meCap(true)&&meSlots()>=0);
@@ -170,7 +190,8 @@ function meRead(t,ok,whole){
   if(o.plan){const p=o.plan;ok(whole(p.bytes)&&p.bytes>0&&Number.isFinite(p.seconds)&&p.seconds>=0&&Array.isArray(p.steps)&&p.steps.length&&by[p.steps.at(-1).id]?.out===o.n&&p.steps.every(s=>by[s.id]&&meEligible(by[s.id].out)&&whole(s.k)&&whole(s.left)&&s.left<=s.k)&&validCounts(o.want)&&validCounts(o.held))}
  }
  for(const j of t.jobs)if(j.station!==undefined)ok(whole(j.station)&&j.station>0&&j.station<=have(by[j.id].req[0])&&(!j.ae||ids.has(j.ae)));
- ok(meUsed()<=meMemory())
+ for(const j of t.jobs){const r=by[j.id];for(const n in r.reuse)ok(have(n)>=r.reuse[n])}
+ ok(meUsed()<=meMemory());assign()
 }
 function meLessonList(){const m=S.me,f=m.finished;return [
  ['第一颗福鲁伊克斯水晶',hist('福鲁伊克斯水晶')],['接入 ME 终端',have('ME 终端')],['安装存储单元',meDrives()>meSlots()],['编码第一张样板',meWritten()],['建成合成 CPU',meMemory()],

@@ -1,4 +1,5 @@
-// 只沿配方的消耗项走。设备、工具、解锁条件、额外燃料都不是合成材料。
+// 实耗逐批相加；常驻工装取各分支最大值，按串行最低配置拆一次制模成本。
+function graphInputs(r){return Object.keys(r.cost).concat(Object.keys(r.reuse||{}))}
 function materialGraph(root,amount,depth,choices={}){
  const all=new Map(),queue=[root];let max=0;
  all.set(root,{n:root,d:0});
@@ -6,7 +7,7 @@ function materialGraph(root,amount,depth,choices={}){
  for(const n of queue){
   const v=all.get(n),pick=by[choices[n]],r=v.r=pick?.out===n?pick:best(n);
   if(map[n])continue;
-  for(const key of Object.keys(r.cost)){
+  for(const key of graphInputs(r)){
    max=Math.max(max,v.d+1);
    if(!all.has(key)){all.set(key,{n:key,d:v.d+1});queue.push(key)}
   }
@@ -14,8 +15,9 @@ function materialGraph(root,amount,depth,choices={}){
  depth=Math.max(0,Math.min(depth,max));
  const nodes=[...all.values()].filter(v=>v.d<=depth),edges=[];
  for(const v of nodes)Object.assign(v,{need:v.n===root?amount:0,parents:[],children:[],rank:0,batches:0,extra:0});
- for(const v of nodes)if(v.d<depth&&!map[v.n])for(const [key,q] of Object.entries(v.r.cost)){
-  const w=all.get(key),e={from:v,to:w,q};edges.push(e);v.children.push(e);w.parents.push(e)
+ for(const v of nodes)if(v.d<depth&&!map[v.n])for(const key of graphInputs(v.r)){
+  const w=all.get(key),reuse=!!v.r.reuse?.[key],q=reuse?v.r.reuse[key]:v.r.cost[key];
+  const e={from:v,to:w,q,reuse};edges.push(e);v.children.push(e);w.parents.push(e)
  }
  // 按拓扑顺序传递用量，而非按发现顺序。不同深度的引用全部到齐后才向上取整。
  const ready=[nodes[0]],left=new Map(nodes.map(v=>[v,v.parents.length]));
@@ -23,12 +25,14 @@ function materialGraph(root,amount,depth,choices={}){
   if(!v.children.length)continue;
   v.batches=Math.ceil(v.need/v.r.qty);v.extra=v.batches*v.r.qty-v.need;
   for(const e of v.children){
-   const w=e.to;w.need+=(e.amount=e.q*v.batches);w.rank=Math.max(w.rank,v.rank+1);
+   const w=e.to;e.amount=e.reuse?e.q:e.q*v.batches;
+   if(e.reuse){w.reusable=true;w.need=Math.max(w.need,e.amount)}else w.need+=e.amount;
+   w.rank=Math.max(w.rank,v.rank+1);
    left.set(w,left.get(w)-1);if(!left.get(w))ready.push(w)
   }
  }
  if(ready.length!==nodes.length)throw Error('工艺存在循环依赖');
- return {root,nodes,edges,depth,max,leaves:nodes.filter(v=>!v.children.length)}
+ return {root,nodes,edges,depth,max,leaves:nodes.filter(v=>!v.children.length&&(map[v.n]||graphInputs(v.r).length))}
 }
 // 跨列连线走独立的虚拟行，避免长边穿过其他物品。往返按相邻列的重心排序。
 function graphLayout(g){
