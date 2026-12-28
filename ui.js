@@ -1,6 +1,9 @@
 let tab=0,goal=-1,sel='原木_0',count=1,cat=0,query='',stockTab=0,trail=[],lastTime=performance.now(),toastTimer,openDlg='',lastRoute='',step=null;
-const VERSION='0.2.6';
-const UPDATES=[{v:VERSION,date:'2026-12-28',title:'机器自动分工',items:[
+const VERSION='0.2.7';
+const UPDATES=[{v:VERSION,date:'2026-12-29',title:'刷新不打断操作',items:[
+ '修复工厂出料时「建议下一步」、备料单和锅炉房偶尔点不动的问题。按住时生产继续，松开时按原操作检查材料。',
+ '配方册、库存、背包整理和 AE 网络原位刷新，保留滚动位置和正在输入的内容。储罐被自动用完后，原按钮不会误倒下一罐。']},
+{v:'0.2.6',date:'2026-12-28',title:'机器自动分工',items:[
  '同类机器按配方分配。两台熔炉烧铁时投入铜矿，立刻改成一台烧铁、一台烧铜，不等本炉结束。',
  '让出的批次保留进度，空出工位自动续做。机器不够时按出料轮换，同配方拆单不会多占份额。',
  '生产队列显示已保留的进度。旧工单直接接续，ME 接口、工装数量和高炉等级限制不变。']},
@@ -68,7 +71,78 @@ function logLines(){
 function logHTML(list){return list.map(x=>`<div>${x.t}${x.n>1?' <em>×'+x.n+'</em>':''}</div>`).join('')}
 const fmt=x=>Math.floor(x+.00001).toLocaleString('en-US'),tm=s=>s>=3600?`${Math.floor(s/3600)} 时 ${Math.floor(s/60)%60} 分`:s>=60?`${Math.floor(s/60)} 分 ${Math.floor(s%60)} 秒`:`${Math.ceil(s*10)/10} 秒`,button=(a,name,c='',data='',disabled=false)=>`<button class="${c}" data-a="${a}" data-v="${data}" ${disabled?'disabled':''}>${name}</button>`,tag=(s,c='')=>`<span class="tag ${c}">${s}</span>`;
 function flash(t){$('toast').textContent=t;$('toast').className='toast show';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').className='toast',1800)}
-function set(id,html){if($(id).innerHTML!==html)$(id).innerHTML=html}
+// 只比较上一次生成的源码。浏览器序列化会改写空格、引号和布尔属性，
+// 用 innerHTML 和模板比较会让内容未变的按钮也在每次结算时被拆掉。
+const lastMarkup=new WeakMap();
+function liveKey(el){
+ if(el.nodeType!==1)return '';
+ if(el.id)return '#'+el.id;
+ const d=el.dataset;
+ if(d.tank!=null)return 'tank:'+d.tank;
+ if(d.row!=null)return 'row:'+d.row;
+ if(el.tagName==='BUTTON')return [d.a,d.me,d.inv,d.book,d.tree,d.v,d.cut].join('|');
+ return d.facility||d.plan||''
+}
+// 同一视图就地更新；有业务标识的行按物品或订单匹配，不能把旧按钮改作另一项操作。
+function syncChildren(host,source){
+ let cursor=host.firstChild,byKey;
+ for(const next of [...source.childNodes]){
+  const key=liveKey(next);
+  let old=cursor;
+  if(!old||old.nodeName!==next.nodeName||liveKey(old)!==key){
+   old=null;
+   if(key&&cursor){
+    if(!byKey){
+     byKey=new Map();
+     for(let el=cursor;el;el=el.nextSibling){const k=liveKey(el);if(k&&!byKey.has(k))byKey.set(k,el)}
+    }
+    const hit=byKey.get(key);
+    if(hit?.nodeName===next.nodeName)old=hit
+   }
+   if(!old){host.insertBefore(next,cursor);continue}
+   if(host.moveBefore&&host.isConnected)host.moveBefore(old,cursor);else host.insertBefore(old,cursor)
+  }
+  byKey?.delete(key);
+  cursor=old.nextSibling;
+  if(old.isEqualNode(next))continue;
+  if(old.nodeType!==1){old.nodeValue=next.nodeValue;continue}
+  lastMarkup.delete(old);
+  for(const a of [...old.attributes])if(!next.hasAttribute(a.name))old.removeAttribute(a.name);
+  for(const a of next.attributes)if(old.getAttribute(a.name)!==a.value)old.setAttribute(a.name,a.value);
+  syncChildren(old,next)
+ }
+ while(cursor){const after=cursor.nextSibling;cursor.remove();cursor=after}
+}
+function liveHTML(el,html){
+ if(lastMarkup.get(el)===html)return;
+ if(!el.firstChild)el.innerHTML=html;
+ else{
+  const tpl=document.createElement('template');tpl.innerHTML=html;
+  syncChildren(el,tpl.content)
+ }
+ lastMarkup.set(el,html)
+}
+function set(id,html){liveHTML($(id),html)}
+
+// 结算可能让整个建议换成另一条，或让按数量排序的行移位。等原生点击结束
+// 再提交这段时间合并的视图变化；不模拟点击，也不暂停生产、采集和存档。
+const heldPointers=new Set();
+let holdingSpace=false,releaseUntil=0,viewPending=false;
+function clearPress(){heldPointers.clear();holdingSpace=false;releaseUntil=0}
+window.addEventListener('pointerdown',e=>{
+ if(e.target.closest?.('button')&&!e.target.closest('#wiki'))heldPointers.add(e.pointerId)
+},true);
+window.addEventListener('pointerup',e=>{
+ if(heldPointers.delete(e.pointerId))releaseUntil=performance.now()+(e.pointerType==='touch'?400:50)
+},true);
+window.addEventListener('pointercancel',e=>heldPointers.delete(e.pointerId),true);
+// 鼠标在窗口外松开时，浏览器可能只送回一次无按键的移动。
+window.addEventListener('pointermove',e=>{if(!e.buttons)heldPointers.delete(e.pointerId)},true);
+for(const name of ['click','auxclick'])window.addEventListener(name,()=>{releaseUntil=0},true);
+window.addEventListener('keydown',e=>{if(e.key===' '&&e.target.closest?.('button'))holdingSpace=true},true);
+window.addEventListener('keyup',e=>{if(e.key===' ')holdingSpace=false},true);
+window.addEventListener('blur',clearPress);
+document.addEventListener('visibilitychange',clearPress);
 function source(r){return r.source?tag('配料 · '+r.source):tag('试玩简化','test')}
 function tier(){return have('IV 蒸汽涡轮')?'强导压 · IV 8,192 V':have('EV 蒸汽涡轮')?'超高压 · EV 2,048 V':have('HV 蒸汽涡轮')?'高压 · HV 512 V':have('MV 蒸汽涡轮')?'中压 · MV 128 V':have('LV 蒸汽涡轮')?'低压 · LV 32 V':have('小型燃煤锅炉')?'蒸汽时代':'石器时代'}
 function setTarget(i){goal=i;S.tracking=i>=goals.length?sides[i-goals.length][0]:'';persist();tab=0;trail=[];render()}
@@ -77,7 +151,7 @@ function supply(){return !have('小型燃煤锅炉')?null:!have('煤炭')?['find
 function lack(){return S.jobs.some(j=>by[j.id].rate>0||by[j.id].rate<0&&S.eu<.01)&&S.reserve<.01&&S.steam<.01}
 function meters(){locationView();let machines=new Set(Object.values(by).filter(r=>r.time).map(r=>r.req[0]));machines.add('小型燃煤锅炉');for(let n of ['LV 蒸汽涡轮','MV 蒸汽涡轮','HV 蒸汽涡轮','EV 蒸汽涡轮','IV 蒸汽涡轮','高压蒸汽锅炉','大型钢锅炉'])machines.add(n);set('meters',`<div class="row"><span class="light"></span><strong>${tier()}</strong></div><div class="grow"></div><div>蒸汽　<span class="num">${fmt(S.steam)}</span> <small>L</small></div><div>累计发电　<span class="num">${fmt(S.total)}</span> <small>EU</small></div><div>设备　<span class="num">${[...machines].reduce((a,n)=>a+have(n),0)}</span> <small>台</small></div>`+button('power',have('小型燃煤锅炉')?`锅炉房 · ${fmt(S.reserve/boiler().yield)} 煤当量`:'锅炉房 ›'))}
 function sidebar(){let m=milestone(),g=goal<0?m:goal,passed=goals.filter(done).length;
- let key=[m,g,passed,S.claimed.length,...goals.map(done),...sides.map(done)].join();if(lastRoute!==key){lastRoute=key;set('routebox',`<div class="head"><div class="between"><h2>工业路线</h2><em>${passed} / ${goals.length}</em></div><div class="bar smallgap"><i style="width:${passed/goals.length*100}%"></i></div><div class="between smallgap"><select class="jump" id="jump" aria-label="跳转章节"><option value="">跳转章节</option>${Object.entries(sections).map(([i,t])=>`<option value="${i}">${t}</option>`).join('')}</select>${button('branches',`支线 ${sides.filter(done).length}/${sides.length}`,'line mini')}</div></div><div class="route" id="rlist">${goals.map((a,i)=>`${sections[i]?'<div class="section">'+sections[i]+'</div>':''}`+button('target',`<span class="key">${done(a)?'✓':String(i+1).padStart(2,'0')}</span>${icon(a[0],24)}<span>${i===13?'电力轧线':i===15?'电力卷板':a[0]}</span>`,i===(g>=goals.length?m:g)?'active':done(a)?'checked':'later',i)).join('')}</div>`);let a=$('rlist').querySelector('.active');if(a){let z=$('rlist'),offset=a.getBoundingClientRect(),box=z.getBoundingClientRect();z.scrollTop+=offset.top-box.top-z.clientHeight*.35;z.scrollLeft+=offset.left-box.left-12}}
+ let key=[m,g,passed,S.claimed.length,...goals.map(done),...sides.map(done)].join();if(lastRoute!==key){const locate=!lastRoute||$('rlist')?.querySelector('.active')?.dataset.v!==String(g>=goals.length?m:g);lastRoute=key;set('routebox',`<div class="head"><div class="between"><h2>工业路线</h2><em>${passed} / ${goals.length}</em></div><div class="bar smallgap"><i style="width:${passed/goals.length*100}%"></i></div><div class="between smallgap"><select class="jump" id="jump" aria-label="跳转章节"><option value="">跳转章节</option>${Object.entries(sections).map(([i,t])=>`<option value="${i}">${t}</option>`).join('')}</select>${button('branches',`支线 ${sides.filter(done).length}/${sides.length}`,'line mini')}</div></div><div class="route" id="rlist">${goals.map((a,i)=>`${sections[i]?'<div class="section">'+sections[i]+'</div>':''}`+button('target',`<span class="key">${done(a)?'✓':String(i+1).padStart(2,'0')}</span>${icon(a[0],24)}<span>${i===13?'电力轧线':i===15?'电力卷板':a[0]}</span>`,i===(g>=goals.length?m:g)?'active':done(a)?'checked':'later',i)).join('')}</div>`);let a=$('rlist').querySelector('.active');if(locate&&a){let z=$('rlist'),offset=a.getBoundingClientRect(),box=z.getBoundingClientRect();z.scrollTop+=offset.top-box.top-z.clientHeight*.35;z.scrollLeft+=offset.left-box.left-12}}
  set('logs',logHTML(logLines().slice(0,4))||'等待第一批原料入库。');
  stockView()}
 function mat(n,v,tool=false,carry=false){let cur=carry?bag(n):available(n),ok=cur>=v;return button('item',`${icon(n,tool?19:29)}<span class="grow">${n}</span><span class="num ${ok?'ok':'rust'}">${tool?(ok?'✓':'未建'):fmt(cur)+' / '+fmt(v)}</span>`,(tool?'tool':'mat')+(ok?' okbg':''),n)}
@@ -104,7 +178,7 @@ function guide(r,k,carry=false){let p=plan(r,k),f=nextStep(p),raw=p.steps.filter
  else if(need){title=n+' · 还缺 '+v;line='前往 '+map[n]+'，每次采集独立结算。';btn=button('find','选择地点 ›','gold',n)}
  else if(next){title=n+' ×'+v*next.qty;line=[...Object.entries(costs(next,v)).map(([x,q])=>x+' ×'+q),...Object.keys(next.reuse||{}).map(x=>x+'（不消耗）'),...next.req.slice(0,1)].join(' · ');btn=button('do',verb(next)+' ×'+v+(next.qty>1?' 批':''),'gold',next.id+'@'+v)}
  else{title=S.jobs.length?'等待出料':'检查空间或配方';line=p.waiting.join('、')||'检查背包、工具耐久与已安装设施。';btn=button('manage','整理背包','link')}
- return `<div class="guide"><div class="between"><small>建议下一步　/　手动操作</small>${button('list','展开备料单 ›','link')}</div><div class="action"><div class="flex">${icon(n||r.out,37)}<h2>${title}</h2></div>${btn}</div><div class="line2">${line}</div></div>`+(raw.length?`<div class="row wrap smallgap"><small>还缺原料</small>${raw.slice(0,5).map(o=>button('item',o.r.out+' '+o.k,'crumb',o.r.out)).join('')}${raw.length>5?button('list','更多 ›','crumb'):''}</div>`:'')}
+ return `<div class="guide"><div class="between"><small>建议下一步　/　手动操作</small>${button('list','展开备料单 ›','link',r.id+'@'+k)}</div><div class="action"><div class="flex">${icon(n||r.out,37)}<h2>${title}</h2></div>${btn}</div><div class="line2">${line}</div></div>`+(raw.length?`<div class="row wrap smallgap"><small>还缺原料</small>${raw.slice(0,5).map(o=>button('item',o.r.out+' '+o.k,'crumb',o.r.out)).join('')}${raw.length>5?button('list','更多 ›','crumb',r.id+'@'+k):''}</div>`:'')}
 let questChapter='';
 function chapterPicker(){return `<div class="row wrap gap"><select style="max-width:100%" id="branchChapter" aria-label="支线章节"><option value="">全部 29 章 · 按电压</option>${Object.entries(questIndex).map(([id,c])=>{const list=sides.filter(g=>g.chapter===id);return `<option value="${id}" ${questChapter===id?'selected':''}>${id} ${c.name} · ${list.filter(done).length}/${list.length}</option>`}).join('')}</select></div><small>按 2.9.3 支线主题改编，同类变体合并验收，非原任务逐条复刻。选章查看对应索引。</small>`}
 document.addEventListener('change',e=>{if(e.target.id==='branchChapter'){questChapter=e.target.value;refreshPanel('branch')}});
@@ -149,16 +223,24 @@ function updateGens(){
   let b=el.querySelector('.bar i');b.style.width=100*q/cap+'%';b.style.background=q>=cap?'#ba5a32':'#268578';
   el.querySelector('[data-a=gen],[data-a=genOne]').disabled=!genMax(k)
  }
- for(const el of document.querySelectorAll('[data-bin]')){const html=storedOutput(el.dataset.bin);if(el._stock!==html){el.innerHTML=html;el._stock=html}}
+ for(const el of document.querySelectorAll('[data-bin]'))liveHTML(el,storedOutput(el.dataset.bin))
 }
 function factory(){return `<div class="between wrap"><h2>我的工厂</h2>${button('tab','AE 网络','primary mini',6)}${have('搬运车')?button('haul','一键搬运','primary mini','',!here()):''}${button('power','锅炉房 ›','line mini')}</div><p class="desc">同类设施合计产速和自带容量，每 0.02 秒统一出料。满仓暂停，离线有效。点「扩容」接入抽屉、箱子或储罐。</p>${sortBar('fab','搜索设施、设备或产物')}<div id="fabResults">${factoryRows()}</div>`}
 function factoryRows(){const p=preference('fab'),matches=n=>[n,gens[n]?.out||'',...outputs(n)].some(x=>x.toLowerCase().includes(p.q)),sort=ns=>{const id='machine';preference(id).sort=p.sort;return panelSort(id,ns.filter(matches))},list=sort([...fixtures].filter(n=>have(n)&&!gens[n]));return `${sort(Object.keys(gens).sort((a,b)=>have(b)-have(a))).map(k=>genCard(k)).join('')}<h3 class="gap">加工与设备</h3><p class="desc">同类机器可并行处理工单。点击下方产物手动投料。</p>${list.map(n=>`<div class="miniline"><div class="between"><div class="row">${icon(n,32)}<b>${n} ×${have(n)}</b></div>${button('item',alreadyBuilt(n)?'已建成 · 查看':retrofit[n]?'改装下一座':tools[n]?'再做一件':'再造一台','mini line',n)}</div><div class="flex wrap smallgap">${plans[n]?`<button class="tool" data-book="${n}">结构蓝图</button>`:''}${n==='电力高炉'?button('item','中压改装 ×'+have('坎塔尔线圈组'),'tool','坎塔尔线圈组')+button('item','高压改装 ×'+have('高压炉改装'),'tool','高压炉改装')+furnaceSteps.slice(3).map(x=>button('item',x+' ×'+have(x),'tool',x)).join(''):''}${fitTypes(n).length?storageButton(n):''}<span class="row wrap" data-bin="${n}">${storedOutput(n)}</span>${Object.values(by).filter(a=>a.time&&a.req[0]===n).map(a=>button('recipe',a.out+' ×'+a.qty,'tool',a.id)).join('')}${n==='小型燃煤锅炉'?button('power','手动装煤加水','tool'):n.endsWith(' 蒸汽涡轮')?tag('按需供电 · '+grids[n.slice(0,2)]+' V'):''}</div></div>`).join('')||'<div class="empty">从第一把燧石镐开始吧。</div>'}`}
-function center(){document.body.classList.toggle('duel-mode',dragonLock());if(dragonLock()){if(!$('hp'))$('center').innerHTML=dragonView();return}set('tabs',['当前目标','野外采集','配方册','我的工厂'].map((n,i)=>button('tab',n,(tab===4?2:tab)===i?'sel':'',i)).join('')+(have('ME 终端')?button('tab','AE 网络',tab===6?'sel':'',6):''));$('center').innerHTML=[target,world,catalog,factory,detail,branchList,terminal][tab]();if(tab===2)$('search').value=query}
+function center(live=false){
+ const panel=$('center');document.body.classList.toggle('duel-mode',dragonLock());
+ if(dragonLock()){if(!$('hp')){lastMarkup.delete(panel);panel.innerHTML=dragonView()}return}
+ set('tabs',['当前目标','野外采集','配方册','我的工厂'].map((n,i)=>button('tab',n,(tab===4?2:tab)===i?'sel':'',i)).join('')+(have('ME 终端')?button('tab','AE 网络',tab===6?'sel':'',6):''));
+ const html=[target,world,catalog,factory,detail,branchList,terminal][tab]();
+ if(live)liveHTML(panel,html);
+ else{panel.innerHTML=html;lastMarkup.set(panel,html)}
+ if(tab===2)$('search').value=query
+}
 function render(){meters();sidebar();jobs();scene();center();timer()}
 function dialog(title,html,id=''){openDlg=id;$('modal').innerHTML=`<div class="head between"><h2>${title}</h2>${button('close','关闭 ×','line')}</div><div class="pad">${html}</div>`;if(!$('modal').open)$('modal').showModal()}
 function power(){let b=have('小型燃煤锅炉'),q=Math.min(32,have('煤炭'));dialog('锅炉房 · 手动补给',`<div class="row">${icon('小型燃煤锅炉',54)}<div><h2>燃煤锅炉 ×${b}</h2><small>总产汽 ${fmt(boiler().rate)} L/s · 储汽上限 ${fmt(boiler().cap)} L</small></div></div><p class="gap" id="livepower"></p><div class="grid gap">${Object.entries(grids).map(([t,v])=>button('item',`${t} · ${v} V ×${have(turbine(t))} 台`,'mat',turbine(t))).join('')}${button('item',have('高压蒸汽锅炉')?'大型钢锅炉':'高压蒸汽锅炉','mat',have('高压蒸汽锅炉')?'大型钢锅炉':'高压蒸汽锅炉')}</div><p class="note gap">各档独立供电，共用蒸汽。每升蒸汽可发 ${have('循环冷却塔')?0.5:0.425} EU。${have('蓄电柜')?'蓄电柜优先释放余电。':''}</p><div class="grid gap">${mat('煤炭',32)}${mat('水桶',1)}</div><div class="row gap wrap">${button('find','寻找煤炭','line','煤炭')}${button('find','寻找水源','line','水桶')}${button('fuel',`装炉 · ${q} 煤 + 1 水`,'primary','',!here()||!b||!q||!(springReady()||available('水桶')))}</div><div class="row gap wrap">${Object.keys(fuels).slice(1).filter(n=>have(n)).map(n=>button('fuel','装入 '+n+' ×'+Math.min(have(n),32),'line mini',n,!here()||!b||!(springReady()||available('水桶')))).join('')}</div><p class="note gap">上限 32 煤，每煤折合 ${fmt(boiler().yield)} L 蒸汽，储汽满时停烧，优先消耗无限水中的 1 桶水量，容器用空后自动归还。蒸汽优先按工单顺序分配，涡轮按工单和蓄电柜的需求耗汽。燃料折算、水桶和管网为试玩简化。熔炉与砖高炉另算燃料。</p>${button('item',b?'增建锅炉':'查看锅炉配方','line gap','小型燃煤锅炉')}`,'power');updatePower()}
 function updatePower(){if($('livepower'))$('modal').querySelector('[data-a=fuel]').disabled=!here()||!have('小型燃煤锅炉')||!have('煤炭')||!(springReady()||available('水桶'));if($('livepower'))$('livepower').textContent=`现存 ${fmt(S.steam)} L　待产 ${fmt(S.reserve)} L　${gridBuffer()?'储能 '+fmt(S.eu)+' / '+fmt(gridBuffer())+' EU · 被动 '+fmt(industryPower())+' EU/s · 额外 '+fmt(industrySteam())+' L/s':''}${have('无限水')?'　水源 '+(S.gen.无限水||0)+' / '+fmt(genCap('无限水'))+' 桶':''}`}
-function list(){let o=tab===4?{r:by[sel],k:count}:current();if(!o)return;let p=plan(o.r,o.k);dialog('备料单 · '+o.r.out,`<p class="note">已扣除现有库存及在制物品，按已建设备选择工艺。工装按串行用量备一次，不消耗。行装需求按最低等级估计，制作工具按批磨损，锅炉补给另计。点击任一项可查看和更改工艺。</p>${p.waiting.length?`<div class="notice smallgap">在制：${p.waiting.join('、')}</div>`:''}<div class="grid gap">${p.steps.map(({r,k})=>button('recipe',`${icon(r.out,25)}<span class="grow">${r.out}<br><small>${jigs.has(r.out)?'工装 · 不消耗':(r.label||'手工')+' · '+k+' 批'}</small></span><em>×${k*r.qty}</em>`,'mat',r.id+'@'+k)).join('')}</div>`)}
+function list(v){const [id,k]=v.split('@'),r=by[id];if(!r)return;let p=plan(r,+k);dialog('备料单 · '+r.out,`<p class="note">已扣除现有库存及在制物品，按已建设备选择工艺。工装按串行用量备一次，不消耗。行装需求按最低等级估计，制作工具按批磨损，锅炉补给另计。点击任一项可查看和更改工艺。</p>${p.waiting.length?`<div class="notice smallgap">在制：${p.waiting.join('、')}</div>`:''}<div class="grid gap">${p.steps.map(({r,k})=>button('recipe',`${icon(r.out,25)}<span class="grow">${r.out}<br><small>${jigs.has(r.out)?'工装 · 不消耗':(r.label||'手工')+' · '+k+' 批'}</small></span><em>×${k*r.qty}</em>`,'mat',r.id+'@'+k)).join('')}</div>`)}
 function persist(){$('saved').textContent=save()?'已自动保存':'未能保存，请导出'}
 // 生产时钟最高 50 Hz；只轻量更新可见计数，订单、背包和百科不跟着逐步重绘。
 let slowFrame=null;
@@ -174,15 +256,22 @@ function tick(pulse=false){
   return
  }
  const {before,old,qty,m,rev}=slowFrame;slowFrame=null;
- updateGens();meLive();
  const result=settle(),changed=qty!==S.jobs.reduce((a,j)=>a+j.left,0),transferred=rev!==transferRevision;
  if(result){if(dragonLock()){$('modal').close();wiki.close();tab=1}if(!S.action){flash(result);sound('collect')}persist()}
- if((result||changed||transferred)&&openDlg==='bag'&&$('modal').open)manage();
- if(result||changed||transferred||old!==lack()||before!==S.log[0]){
-  sidebar();if(tab===2)$('results').innerHTML=listings();else if(tab!==3&&tab!==6&&tab!==5&&(tab!==1||result))center();
-  if(changed)scene();if(m!==milestone()){sound('win');scene();flash('完成 · '+goals[m]?.[0]);persist()}
+ const dirty=result||changed||transferred||old!==lack()||before!==S.log[0];
+ if(dirty&&m!==milestone()){sound('win');scene();flash('完成 · '+goals[m]?.[0]);persist()}
+ if(!dragonLock()&&(heldPointers.size||holdingSpace||now<releaseUntil)){
+  if(dirty)viewPending=true;
+  timer();return
  }
- if(result||changed||S.jobs.length||old!==lack())jobs();meters();timer();updatePower()
+ const catchUp=viewPending;viewPending=false;
+ updateGens();meLive();
+ if((result||changed||transferred||catchUp)&&openDlg==='bag'&&$('modal').open)manage();
+ if(dirty||catchUp){
+  sidebar();if(tab===2)set('results',listings());else if(tab!==3&&tab!==6&&tab!==5&&(tab!==1||result||catchUp))center(true);
+  if(changed||catchUp)scene()
+ }
+ if(result||changed||catchUp||S.jobs.length||old!==lack())jobs();meters();timer();updatePower()
 }
 let pendingSpeed=0;
 const adminCode=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}for(let i=s.length-1;i>=0;i--){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16).padStart(8,'0')};
@@ -191,8 +280,8 @@ function askSpeed(want,msg=''){pendingSpeed=want;$('speed').value=S.speed;dialog
 function resetView(){slowFrame=null;let tracked=sides.findIndex(g=>g[0]===S.tracking&&unlocked(g));goal=tracked<0?-1:goals.length+tracked;trail=[];pin='';region='';tab=here()?0:1;lastRoute='';stockTab=0;lastTime=performance.now();if(!S.admin&&S.speed!==1)S.speed=1;$('speed').value=S.speed;render();persist()}
 $('speed').onchange=e=>{tick();if(dragonLock())return;let v=+e.target.value;if(v>1&&S.admin!==true){e.target.value=String(S.speed);askSpeed(v);return}S.speed=v;persist();flash('工单与供能速度 ×'+S.speed)};
 $('importer').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let t=readSave(await f.text());if(!dragonLock()&&confirm('用导入的进度替换本地存档？')){S=t;record('已导入存档');$('modal').close();resetView()}}catch{alert('无法读取这个存档，原进度未改动。')}e.target.value=''};
-document.addEventListener('change',e=>{if(e.target.id==='jump'&&e.target.value!==''&&!dragonLock()){let i=+e.target.value;setTarget(i===milestone()?-1:i)}});
-document.addEventListener('input',e=>{if(e.target.id==='search'){query=e.target.value.trim();$('results').innerHTML=listings()}});
+document.addEventListener('change',e=>{if(e.target.id==='jump'&&e.target.value!==''&&!dragonLock()){let i=+e.target.value;e.target.value='';setTarget(i===milestone()?-1:i)}});
+document.addEventListener('input',e=>{if(e.target.id==='search'){query=e.target.value.trim();set('results',listings())}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('modal').open&&$('adminPass')){let btn=$('modal').querySelector('button[data-a=unlock]');if(btn){btn.click();e.preventDefault();return}}if(dragonLock()&&e.repeat&&['Enter',' '].includes(e.key))e.preventDefault()});
 document.addEventListener('click',e=>{let el=e.target.closest('button[data-a]');if(!el)return;let {a,v}=el.dataset,modal=$('modal'),inPower=modal.open&&openDlg==='power',pass=modal.open&&$('adminPass')?$('adminPass').value:'';if(modal.open)modal.close();tick();
  if(a==='audio')return soundPanel();if(a==='close')return;
@@ -210,7 +299,7 @@ document.addEventListener('click',e=>{let el=e.target.closest('button[data-a]');
  if(a==='cat'){cat=+v;query='';center();return}
  if(a==='count'){count=+v;center();return}
  if(a==='stock'){stockTab=+v;sidebar();return}
- if(a==='power')return power();if(a==='list')return list();
+ if(a==='power')return power();if(a==='list')return list(v);
  if(['do','fuel','cancel'].includes(a)){
  let m=milestone();if(a==='cancel'){if(!cancel(+v))flash('请回基地或先腾出空间')}else if(a==='fuel'){if(loadFuel(v||'煤炭'))flash('锅炉已装料');else flash('需要在基地准备燃煤锅炉、煤炭和水桶')}else{let [id,k]=v.split('@'),r=by[id];if(act(id,+k))flash((r.time?'已投料 · ':'获得 · ')+r.out+' ×'+r.qty*k);else flash('请检查地点、容量、工具耐久与材料')}
  if(m>=0&&done(goals[m])){sound('win');flash('完成 · '+goals[m][0]);if(goal===m)goal=-1}persist();render();if(inPower&&a==='fuel')power();return}

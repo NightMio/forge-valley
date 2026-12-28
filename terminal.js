@@ -55,7 +55,7 @@ function meModeFilter(list,mode){
 }
 function meItemRow(n){
  const pat=mePats()[n],s=meFree(n),b=installed(n)?0:Math.max(0,bag(n)),can=meOnt()&&here();
- return `<div class="mat meRow ${n===mePick?'okbg':''}">
+ return `<div class="mat meRow ${n===mePick?'okbg':''}" data-row="${invEsc(n)}">
   <button class="meRowMain" data-me="select" data-v="${invEsc(n)}" title="左键选中 · Shift 存回 · 中键看计划 · 右键图标查百科">${icon(n,22)}<span class="grow"><span class="meName">${meIsFav(n)?'<span class="meFav">★</span> ':''}${invEsc(n)}</span><span class="meMeta"><em class="${s>0?'':'zero'}">可用 ${fmt(s)}</em>${jigs.has(n)?`<span>工装 · 占用 ${reuseBusy(n)}</span>`:''}${b?`<span>随身 ${fmt(b)}</span>`:''}${pat?'<span class="meOk">已编码</span>':''}</span></span></button>
   <span class="meRowActs">${meBtn('take64','取',n,!can||stored(n)<=0,'line mini')}${meBtn('storeAll','存',n,!can||installed(n)||bag(n)<=0,'line mini')}${meBtn('plan','单',n,false,'line mini')}</span>
  </div>`;
@@ -227,7 +227,7 @@ function meOrderCard(t){
  const meta=keep
   ?`<div class="meOrderMeta"><span>库存 ${fmt(stock)} / 补至 ${fmt(q)}</span><span>下限 ${fmt(low)}</span><span>已产 ${fmt(done)}</span>${pendKnown?`<span>在制 ${fmt(pend)}</span>`:''}</div>${bar(stock,q)}`
   :`<div class="meOrderMeta"><span>已产 ${fmt(done)} / ${fmt(q)}</span><span>现有 ${fmt(stock)}</span>${pendKnown?`<span>在制 ${fmt(pend)}</span>`:''}${plan?`<span>串行 ${tm(secs)}</span>`:''}</div>${bar(done,q)}`;
- return `<div class="meOrder ${t.urgent?'urgent':''}">
+ return `<div class="meOrder ${t.urgent?'urgent':''}" data-row="${uid}">
   <div class="meOrderTop">
    <div class="row wrap">${book[n]?icon(n,22):''}<b>${keep?'补货':'新增'} · ${invEsc(n)} ×${fmt(q)}</b>${t.urgent?'<span class="tag test">置顶</span>':''}${short?'<span class="tag test">低于下限</span>':''}${finished?`<span class="tag okbg">${keep?'已达标':'已完成'}</span>`:''}</div>
    <div class="row wrap">${meBtn('priority',t.urgent?'取消置顶':have('ME 控制器')?'置顶':'置顶需控制器',uid,!have('ME 控制器'),'line mini')}${meBtn('cancel','取消',uid,false,'line mini')}</div>
@@ -375,7 +375,7 @@ function mePaint(ids){
  for(const id of ids||['meState','meEditor','meList','mePlan','meTasks','meBus','mePatEditor','mePatList','mePatSum']){
   if(!$(id))continue;
   if(id==='meState')set(id,meStatus());
-  else if(id==='meEditor')set(id,meEditor());
+  else if(id==='meEditor')$('meEditor').innerHTML=meEditor();
   else if(id==='meList')set(id,meList());
   else if(id==='mePlan')set(id,mePlanBox(mePick));
   else if(id==='meTasks')set(id,meMonitor());
@@ -409,20 +409,27 @@ function terminal(){
  return `${head}<div id="meState">${meStatus()}</div>${tabs}<div id="meBody">${body}</div>`;
 }
 let meLast=0;
-function meLiveSet(id,html){const el=$(id);if(el&&el.innerHTML!==html)el.innerHTML=html}
 function meLive(){
  if(!$('meState')||performance.now()-meLast<500)return;
  meLast=performance.now();
- if($('meState'))meLiveSet('meState',meStatus());
- if($('meTasks'))meLiveSet('meTasks',meMonitor());
- if($('meRestockList'))meLiveSet('meRestockList',meRestockList());
- if($('meEditor')&&mePick){const head=$('meEditor').querySelector('.meCardHead');if(head){const wrap=document.createElement('div');wrap.innerHTML=meEditor(true);const info=wrap.querySelector('.meCardHead').innerHTML;if(info!==head.innerHTML)head.innerHTML=info;const btns=wrap.querySelectorAll('.meTakeRow button');$('meEditor').querySelectorAll('.meTakeRow button').forEach((b,i)=>b.disabled=btns[i].disabled)}}
- if($('meBus'))meLiveSet('meBus',meAutomation());
- if($('meList'))meLiveSet('meList',meList());
- if($('mePlan'))meLiveSet('mePlan',mePlanBox(mePick));
+ set('meState',meStatus());
+ if($('meTasks'))set('meTasks',meMonitor());
+ if($('meRestockList'))set('meRestockList',meRestockList());
+ if($('meEditor')&&mePick){
+  const head=$('meEditor').querySelector('.meCardHead');
+  if(head){
+   const wrap=document.createElement('template');wrap.innerHTML=meEditor(true);
+   liveHTML(head,wrap.content.querySelector('.meCardHead').innerHTML);
+   const btns=wrap.content.querySelectorAll('.meTakeRow button');
+   $('meEditor').querySelectorAll('.meTakeRow button').forEach((b,i)=>b.disabled=btns[i].disabled)
+  }
+ }
+ if($('meBus'))set('meBus',meAutomation());
+ if($('meList'))set('meList',meList());
+ if($('mePlan'))set('mePlan',mePlanBox(mePick));
  if(meSection==='patterns'&&$('center').querySelector('.jigInfo')){
   const r=by[meId]||meRecipe(mePick),card=$('center').querySelector('.jigInfo');
-  if(r?.out===mePick&&r.reuse){const html=recipeJigs(r);if(card.outerHTML!==html)card.outerHTML=html}
+  if(r?.out===mePick&&r.reuse){const tpl=document.createElement('template');tpl.innerHTML=recipeJigs(r);syncChildren(card,tpl.content.firstElementChild)}
  }
 }
 

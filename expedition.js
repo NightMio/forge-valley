@@ -66,6 +66,7 @@ function fieldEvent(a,v){
  if(['travel','bare','gather'].includes(a)){if(a==='travel'?travel(v):gather(+v,a==='bare')){region='';tab=1;persist();render();timer();if(a==='travel')$('tabs').scrollIntoView({block:'nearest'})}else flash('请检查地点、工具和背包余量');return true}return false}
 function jobs(){assign();let q=$('queue'),low=lack(),stuck=S.jobs.some(j=>j.block);set('jobsN',S.jobs.length?String(S.jobs.length):'');set('pause',stuck?'<div class="notice note">出料空间不足。请回基地腾出空间或制作木箱。</div>':low?`<div class="notice note">缺少蒸汽，工单暂停。${button('power','锅炉房 ›','mini')}</div>`:'');
  if(!S.jobs.length){set('queue',`<div class="empty">${icon('熔炉',36)}<span>暂无工单<br><small>同类机器按配方自动分配，插单保留进度。</small></span></div>`);return}
+ lastMarkup.delete(q);
  let ids=new Set(S.jobs.map(j=>'job'+j.uid));for(let el of [...q.children])if(!ids.has(el.id))el.remove();
  for(let j of S.jobs){
   const r=by[j.id];let el=$('job'+j.uid);

@@ -119,19 +119,11 @@ function invEmptyText(kind,total){
   return '没有物品';
 }
 
-// 只在内容真变化时替换列表；并在内容变化时把焦点还给同一操作按钮，避免每次 tick 打断键盘操作。
-function invSetListHtml(list,html){
-  if(list._invHtml===html)return false;
-  const active=document.activeElement;
-  const key=active&&list.contains(active)&&active.tagName==='BUTTON'
-    ?{inv:active.dataset.inv||'',a:active.dataset.a||'',v:active.dataset.v||''}:null;
-  list._invHtml=html;
-  list.innerHTML=html;
-  if(key){
-    const same=[...list.querySelectorAll('button')].find(b=>(b.dataset.inv||'')===key.inv&&(b.dataset.a||'')===key.a&&(b.dataset.v||'')===key.v);
-    if(same&&document.activeElement!==same)same.focus({preventScroll:true});
-  }
-  return true;
+// 自动耗水会移除用完的罐，下标可能被另一只罐接替。标识只在当前页面生效。
+const tankKeys=new WeakMap();let nextTankKey=0;
+function tankKey(t){
+  if(!tankKeys.has(t))tankKeys.set(t,String(++nextTankKey));
+  return tankKeys.get(t);
 }
 
 function invSyncControls(which,total,shown){
@@ -151,7 +143,7 @@ function invSyncControls(which,total,shown){
 function invStockRow(r){
   if(r.type==='tank'){
     const t=r.t;
-    return `<button class="stock" data-inv="tank" data-v="${r.i}" title="点击选择倒空此储罐">${icon(t.n,23)}<span>${invEsc(t.n)}<span class="num">${fmt(t.q)}</span><small>${invEsc(fluidName(t.f))} · ${fmt(t.q)} / ${fmt(tanks[t.n])} 桶 · ${t.box?'基地箱内':'随身'}</small></span></button>`;
+    return `<button class="stock" data-inv="tank" data-tank="${tankKey(t)}" data-v="${r.i}" title="点击选择倒空此储罐">${icon(t.n,23)}<span>${invEsc(t.n)}<span class="num">${fmt(t.q)}</span><small>${invEsc(fluidName(t.f))} · ${fmt(t.q)} / ${fmt(tanks[t.n])} 桶 · ${t.box?'基地箱内':'随身'}</small></span></button>`;
   }
   const n=r.n,count=r.count;
   const dur=tools[n]?`<small>总耐久 ${fmt(durability(n,r.where))}</small>`:'';
@@ -167,10 +159,9 @@ function invRenderStockList(resetTop){
   if(!list)return;
   const res=invCollect('stock',stockTab);
   const rows=invSorted(res.rows,invState.stock);
-  const old=resetTop?0:list.scrollTop;
   const html=rows.length?rows.map(invStockRow).join(''):`<div class="empty" style="grid-column:1/-1">${invEmptyText('stock',res.total)}</div>`;
-  invSetListHtml(list,html);
-  list.scrollTop=old;
+  liveHTML(list,html);
+  if(resetTop)list.scrollTop=0;
   invSyncControls('stock',res.total,rows.length);
 }
 
@@ -205,7 +196,7 @@ function invManageItemRow(r){
         `<button class="rust" data-inv="drop" data-v="${invEsc(n)}@all" ${actOff?'disabled':''}>丢全部</button>`;
     }
   }
-  return `<div class="between wrap miniline"><div class="row">${icon(n,28)}<div><b>${invEsc(n)} ×${fmt(count)}</b><br><small>${detail}</small></div></div><div class="row wrap options">${moves}${drops}</div></div>`;
+  return `<div class="between wrap miniline" data-row="${invEsc(n)}"><div class="row">${icon(n,28)}<div><b>${invEsc(n)} ×${fmt(count)}</b><br><small>${detail}</small></div></div><div class="row wrap options">${moves}${drops}</div></div>`;
 }
 
 function invManageTankRow(r){
@@ -213,7 +204,7 @@ function invManageTankRow(r){
   const toggleOff=!here()||!chestMax()||!!S.action||dragonLock()||(t.box?(bagMax()-capacity().load)<64:capacity().free<64);
   const drainOff=!!S.action||dragonLock()||(t.box&&!here());
   const label=t.q>0?'倒空':'收空罐';
-  return `<div class="between wrap miniline"><div class="row">${icon(t.n,28)}<div><b>${invEsc(t.n)} ×1</b><br><small>${invEsc(fluidName(t.f))} · ${fmt(t.q)} / ${fmt(tanks[t.n])} 桶 · ${t.box?'基地箱内':'随身'} · 空罐占 1</small></div></div><div class="row wrap options">`+
+  return `<div class="between wrap miniline" data-tank="${tankKey(t)}"><div class="row">${icon(t.n,28)}<div><b>${invEsc(t.n)} ×1</b><br><small>${invEsc(fluidName(t.f))} · ${fmt(t.q)} / ${fmt(tanks[t.n])} 桶 · ${t.box?'基地箱内':'随身'} · 空罐占 1</small></div></div><div class="row wrap options">`+
     `<button data-inv="tankMove" data-v="${i}" ${toggleOff?'disabled':''} title="${toggleOff?'空间不足，或需先回基地':''}">${t.box?'取出':'存入'}</button>`+
     `<button class="rust" data-inv="tankPour" data-v="${i}" ${drainOff?'disabled':''} title="${drainOff?'回基地后才能操作箱内储罐，行动期间无法整理':''}">${label}</button>`+
     `</div></div>`;
@@ -222,14 +213,11 @@ function invManageTankRow(r){
 function invRenderManageList(){
   const list=$('invManageList');
   if(!list)return;
-  const modal=$('modal');
-  const old=modal.open?modal.scrollTop:0;
   const res=invCollect('manage');
   const rows=invSorted(res.rows,invState.manage);
   const html=rows.length?rows.map(r=>r.type==='tank'?invManageTankRow(r):invManageItemRow(r)).join(''):`<div class="empty">${invEmptyText('manage',res.total)}</div>`;
-  invSetListHtml(list,html);
+  liveHTML(list,html);
   invSyncControls('manage',res.total,rows.length);
-  if(modal.open)modal.scrollTop=old;
 }
 
 function invRefreshManage(){
@@ -360,7 +348,7 @@ function invShowTankChoice(i){
   const html=`<div class="row">${icon(t.n,48)}<div><h2>${invEsc(t.n)} ×1</h2><small>${invEsc(fluidName(t.f))} · ${fmt(q)} / ${fmt(tanks[t.n])} 桶 · ${t.box?'基地箱内':'随身'}</small></div></div>`+
     `<p class="note">${q>0?`倒空后 ${invEsc(fluidName(t.f))} ×${fmt(q)} 会消失，空罐（${invEsc(t.n)}）${t.box?'放回基地箱':'留在随身'}，容器不会丢失。`:'此罐已经没有液体，可以收取空罐。'}${why?` <span class="rust">${invEsc(why)}</span>`:''}</p>`+
     `<div class="row wrap gap">`+
-    `<button class="rust" data-inv="tankDrain" data-v="${i}" ${why?'disabled':''}>${q>0?'倒空此罐':'收取空罐'}</button>`+
+    `<button class="rust" data-inv="tankDrain" data-tank="${tankKey(t)}" data-v="${i}" ${why?'disabled':''}>${q>0?'倒空此罐':'收取空罐'}</button>`+
     `${button('item','查看配方','line',t.n)}`+
     `<button class="line" data-inv="closeDialog">取消</button>`+
     `</div>`;
@@ -387,6 +375,11 @@ function invClick(e){
   const el=target.closest('[data-inv]');
   if(!el||el.disabled)return;
   const act=el.dataset.inv,v=el.dataset.v||'';
+  const tank=el.closest('[data-tank]');
+  if(tank&&tankKeys.get(S.tanks[+v])!==tank.dataset.tank){
+    if(openDlg==='invFluid')$('modal').close();
+    stockView();invRefreshManage();flash('储罐已变化，请重新选择');return;
+  }
   if(act==='stockDir'){invState.stock.dir*=-1;invRenderStockList(true);return;}
   if(act==='manageDir'){invState.manage.dir*=-1;invRenderManageList();return;}
   if(act==='storage'){storageMode=v==='箱内'?'箱内':'随身';invRefreshManage();return;}
