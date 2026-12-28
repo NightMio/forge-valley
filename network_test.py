@@ -45,4 +45,5 @@ with sync_playwright() as pw:
  click('#center .jigItem');ok("wiki.open&&entry.n==='逻辑压印模板'");ev('wiki.close()')
  for section in ['items','patterns']:
   ev('s=>{tab=6;mePick="逻辑电路印板";meSection=s;render()}',section);ok("document.body.scrollWidth<=390&&$('center').innerText.includes('不消耗')")
+ print('自动分工与插单回归',ev((p/'scheduling.test.js').read_text('utf8')))
  assert not err,err;b.close()

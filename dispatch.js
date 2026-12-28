@@ -114,7 +114,22 @@ function meDispatch(t,s,busy,limit){
  for(const x of r.req)if(tools[x])wear(x,k,!here());
  s.left-=k;busy.add(machine+'#'+slot);S.eu-=meFee();S.me.issued++;return ''
 }
-function meMachineReady(r,i){const n=r.req[0];return !S.jobs.some(j=>j.left&&by[j.id].req[0]===n&&(j.station===i||j.assigned?.includes(i)))&&(n!=='电力高炉'||i<=have(furnaceSteps[furnaceSteps.findLastIndex(x=>r.req.includes(x))]))}
+function meMachineReady(r,i){
+ if(i>machineCap(r))return false;
+ const jobs=S.jobs.filter(j=>j.left&&by[j.id].req[0]===r.req[0]);
+ if(!jobs.some(j=>j.station===i||j.assigned?.includes(i)))return true;
+ // 不重复占用同一配方的接口。不空扣材料、派单电力或协处理器，先试排一次。
+ if(jobs.some(j=>j.station===i&&j.id===r.id))return false;
+ const probe={id:r.id,left:1,station:i},plan=stationPlan([...jobs,probe]);
+ if(!plan.get(probe).length)return false;
+ const kept=new Set(),running=new Set();let gain=1;
+ for(const j of jobs){
+  const count=plan.get(j).length;
+  if(j.id===r.id)gain+=count-j.active;
+  else{if(j.active)running.add(j.id);if(count)kept.add(j.id)}
+ }
+ return gain>0&&[...running].every(id=>kept.has(id))
+}
 function meBuses(){
  const m=S.me;let used=false;
  if(m.pump&&have('ME 流体接口')){const v=Math.min(S.gen.无限水||0,meCap(true)-meWater());if(v>0){m.fluid.水桶=(m.fluid.水桶||0)+v;S.gen.无限水-=v;used=true}}

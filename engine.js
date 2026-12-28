@@ -88,20 +88,60 @@ function costs(r,k,heat=S.heat){let c={};for(let [n,m] of Object.entries(r.cost)
 function can(r,k){return change(r,k,false)}
 function maxRuns(r){let lo=0,hi=4096;while(lo<hi){let m=Math.ceil((lo+hi)/2);if(can(r,m))lo=m;else hi=m-1}return lo}
 function act(id,k){return !!by[id]&&change(by[id],k,true)}
-// 每台设备有独立进度；先到先得，工单可同时占用多个空闲槽。
-function assign(){
- const used={},inUse={};
- for(const j of S.jobs){
-  const r=by[j.id],m=r.req[0],taken=used[m]??=new Set();j.slots??=[];j.assigned=[];
-  // 编号越小的电炉升级越早。手动优先使用满足条件的最低档，自动只占绑定的那一台。
-  const cap=m==='电力高炉'?have(furnaceSteps[furnaceSteps.findLastIndex(n=>r.req.includes(n))]):have(m);
-  let limit=j.left;
-  for(const n in r.reuse)limit=Math.min(limit,Math.floor((have(n)-(inUse[n]||0))/r.reuse[n]));
-  for(let i=j.station||cap;i>0&&j.assigned.length<limit;i--){
-   if(i<=cap&&!taken.has(i)){taken.add(i);j.assigned.push(i)}if(j.station)break
+// 编号小的高炉先改装；普通工单从满足等级的最低档开始用。
+function machineCap(r){return r.req[0]==='电力高炉'?have(furnaceSteps[furnaceSteps.findLastIndex(n=>r.req.includes(n))]):have(r.req[0])}
+// 只算排班，不修改存档。相同配方共用一个轮次，拆单不能多抢工位。
+function stationPlan(queue){
+ const plan=new Map(),lines=new Map(),pools=new Map(),inUse={};
+ for(const j of queue){
+  plan.set(j,[]);
+  const r=by[j.id],m=r.req[0];
+  if(!pools.has(m))pools.set(m,{taken:new Map(),next:new Map(),pins:new Map()});
+  const pool=pools.get(m);
+  if(!lines.has(j.id))lines.set(j.id,{r,pool,cap:machineCap(r),turn:0,list:[],pos:0});
+  const line=lines.get(j.id);line.turn=Math.max(line.turn,j.turn||0);line.list.push(j);
+  if(j.station)pool.pins.set(j.station,(pool.pins.get(j.station)||0)+1)
+ }
+ function free(pool,cap){
+  let i=pool.next.get(cap)??cap;
+  while(i>0&&pool.taken.has(i))i--;
+  pool.next.set(cap,i);return i
+ }
+ function giveOne(line){
+  const {list,r,pool,cap}=line;
+  for(const n in r.reuse)if((inUse[n]||0)+r.reuse[n]>have(n))return false;
+  while(line.pos<list.length){
+   const j=list[line.pos],ids=plan.get(j),i=j.station||free(pool,cap);
+   if(!i||i>cap){line.pos++;continue}
+   const other=pool.taken.get(i);
+   if(other){
+    // 接口只能用指定机号，允许手动工单平移到另一台合格的空机。
+    const spare=!other.station&&free(pool,lines.get(other.id).cap);
+    if(!spare){line.pos++;continue}
+    const old=plan.get(other);old[old.indexOf(i)]=spare;pool.taken.set(spare,other)
+   }
+   ids.push(i);pool.taken.set(i,j);
+   if(j.station||ids.length===j.left)line.pos++;
+   for(const n in r.reuse)inUse[n]=(inUse[n]||0)+r.reuse[n];
+   return true
   }
-  j.active=j.assigned.length;while(j.slots.length<j.active)j.slots.push(0)
-  for(const n in r.reuse)inUse[n]=(inUse[n]||0)+j.active*r.reuse[n];
+  return false
+ }
+ // 先排绑定工位中冲突少的，再按投料顺序分给手动单。每轮每条线至多再拿一台。
+ const waiting=[...lines.values()].sort((a,b)=>a.turn-b.turn);
+ for(const {pool,list} of waiting)if(list.length>1){
+  const priority=j=>j.station?pool.pins.get(j.station):Infinity;
+  list.sort((a,b)=>priority(a)-priority(b))
+ }
+ let moved;do{moved=false;for(const line of waiting)if(giveOne(line))moved=true}while(moved);
+ return plan
+}
+function assign(){
+ if(!S.jobs.length)return;
+ for(const [j,ids] of stationPlan(S.jobs)){
+  j.assigned=ids;j.active=ids.length;j.slots??=[];
+  // 让出的批次保留在尾部；只推进前 active 份，出料移除一份后自然续接。
+  while(j.slots.length<j.active)j.slots.push(0)
  }
 }
 // 被动设施和时钟按现实秒推进，工厂倍速仅用于工单与供能。
@@ -136,14 +176,16 @@ function advance(seconds,realSeconds=seconds){
 }
 function processJobs(seconds){
  let progress=false;
+ let turn=S.jobs.reduce((max,j)=>Math.max(max,j.turn||0),0);
+ assign();
  const b=boiler(),eff=have('循环冷却塔')?.5:.425,buffer=gridBuffer(),base=industryPower(),steam=industrySteam();
  const power=Object.fromEntries(Object.entries(grids).map(([t,v])=>[t,v*20*have(turbine(t))]));
 while(seconds>1e-7&&(S.jobs.length||(S.reserve>0||steam)&&S.steam<b.cap||(base||S.steam>0)&&S.eu<buffer)){
- assign();let dt=Math.min(.5,seconds);for(let j of S.jobs)for(let p of j.slots.slice(0,j.active))if(p<by[j.id].time-1e-7)dt=Math.min(dt,by[j.id].time-p);seconds-=dt;
+ let dt=Math.min(.5,seconds);for(let j of S.jobs)for(let p of j.slots.slice(0,j.active))if(p<by[j.id].time-1e-7)dt=Math.min(dt,by[j.id].time-p);seconds-=dt;
  const passive=Math.min(Math.max(0,buffer-S.eu),base*dt);S.eu+=passive;S.total+=passive;
  const vapor=Math.min(Math.max(0,b.cap-S.steam),steam*dt);S.steam+=vapor;
  let prod=Math.max(0,Math.min(S.reserve,b.rate*dt,b.cap-S.steam));S.steam+=prod;S.reserve-=prod;
- let current=Object.fromEntries(Object.keys(grids).map(k=>[k,0])), moved=false;for(let j of S.jobs){let r=by[j.id],count=j.active;j.block=false;if(!count)continue;
+ let current=Object.fromEntries(Object.keys(grids).map(k=>[k,0])), moved=false,finished;for(let j of S.jobs){let r=by[j.id],count=j.active;j.block=false;if(!count)continue;
  let work=j.slots.slice(0,count).reduce((s,p)=>s+Math.max(0,Math.min(dt,r.time-p)),0);
  if(r.rate>0){work=Math.min(work,S.steam/(20*r.rate));S.steam=Math.max(0,S.steam-work*r.rate*20)}
  if(r.rate<0){
@@ -154,14 +196,26 @@ while(seconds>1e-7&&(S.jobs.length||(S.reserve>0||steam)&&S.steam<b.cap||(base||
   const spent=Math.min(need,S.eu);S.eu-=spent;current[t]+=spent;work=spent/draw
  }
  if(work>0)moved=true;let running=j.slots.slice(0,count).filter(p=>p<r.time-1e-7).length;
+ const before=j.left;
  for(let i=count-1;i>=0;i--){if(j.slots[i]<r.time-1e-7)j.slots[i]+=work/running;if(j.slots[i]>=r.time-1e-7){j.slots[i]=r.time;if(!(j.station?mePut(r.out,r.qty):machineOutput(r))){j.block=true;continue}credit(r,1);if(j.ae)meProduced(j.ae,r,r.qty);moved=true;j.slots.splice(i,1);j.left--;if(!j.left)record('出料 · '+r.out+' +'+j.start*r.qty)}}
+ if(before>j.left){
+  finished??=new Map();
+  if(!finished.has(j.id))finished.set(j.id,{count:0,turn:j.turn||0});
+  finished.get(j.id).count+=before-j.left
+ }
+ }
+ // 只有真正出料才轮换。先照顾等得久的配方，同时出料时让少分到机器的优先。
+ if(finished){
+  for(const line of [...finished.values()].sort((a,b)=>a.count-b.count||a.turn-b.turn))line.turn=++turn;
+  for(const j of S.jobs)if(finished.has(j.id))j.turn=finished.get(j.id).turn;
+  S.jobs=S.jobs.filter(j=>j.left);assign()
  }
  if(buffer&&S.eu<buffer&&S.steam>0){
   const spare=Object.keys(power).reduce((sum,t)=>sum+Math.max(0,power[t]*dt-current[t]),0);
   const charge=Math.min(buffer-S.eu,S.steam*eff,spare);S.steam=Math.max(0,S.steam-charge/eff);S.total+=charge;S.eu+=charge;if(charge>0)moved=true
  }
- if(moved||prod||passive||vapor)progress=true;S.jobs=S.jobs.filter(j=>j.left);if(!moved&&!prod&&!passive&&!vapor)break;
- }assign();return progress}
+ if(moved||prod||passive||vapor)progress=true;if(!moved&&!prod&&!passive&&!vapor)break;
+ }return progress}
 // 从目标向下展开，合并共享零件，扣除已预留和在制库存。只给建议，不执行。
 function plan(r,k){let need={},order=[],visited=new Set(),route={},tools=new Set(),heat=S.heat;
  function visit(a){if(visited.has(a.out))return;visited.add(a.out);route[a.out]=a;for(let n of [...a.req.filter(n=>!have(n)),...Object.keys(a.reuse||{}),...Object.keys(a.cost),...(a.fire?['煤炭']:[])])visit(best(n));order.unshift(a.out)}visit(r);need[r.out]=k*r.qty;let steps=[],waiting=[];

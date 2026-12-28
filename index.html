@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>炉谷工坊 · 强导压远征 v0.2.5</title><style>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>炉谷工坊 · 强导压远征 v0.2.6</title><style>
 *{box-sizing:border-box}body{margin:0;background:#edece4;color:#213733;font:14px/1.55 'Microsoft YaHei UI','Microsoft YaHei',sans-serif;--ink:#203934;--mut:#65736c;--rust:#b44c27;--teal:#106c60;--line:#dfdfd3;--paper:#fffef8;--sun:#ffbe54}button,select,input{font:inherit;color:inherit}button,select{cursor:pointer}button{border:1px solid transparent;border-radius:7px;background:transparent;padding:7px 11px;font-weight:600;transition:background .12s,transform .12s}button:active:not(:disabled){transform:translateY(1px)}button:hover:not(:disabled){background:#e8ece1}button:focus-visible,select:focus-visible{outline:3px solid #ea922b;outline-offset:1px}button:disabled{cursor:default;opacity:.55}button.line,select{border:1px solid #d9dbd0;background:#fffef9;border-radius:7px}select{padding:6px 8px}b,strong,h1,h2,h3,p{margin:0}h1{font-size:21px;letter-spacing:.06em}h2{font-size:17px}h3{font-size:15px}small,.sub{font-size:12px;color:var(--mut)}.num,em{font:600 13px/1.4 Consolas,monospace;font-style:normal;font-variant-numeric:tabular-nums}.flex,.between,.row,.stack,.chip,.logo{display:flex;align-items:center;gap:9px}.between{justify-content:space-between}.wrap{flex-wrap:wrap}.stack{align-items:stretch;flex-direction:column}.grow{flex:1;min-width:0}.icon{display:inline-block;flex-shrink:0;vertical-align:middle;image-rendering:auto}.tag{font-size:12px;border-radius:5px;padding:3px 7px;display:inline-flex;align-items:center;gap:5px;background:#e2f0e5;color:#156759;font-weight:600}.test{color:#935622;background:#fff0d2}header{background:#183932;color:#fff9e8;border-bottom:3px solid #112d29}.bound{max-width:1500px;margin:auto;padding:0 3vw}header .bound{min-height:65px}header .tag{color:#f5d39b;background:#314d42;letter-spacing:1px}header button,header select{font-size:13px;color:#f3f4e9;background:#25483f;border:1px solid #426056}header button:hover:not(:disabled){background:#3d6356}header small{color:#b4cbc0}header .logo{gap:12px}.pan{background:#95caca;position:relative;height:clamp(137px,12vw,194px);overflow:hidden;box-shadow:inset 0 -2px #172d2a}.pan canvas{width:100%;height:100%;image-rendering:pixelated;display:block}.status{background:#21453c;color:#f9f5e5}.status .bound{min-height:51px;gap:30px}.status small{color:#c2d6cb}.status .num{color:#ffcf79;font-size:15px}.status button{color:#ffe8b7;border-color:#5d796e;background:#36594f;font-size:12px;padding:5px 10px}.status button:hover:not(:disabled){background:#526e5e}.light{display:inline-block;width:8px;height:8px;border-radius:2px;background:#89e1a2;box-shadow:0 0 8px #81dc9399}.board{display:grid;grid-template-columns:minmax(220px,.85fr) minmax(455px,2.08fr) minmax(255px,1.03fr);gap:16px;padding-top:18px;padding-bottom:25px;align-items:start}.panel{background:var(--paper);border:1px solid #d6d9cd;box-shadow:0 2px 1px #2744380a;border-radius:12px;overflow:hidden}.panel+.panel{margin-top:14px}.head{padding:14px 16px;border-bottom:1px solid var(--line)}.pad{padding:16px}.head button{padding:3px 6px;color:var(--teal);font-size:12px}.bar{background:#e4e6db;height:6px;overflow:hidden;border-radius:9px}.bar i{display:block;height:100%;background:#298374;border-radius:9px}.route{padding:9px;max-height:494px;overflow:auto;scrollbar-width:thin}.route button{display:flex;gap:10px;text-align:left;align-items:center;width:100%;font-size:13px;padding:10px 8px;position:relative}.route .active,.route button.active:hover{background:#ffedc6;border:1px solid #eab763;color:#7a4016}.route .checked{color:var(--teal)}.route .later{color:#707970}.route .key{font:600 12px Consolas;color:#7b897d;width:20px;text-align:center}.route .checked .key{color:var(--teal)}.route .active .key{color:#95541c}.route .num{font-size:11px}.route .section{padding:8px 8px 3px;font-size:11px;color:#78867e;letter-spacing:2px}.tabs{display:flex;align-items:stretch;gap:5px;border-bottom:1px solid var(--line);padding:0 13px;background:#f7f7ef}.tabs button{padding:13px 12px;font-size:14px;border-radius:0;border:0;border-bottom:3px solid transparent;color:#64716c}.tabs button.sel{border-color:var(--teal);color:var(--teal)}.main{padding:18px 20px}.titleart{display:grid;place-items:center;width:64px;height:64px;border:1px solid #e1dec7;background:#f5f0dc;border-radius:10px;flex-shrink:0}.name{font-size:23px;letter-spacing:.02em;line-height:1.3}.gap{margin-top:14px}.accent{color:var(--teal)}.rust{color:var(--rust)}.desc{color:#64716b;font-size:13px;margin-top:5px}.primary,.primary:hover:not(:disabled){background:var(--teal);color:white;border-color:#0d594f;box-shadow:0 2px #104c43}.primary:hover:not(:disabled){background:#188274}.gold,.gold:hover:not(:disabled){background:var(--sun);border-color:#e4a138;color:#38260d;box-shadow:0 2px #b87427;padding:10px 16px;min-height:42px}.gold:hover:not(:disabled){background:#ffd07c}.guide{background:#214a40;color:#fffef4;border-radius:9px;padding:15px 16px;margin-top:16px}.guide small{color:#b6d4c6}.guide .icon{background:#fffee318;border-radius:6px}.guide .tag{background:#3d6559;color:#e4f2e9}.guide h2{font-size:18px}.guide .action{margin:10px 0 4px;display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}.guide .line2{font-size:12px;color:#d7e4da;margin-top:8px}.guide button.link{color:#ffdc98;padding:0 3px;font-size:12px}.guide button.link:hover{background:#386356}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.mat{display:flex;gap:8px;align-items:center;text-align:left;min-height:47px;border-color:var(--line);background:#fffef9;padding:7px 10px;font-size:13px}.mat .num{white-space:nowrap}.muted{color:var(--mut)}.ok{color:var(--teal)}.okbg{background:#f0f7ee;border-color:#cddfce}.tool{font-size:12px;padding:5px 7px;border:1px solid var(--line);display:inline-flex;align-items:center;gap:5px}.miniline{border-top:1px dashed #dadbce;margin-top:15px;padding-top:13px}.inventory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:9px;gap:5px;max-height:320px;overflow:auto;scrollbar-width:thin}.stock{border:1px solid #e5e6da;background:#f9faf2;display:flex;text-align:left;align-items:center;gap:6px;padding:7px 5px;position:relative;font-size:12px}.stock .num{display:block;color:#237064}.empty{padding:15px 12px;display:flex;gap:10px;align-items:center;color:#78857c;font-size:13px}.job{padding:11px 13px;border-bottom:1px solid var(--line);font-size:13px}.job button{padding:3px 7px;font-size:12px}.job .bar{margin:6px 0}.notice{padding:12px;border:1px solid #e6d2a9;background:#fff5dc;border-radius:8px;color:#764920}.note{font-size:12px;line-height:1.8}.footer{font-size:12px;color:#6a786e;padding-bottom:25px}.options button{font-size:12px;padding:6px 9px;border-color:var(--line)}.options button.on{background:#d9ecdf;border-color:#7cb3a2;color:#145b50}input{width:100%;border-radius:6px;padding:10px;border:1px solid #cfd4c8;background:#fffdf8;outline-color:var(--teal)}dialog{width:min(560px,94vw);background:var(--paper);color:inherit;padding:0;border:0;border-radius:12px;box-shadow:0 24px 120px #0d2f2988;max-height:88vh}dialog::backdrop{background:#0b292576;backdrop-filter:blur(2px)}dialog .head{position:sticky;top:0;background:#fafbf3;z-index:2}dialog p+ p,dialog h3{margin-top:12px}dialog p{color:#53635d}.mini{font-size:12px;padding:4px 8px}.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:5;pointer-events:none;background:#173b33;color:#fffef1;padding:10px 18px;border-radius:9px;box-shadow:0 3px 10px #0002;opacity:0;transition:opacity .2s}.toast.show{opacity:1}.joblist{max-height:245px;overflow:auto}.wide{width:100%}.world{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.world button{padding:11px 5px;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:3px}.world .icon{margin-bottom:4px}.slots{display:flex;gap:12px;flex-wrap:wrap}.layer{display:grid;grid-template-columns:repeat(3,14px);gap:1px}.layer i{height:14px;background:#af6142;border:2px outset #d99165}.layer i.hole{background:#263f38;border:1px solid #152e2a}.layer i.ctrl{background:#efb340;border-color:#ffce70}.crumb{padding:3px 6px;font-size:12px;color:#337568}.smallgap{margin-top:8px}.guide .gold{font-size:14px}.log{padding:12px 15px;font-size:12px;color:#627568;line-height:2}.log div:first-child{color:#1a6152;font-weight:bold}.row .tag{white-space:nowrap}
 @media(min-width:1501px){.bound{padding-left:30px;padding-right:30px}}@media(max-width:1100px){.bound{padding-left:15px;padding-right:15px}.board{gap:10px;grid-template-columns:200px minmax(414px,1fr) 228px}.main{padding:14px}.status .bound{gap:14px}.stock{gap:3px}.stock .icon{width:22px;height:22px}.route button{gap:6px}.tabs button{padding:13px 9px}}@media(max-width:900px){.board{grid-template-columns:minmax(0,1fr) 245px}.left{grid-column:1/-1}.left .head{padding:8px 12px}.route{display:flex;gap:5px;padding:6px;overflow:auto}.route button{white-space:nowrap;min-width:max-content;padding:7px}.route .section,.left .legend,.res-hide{display:none}.pan{height:120px}.status .bound{flex-wrap:wrap;padding-top:8px;padding-bottom:8px;gap:6px 15px}.status .num{font-size:13px}header .bound{flex-wrap:wrap;gap:5px;padding-top:9px;padding-bottom:9px}header .logo{gap:7px}h1{font-size:18px}}@media(max-width:700px){.bound{padding-left:10px;padding-right:10px}.board{display:flex;flex-direction:column;align-items:stretch;padding-top:10px}.pan{height:104px}.main{padding:13px}.tabs{gap:2px;padding:0 4px}.tabs button{flex:1;padding:12px 3px;font-size:13px}.name{font-size:20px}.guide{padding:12px}.guide .gold{padding:9px 10px}.guide h2{font-size:16px}.mat{padding:6px;gap:5px;flex-wrap:wrap}.mat .icon{width:24px;height:24px}.inventory{grid-template-columns:repeat(3,minmax(0,1fr))}.status .bound{font-size:12px}.titleart{width:52px;height:52px}.footer{flex-wrap:wrap}.status .grow{display:none}header .row{gap:4px}header select,header button{font-size:12px;padding:5px 7px}.options{gap:4px;flex-wrap:wrap}.head{padding:11px}.toast{width:max-content;max-width:90vw}.route .icon{width:21px;height:21px}.guide .action{gap:7px}.guide .action button.gold{flex-grow:1}.tag{font-size:11px}}
 .pack{padding:9px 14px 0;font-size:13px}.pack em{font-size:12px}.mapgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.mapgrid button{background:#f6f6ed;text-align:left;border:1px solid var(--line);border-left:5px solid var(--zone);padding:9px}.mapgrid small{font-weight:400}.mapgrid button.local{background:#dff0e6}.mapgrid button.locked{color:#777d78;background:#ebece6}.mapgrid button.picked{outline:2px solid var(--zone);outline-offset:-2px}.site{padding:12px;border:1px solid var(--line);border-radius:8px;margin-top:9px;background:#fafbf5;font-size:13px}.mapgrid button.match,.site.match{background:#fff2cf;border-color:#cc9345}.site .flex{gap:4px}.site button{font-size:13px}.fieldstatus{background:#214a40;color:#fff8de;border-radius:9px;padding:12px 14px;margin:12px 0}.fieldstatus .bar{margin-top:7px;background:#496a5c}.fieldstatus i{background:#ffc860}.joblist{overflow-y:auto;scrollbar-gutter:stable;max-height:280px;overscroll-behavior:contain}.job{min-height:80px}.job b{font-size:12px}.job .progress{white-space:nowrap}.joblist::-webkit-scrollbar{width:13px}.joblist::-webkit-scrollbar-thumb{background:#7e9c90;border-radius:10px;border:3px solid #f4f5ed}.joblist::-webkit-scrollbar-track{background:#f4f5ed}.stock .num{font-size:12px}@media(max-width:580px){.mapgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.site .between{flex-wrap:wrap}.mapgrid button{padding:7px}.site button{font-size:12px}.site{padding:10px}}
@@ -252,14 +252,14 @@ dialog ul{margin:8px 0 16px;padding-left:20px;color:#4d5d57}dialog li{margin:5px
 .filterline{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}.filterline input{flex:1 1 145px;width:0;min-width:120px}.filterline select,#meOre,#meQty{background:var(--paper);border:1px solid var(--line);border-radius:7px;color:var(--ink);padding:7px;font:inherit}#meQty{width:96px}.meState{background:#17463f;color:#fffdf5;border-radius:10px;padding:14px;margin:14px 0}.meStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));font-size:13px;color:#d7f0e4;gap:4px;margin-top:12px}.meState button{color:white;border-color:#87a397;background:#28544c}summary{cursor:pointer}#meList .mat{font-size:13px;overflow-wrap:anywhere}
 
 </style><body>
-<header><div class="bound between"><div class="logo"><span id="mark"></span><h1>炉谷工坊</h1><span class="tag">v0.2.5 · 开发中</span></div><div class="row"><small id="saved" class="res-hide"></small><select aria-label="模拟速度" id="speed"><option value="1">原速 ×1</option><option value="10">工厂 ×10</option><option value="60">工厂 ×60</option><option value="600">工厂 ×600</option></select><button data-book="" title="右键物品可直达词条">工坊百科</button><button data-a="audio">♫ 声音</button><button data-a="changelog">更新日志</button><button data-a="help">玩法说明</button><button data-a="files">存档</button></div></div></header>
+<header><div class="bound between"><div class="logo"><span id="mark"></span><h1>炉谷工坊</h1><span class="tag">v0.2.6 · 开发中</span></div><div class="row"><small id="saved" class="res-hide"></small><select aria-label="模拟速度" id="speed"><option value="1">原速 ×1</option><option value="10">工厂 ×10</option><option value="60">工厂 ×60</option><option value="600">工厂 ×600</option></select><button data-book="" title="右键物品可直达词条">工坊百科</button><button data-a="audio">♫ 声音</button><button data-a="changelog">更新日志</button><button data-a="help">玩法说明</button><button data-a="files">存档</button></div></div></header>
 <div class="pan"><canvas id="valley" role="img" aria-label="山谷工厂，随建设进度扩张，昼夜交替"></canvas><div class="clock" title="山谷时间 · 现实 20 分钟一昼夜，不受工厂倍率影响"><span id="valleyPeriod"></span><time id="valleyTime" aria-label="山谷时间"></time></div></div>
 <div class="status"><div class="bound row">
  <div id="location"><span>当前地点 · <b id="place"></b></span><small id="activity"></small><button data-a="stop" hidden>停止采集</button><button data-a="home" hidden>回到基地</button><button data-a="pearl" data-v="基地" hidden>瞬回基地 · 珍珠 −1</button></div>
  <div id="meters"></div>
 </div></div>
 <div class="bound board"><aside class="left"><div class="panel" id="routebox"></div><div class="panel legend"><div class="head between"><h3>工坊日志</h3><button data-a="log">全部 ›</button></div><div id="logs" class="log"></div></div></aside><main class="panel"><div class="tabs" id="tabs"></div><div class="main" id="center"></div></main><aside><div class="panel"><div class="head between"><h2>生产队列 <small id="jobsN"></small></h2><button data-a="power">锅炉房 ›</button></div><div id="jobs"><div id="pause"></div><div class="joblist" id="queue"></div></div></div><div class="panel"><div class="head between"><h2>随身与仓储</h2><div id="stockTabs" class="row"></div></div><div id="stock"></div></div></aside></div>
-<div class="bound between footer"><span>炉谷工坊　/　强导压远征　　v0.2.5 开发中　　独立玩法原型 · 配方选摘自本机 GTNH 2.9.3</span><span class="row"><button data-a="changelog">更新日志</button><button data-a="data">配方依据与简化项 ↗</button></span></div><dialog id="modal"></dialog>
+<div class="bound between footer"><span>炉谷工坊　/　强导压远征　　v0.2.6 开发中　　独立玩法原型 · 配方选摘自本机 GTNH 2.9.3</span><span class="row"><button data-a="changelog">更新日志</button><button data-a="data">配方依据与简化项 ↗</button></span></div><dialog id="modal"></dialog>
 <dialog id="wiki" aria-label="工坊百科">
  <div class="whead between"><div class="row"><h2>工坊百科</h2><small>右键物品，直接查阅对应词条</small></div><div class="row"><button data-w="search">目录</button><button data-w="back">‹ 返回</button><button data-w="close">关闭 ×</button></div></div>
  <div id="wside"><input id="wquery" type="search" placeholder="查物品、地点、生物" aria-label="搜索百科"><div class="row"><select id="wgroup" aria-label="筛选分类"></select><small id="wcount"></small></div><div id="wlist"></div></div>
@@ -535,7 +535,7 @@ function change(r,k,commit){
  if(!commit||!ok){S.inv=inv;S.chest=chest;S.tanks=oldTanks;S.me.fluid=oldFluid;return !!ok}
  for(let n of r.req)if(tools[n])wear(n,k);if(r.fire)S.heat+=(c.煤炭||0)*8-k;
  if(c['ME 接口']||c.分子装配器){mePortEnsure(S.me);mePortAutoInstall(S.me)}
- if(r.time){S.jobs.push({id:r.id,left:k,start:k,p:0,uid:++S.seq});assign();record('投料 · '+r.out+' ×'+k*r.qty)}else{credit(r,k);if(jigs.has(r.out))assign();record((r.label||'制作')+' · '+r.out+' +'+k*r.qty)}return true}
+ if(r.time){S.jobs.push({id:r.id,left:k,start:k,p:0,uid:++S.seq});assign();record('投料 · '+r.out+' ×'+k*r.qty)}else{credit(r,k);if(jigs.has(r.out)||S.jobs.some(j=>by[j.id].req.includes(r.out)))assign();record((r.label||'制作')+' · '+r.out+' +'+k*r.qty)}return true}
 function cancel(uid){if(!here())return false;let i=S.jobs.findIndex(j=>j.uid===uid);if(i<0||S.jobs[i].station)return false;let j=S.jobs[i],r=by[j.id],inv=S.inv,chest=S.chest;S.inv={...inv};S.chest={...chest};for(let [n,v] of Object.entries(r.cost))if(!receive(n,v*j.left)){S.inv=inv;S.chest=chest;return false}S.jobs.splice(i,1);assign();if(r.fire)S.heat+=j.left;record('撤单 · 退回未完成的原料');return true}
 // 手动装液始终为一桶，不随所持容器数量或规格放大。
 function genMax(k){
@@ -965,20 +965,60 @@ function costs(r,k,heat=S.heat){let c={};for(let [n,m] of Object.entries(r.cost)
 function can(r,k){return change(r,k,false)}
 function maxRuns(r){let lo=0,hi=4096;while(lo<hi){let m=Math.ceil((lo+hi)/2);if(can(r,m))lo=m;else hi=m-1}return lo}
 function act(id,k){return !!by[id]&&change(by[id],k,true)}
-// 每台设备有独立进度；先到先得，工单可同时占用多个空闲槽。
-function assign(){
- const used={},inUse={};
- for(const j of S.jobs){
-  const r=by[j.id],m=r.req[0],taken=used[m]??=new Set();j.slots??=[];j.assigned=[];
-  // 编号越小的电炉升级越早。手动优先使用满足条件的最低档，自动只占绑定的那一台。
-  const cap=m==='电力高炉'?have(furnaceSteps[furnaceSteps.findLastIndex(n=>r.req.includes(n))]):have(m);
-  let limit=j.left;
-  for(const n in r.reuse)limit=Math.min(limit,Math.floor((have(n)-(inUse[n]||0))/r.reuse[n]));
-  for(let i=j.station||cap;i>0&&j.assigned.length<limit;i--){
-   if(i<=cap&&!taken.has(i)){taken.add(i);j.assigned.push(i)}if(j.station)break
+// 编号小的高炉先改装；普通工单从满足等级的最低档开始用。
+function machineCap(r){return r.req[0]==='电力高炉'?have(furnaceSteps[furnaceSteps.findLastIndex(n=>r.req.includes(n))]):have(r.req[0])}
+// 只算排班，不修改存档。相同配方共用一个轮次，拆单不能多抢工位。
+function stationPlan(queue){
+ const plan=new Map(),lines=new Map(),pools=new Map(),inUse={};
+ for(const j of queue){
+  plan.set(j,[]);
+  const r=by[j.id],m=r.req[0];
+  if(!pools.has(m))pools.set(m,{taken:new Map(),next:new Map(),pins:new Map()});
+  const pool=pools.get(m);
+  if(!lines.has(j.id))lines.set(j.id,{r,pool,cap:machineCap(r),turn:0,list:[],pos:0});
+  const line=lines.get(j.id);line.turn=Math.max(line.turn,j.turn||0);line.list.push(j);
+  if(j.station)pool.pins.set(j.station,(pool.pins.get(j.station)||0)+1)
+ }
+ function free(pool,cap){
+  let i=pool.next.get(cap)??cap;
+  while(i>0&&pool.taken.has(i))i--;
+  pool.next.set(cap,i);return i
+ }
+ function giveOne(line){
+  const {list,r,pool,cap}=line;
+  for(const n in r.reuse)if((inUse[n]||0)+r.reuse[n]>have(n))return false;
+  while(line.pos<list.length){
+   const j=list[line.pos],ids=plan.get(j),i=j.station||free(pool,cap);
+   if(!i||i>cap){line.pos++;continue}
+   const other=pool.taken.get(i);
+   if(other){
+    // 接口只能用指定机号，允许手动工单平移到另一台合格的空机。
+    const spare=!other.station&&free(pool,lines.get(other.id).cap);
+    if(!spare){line.pos++;continue}
+    const old=plan.get(other);old[old.indexOf(i)]=spare;pool.taken.set(spare,other)
+   }
+   ids.push(i);pool.taken.set(i,j);
+   if(j.station||ids.length===j.left)line.pos++;
+   for(const n in r.reuse)inUse[n]=(inUse[n]||0)+r.reuse[n];
+   return true
   }
-  j.active=j.assigned.length;while(j.slots.length<j.active)j.slots.push(0)
-  for(const n in r.reuse)inUse[n]=(inUse[n]||0)+j.active*r.reuse[n];
+  return false
+ }
+ // 先排绑定工位中冲突少的，再按投料顺序分给手动单。每轮每条线至多再拿一台。
+ const waiting=[...lines.values()].sort((a,b)=>a.turn-b.turn);
+ for(const {pool,list} of waiting)if(list.length>1){
+  const priority=j=>j.station?pool.pins.get(j.station):Infinity;
+  list.sort((a,b)=>priority(a)-priority(b))
+ }
+ let moved;do{moved=false;for(const line of waiting)if(giveOne(line))moved=true}while(moved);
+ return plan
+}
+function assign(){
+ if(!S.jobs.length)return;
+ for(const [j,ids] of stationPlan(S.jobs)){
+  j.assigned=ids;j.active=ids.length;j.slots??=[];
+  // 让出的批次保留在尾部；只推进前 active 份，出料移除一份后自然续接。
+  while(j.slots.length<j.active)j.slots.push(0)
  }
 }
 // 被动设施和时钟按现实秒推进，工厂倍速仅用于工单与供能。
@@ -1013,14 +1053,16 @@ function advance(seconds,realSeconds=seconds){
 }
 function processJobs(seconds){
  let progress=false;
+ let turn=S.jobs.reduce((max,j)=>Math.max(max,j.turn||0),0);
+ assign();
  const b=boiler(),eff=have('循环冷却塔')?.5:.425,buffer=gridBuffer(),base=industryPower(),steam=industrySteam();
  const power=Object.fromEntries(Object.entries(grids).map(([t,v])=>[t,v*20*have(turbine(t))]));
 while(seconds>1e-7&&(S.jobs.length||(S.reserve>0||steam)&&S.steam<b.cap||(base||S.steam>0)&&S.eu<buffer)){
- assign();let dt=Math.min(.5,seconds);for(let j of S.jobs)for(let p of j.slots.slice(0,j.active))if(p<by[j.id].time-1e-7)dt=Math.min(dt,by[j.id].time-p);seconds-=dt;
+ let dt=Math.min(.5,seconds);for(let j of S.jobs)for(let p of j.slots.slice(0,j.active))if(p<by[j.id].time-1e-7)dt=Math.min(dt,by[j.id].time-p);seconds-=dt;
  const passive=Math.min(Math.max(0,buffer-S.eu),base*dt);S.eu+=passive;S.total+=passive;
  const vapor=Math.min(Math.max(0,b.cap-S.steam),steam*dt);S.steam+=vapor;
  let prod=Math.max(0,Math.min(S.reserve,b.rate*dt,b.cap-S.steam));S.steam+=prod;S.reserve-=prod;
- let current=Object.fromEntries(Object.keys(grids).map(k=>[k,0])), moved=false;for(let j of S.jobs){let r=by[j.id],count=j.active;j.block=false;if(!count)continue;
+ let current=Object.fromEntries(Object.keys(grids).map(k=>[k,0])), moved=false,finished;for(let j of S.jobs){let r=by[j.id],count=j.active;j.block=false;if(!count)continue;
  let work=j.slots.slice(0,count).reduce((s,p)=>s+Math.max(0,Math.min(dt,r.time-p)),0);
  if(r.rate>0){work=Math.min(work,S.steam/(20*r.rate));S.steam=Math.max(0,S.steam-work*r.rate*20)}
  if(r.rate<0){
@@ -1031,14 +1073,26 @@ while(seconds>1e-7&&(S.jobs.length||(S.reserve>0||steam)&&S.steam<b.cap||(base||
   const spent=Math.min(need,S.eu);S.eu-=spent;current[t]+=spent;work=spent/draw
  }
  if(work>0)moved=true;let running=j.slots.slice(0,count).filter(p=>p<r.time-1e-7).length;
+ const before=j.left;
  for(let i=count-1;i>=0;i--){if(j.slots[i]<r.time-1e-7)j.slots[i]+=work/running;if(j.slots[i]>=r.time-1e-7){j.slots[i]=r.time;if(!(j.station?mePut(r.out,r.qty):machineOutput(r))){j.block=true;continue}credit(r,1);if(j.ae)meProduced(j.ae,r,r.qty);moved=true;j.slots.splice(i,1);j.left--;if(!j.left)record('出料 · '+r.out+' +'+j.start*r.qty)}}
+ if(before>j.left){
+  finished??=new Map();
+  if(!finished.has(j.id))finished.set(j.id,{count:0,turn:j.turn||0});
+  finished.get(j.id).count+=before-j.left
+ }
+ }
+ // 只有真正出料才轮换。先照顾等得久的配方，同时出料时让少分到机器的优先。
+ if(finished){
+  for(const line of [...finished.values()].sort((a,b)=>a.count-b.count||a.turn-b.turn))line.turn=++turn;
+  for(const j of S.jobs)if(finished.has(j.id))j.turn=finished.get(j.id).turn;
+  S.jobs=S.jobs.filter(j=>j.left);assign()
  }
  if(buffer&&S.eu<buffer&&S.steam>0){
   const spare=Object.keys(power).reduce((sum,t)=>sum+Math.max(0,power[t]*dt-current[t]),0);
   const charge=Math.min(buffer-S.eu,S.steam*eff,spare);S.steam=Math.max(0,S.steam-charge/eff);S.total+=charge;S.eu+=charge;if(charge>0)moved=true
  }
- if(moved||prod||passive||vapor)progress=true;S.jobs=S.jobs.filter(j=>j.left);if(!moved&&!prod&&!passive&&!vapor)break;
- }assign();return progress}
+ if(moved||prod||passive||vapor)progress=true;if(!moved&&!prod&&!passive&&!vapor)break;
+ }return progress}
 // 从目标向下展开，合并共享零件，扣除已预留和在制库存。只给建议，不执行。
 function plan(r,k){let need={},order=[],visited=new Set(),route={},tools=new Set(),heat=S.heat;
  function visit(a){if(visited.has(a.out))return;visited.add(a.out);route[a.out]=a;for(let n of [...a.req.filter(n=>!have(n)),...Object.keys(a.reuse||{}),...Object.keys(a.cost),...(a.fire?['煤炭']:[])])visit(best(n));order.unshift(a.out)}visit(r);need[r.out]=k*r.qty;let steps=[],waiting=[];
@@ -2339,7 +2393,22 @@ function meDispatch(t,s,busy,limit){
  for(const x of r.req)if(tools[x])wear(x,k,!here());
  s.left-=k;busy.add(machine+'#'+slot);S.eu-=meFee();S.me.issued++;return ''
 }
-function meMachineReady(r,i){const n=r.req[0];return !S.jobs.some(j=>j.left&&by[j.id].req[0]===n&&(j.station===i||j.assigned?.includes(i)))&&(n!=='电力高炉'||i<=have(furnaceSteps[furnaceSteps.findLastIndex(x=>r.req.includes(x))]))}
+function meMachineReady(r,i){
+ if(i>machineCap(r))return false;
+ const jobs=S.jobs.filter(j=>j.left&&by[j.id].req[0]===r.req[0]);
+ if(!jobs.some(j=>j.station===i||j.assigned?.includes(i)))return true;
+ // 不重复占用同一配方的接口。不空扣材料、派单电力或协处理器，先试排一次。
+ if(jobs.some(j=>j.station===i&&j.id===r.id))return false;
+ const probe={id:r.id,left:1,station:i},plan=stationPlan([...jobs,probe]);
+ if(!plan.get(probe).length)return false;
+ const kept=new Set(),running=new Set();let gain=1;
+ for(const j of jobs){
+  const count=plan.get(j).length;
+  if(j.id===r.id)gain+=count-j.active;
+  else{if(j.active)running.add(j.id);if(count)kept.add(j.id)}
+ }
+ return gain>0&&[...running].every(id=>kept.has(id))
+}
 function meBuses(){
  const m=S.me;let used=false;
  if(m.pump&&have('ME 流体接口')){const v=Math.min(S.gen.无限水||0,meCap(true)-meWater());if(v>0){m.fluid.水桶=(m.fluid.水桶||0)+v;S.gen.无限水-=v;used=true}}
@@ -7575,8 +7644,12 @@ document.addEventListener('click',e=>{audioStart();let a=e.target.closest('butto
 document.addEventListener('visibilitychange',()=>{if(ac){if(document.hidden)ac.suspend().catch(()=>{});else audioStart()}});setInterval(musicLoop,85);
 
 let tab=0,goal=-1,sel='原木_0',count=1,cat=0,query='',stockTab=0,trail=[],lastTime=performance.now(),toastTimer,openDlg='',lastRoute='',step=null;
-const VERSION='0.2.5';
-const UPDATES=[{v:VERSION,date:'2026-12-28',title:'连续生产与抽屉扩容',items:[
+const VERSION='0.2.6';
+const UPDATES=[{v:VERSION,date:'2026-12-28',title:'机器自动分工',items:[
+ '同类机器按配方分配。两台熔炉烧铁时投入铜矿，立刻改成一台烧铁、一台烧铜，不等本炉结束。',
+ '让出的批次保留进度，空出工位自动续做。机器不够时按出料轮换，同配方拆单不会多占份额。',
+ '生产队列显示已保留的进度。旧工单直接接续，ME 接口、工装数量和高炉等级限制不变。']},
+{v:'0.2.5',date:'2026-12-28',title:'连续生产与抽屉扩容',items:[
  '「我的工厂」可增建被动设施。同类合计速率和自带容量，外接仓位单独计算。300 台刷石机每 0.02 秒产 2 个圆石。',
  '新增七档储物抽屉升级，在「扩容」中独立管理每个抽屉的五个槽位。最高单抽屉 2,621,440 件，拆卸返还升级。',
  '新增晶洞、雪山和暮色森林矿点。升级倍率、槽数和配料参考 GTNH 2.9.3，矿点和板杆加工按本作简化。旧抽屉保留库存，默认空槽。']},
@@ -8399,9 +8472,20 @@ function fieldEvent(a,v){
  if(a==='region'){region=v;center();if(v!==S.place)$('center').querySelector('.mapgrid + .site')?.scrollIntoView({block:'nearest'});return true}if(a==='unpin'){pin='';center();return true}if(a==='map'){$('atlas').scrollIntoView({block:'center'});return true}
  if(['travel','bare','gather'].includes(a)){if(a==='travel'?travel(v):gather(+v,a==='bare')){region='';tab=1;persist();render();timer();if(a==='travel')$('tabs').scrollIntoView({block:'nearest'})}else flash('请检查地点、工具和背包余量');return true}return false}
 function jobs(){assign();let q=$('queue'),low=lack(),stuck=S.jobs.some(j=>j.block);set('jobsN',S.jobs.length?String(S.jobs.length):'');set('pause',stuck?'<div class="notice note">出料空间不足。请回基地腾出空间或制作木箱。</div>':low?`<div class="notice note">缺少蒸汽，工单暂停。${button('power','锅炉房 ›','mini')}</div>`:'');
- if(!S.jobs.length){set('queue',`<div class="empty">${icon('熔炉',36)}<span>暂无工单<br><small>每台设备同时处理一批。</small></span></div>`);return}
+ if(!S.jobs.length){set('queue',`<div class="empty">${icon('熔炉',36)}<span>暂无工单<br><small>同类机器按配方自动分配，插单保留进度。</small></span></div>`);return}
  let ids=new Set(S.jobs.map(j=>'job'+j.uid));for(let el of [...q.children])if(!ids.has(el.id))el.remove();
- for(let j of S.jobs){let r=by[j.id],el=$('job'+j.uid);if(!el){el=document.createElement('div');el.id='job'+j.uid;el.className='job';el.dataset.wiki=r.out;el.innerHTML=`<div class="between"><b></b>${button('cancel','撤单','muted',j.uid)}</div><div class="bar"><i></i></div><div class="between"><small>${r.req[0]}</small><small class="progress"></small></div>`;q.append(el)}let percent=Math.floor(100*(j.start-j.left+j.slots.reduce((a,p)=>a+p/r.time,0))/j.start);if(r.reuse)el.querySelector('small').textContent=Object.keys(r.reuse).map(n=>n+(j.active?' ×'+j.active*r.reuse[n]+' 占用':' 待用')).join('、');el.querySelector('b').textContent=r.out+' ×'+j.left*r.qty;el.querySelector('button').disabled=!here()||!!j.station;el.querySelector('i').style.width=percent+'%';el.querySelector('.progress').textContent=(!j.active?'排队':j.block?'待入库':r.rate&&low?'缺汽':j.active+' / '+have(r.req[0])+' 台')+' · '+percent+'%'}
+ for(let j of S.jobs){
+  const r=by[j.id];let el=$('job'+j.uid);
+  if(!el){el=document.createElement('div');el.id='job'+j.uid;el.className='job';el.dataset.wiki=r.out;el.innerHTML=`<div class="between"><b></b>${button('cancel','撤单','muted',j.uid)}</div><div class="bar"><i></i></div><div class="between"><small></small><small class="progress"></small></div><small class="held" hidden></small>`;q.append(el)}
+  const percent=Math.floor(100*(j.start-j.left+j.slots.reduce((a,p)=>a+p/r.time,0))/j.start);
+  el.querySelector('small').textContent=r.reuse?Object.keys(r.reuse).map(n=>n+(j.active?' ×'+j.active*r.reuse[n]+' 占用':' 待用')).join('、'):r.req[0];
+  el.querySelector('b').textContent=r.out+' ×'+j.left*r.qty;el.querySelector('button').disabled=!here()||!!j.station;
+  el.querySelector('i').style.width=percent+'%';
+  el.querySelector('.progress').textContent=(!j.active?'等待轮换':j.block?'待入库':r.rate&&low?'缺汽':j.active+' / '+have(r.req[0])+' 台')+' · '+percent+'%';
+  const saved=j.slots.slice(j.active).filter(p=>p>0),hint=el.querySelector('.held');
+  hint.hidden=!saved.length;
+  if(saved.length)hint.textContent=`已保留 ${saved.length} 批进度 · 首批 ${Math.floor(100*saved[0]/r.time)}%`
+ }
 }
 function readSave(text,local=false){let t=JSON.parse(text),prev=S,num=x=>Number.isFinite(x)&&x>=0&&x<1e12,whole=x=>num(x)&&Number.isInteger(x),ok=v=>{if(!v)throw Error('存档不兼容')};ok(t&&t.inv&&t.made);
  meRename(t);
@@ -8411,7 +8495,7 @@ function readSave(text,local=false){let t=JSON.parse(text),prev=S,num=x=>Number.
  }
  ok(Object.entries(t.inv).every(([n,v])=>items.includes(n)&&whole(v))&&Object.entries(t.made).every(([n,v])=>Object.values(by).some(r=>n===r.out||n===r.label+r.out)&&whole(v))&&[1,10,60,600].includes(t.speed)&&[t.seq,t.reserve,t.heat,t.steam,t.total,t.eu].every(num)&&Array.isArray(t.jobs)&&Number.isFinite(t.stamp));
  ok(t.structureRev===1&&(t.inv.高压炉改装||0)<=(t.inv.坎塔尔线圈组||0)&&(t.inv.坎塔尔线圈组||0)<=(t.inv.电力高炉||0));
- for(let j of t.jobs){let r=by[j.id];ok(r?.time&&whole(j.uid)&&whole(j.left)&&j.left>0&&whole(j.start)&&j.start>=j.left&&j.start<=4096&&r.req.every(n=>t.inv[n]));j.slots??=j.p?[j.p]:[];ok(Array.isArray(j.slots)&&j.slots.length<=Math.min(j.left,t.inv[r.req[0]])&&j.slots.every(v=>num(v)&&v<=r.time))}
+ for(let j of t.jobs){let r=by[j.id];ok(r?.time&&whole(j.uid)&&whole(j.left)&&j.left>0&&whole(j.start)&&j.start>=j.left&&j.start<=4096&&r.req.every(n=>t.inv[n]));j.slots??=j.p?[j.p]:[];ok(Array.isArray(j.slots)&&j.slots.length<=Math.min(j.left,t.inv[r.req[0]])&&j.slots.every(v=>num(v)&&v<=r.time));ok(j.turn===undefined||whole(j.turn))}
   try{S=t;meRead(t,ok,whole);ok(furnaceSteps.every((n,i)=>!i||have(n)<=have(furnaceSteps[i-1])));const legacy=t.tanks==null;readStorage(t,whole,ok);t.log=local&&Array.isArray(t.log)?t.log.filter(x=>typeof x==='string'?!/[<>]/.test(x):typeof x?.t==='string'&&!/[<>]/.test(x.t)&&whole(x.n)&&x.n>0).slice(0,35):[];if(!t.version){Object.assign(t,{version:3,chest:{},wear:{},action:null,place:'基地',last:'',gen:{},genT:{},day:0});let extra=capacity().load-2304;if(extra>0){t.inv.木箱=Math.ceil(extra/1728);for(let n of items)if(!installed(n)&&!tools[n])carry(n,Math.ceil(Math.max(0,capacity().load-2304)/unit(n)),true);if(!fits()){t.inv.木箱++;for(let n of items)carry(n,Math.max(0,capacity().load-2304),true)}}record('已继承旧版工坊与库存')}
   // 旧档中的航天氧气罐原先按普通物品计重，必要时补足仓位并安置超出的罐。
   if(legacy&&have('氧气罐')&&t.version===4){

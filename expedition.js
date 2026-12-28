@@ -65,9 +65,20 @@ function fieldEvent(a,v){
  if(a==='region'){region=v;center();if(v!==S.place)$('center').querySelector('.mapgrid + .site')?.scrollIntoView({block:'nearest'});return true}if(a==='unpin'){pin='';center();return true}if(a==='map'){$('atlas').scrollIntoView({block:'center'});return true}
  if(['travel','bare','gather'].includes(a)){if(a==='travel'?travel(v):gather(+v,a==='bare')){region='';tab=1;persist();render();timer();if(a==='travel')$('tabs').scrollIntoView({block:'nearest'})}else flash('请检查地点、工具和背包余量');return true}return false}
 function jobs(){assign();let q=$('queue'),low=lack(),stuck=S.jobs.some(j=>j.block);set('jobsN',S.jobs.length?String(S.jobs.length):'');set('pause',stuck?'<div class="notice note">出料空间不足。请回基地腾出空间或制作木箱。</div>':low?`<div class="notice note">缺少蒸汽，工单暂停。${button('power','锅炉房 ›','mini')}</div>`:'');
- if(!S.jobs.length){set('queue',`<div class="empty">${icon('熔炉',36)}<span>暂无工单<br><small>每台设备同时处理一批。</small></span></div>`);return}
+ if(!S.jobs.length){set('queue',`<div class="empty">${icon('熔炉',36)}<span>暂无工单<br><small>同类机器按配方自动分配，插单保留进度。</small></span></div>`);return}
  let ids=new Set(S.jobs.map(j=>'job'+j.uid));for(let el of [...q.children])if(!ids.has(el.id))el.remove();
- for(let j of S.jobs){let r=by[j.id],el=$('job'+j.uid);if(!el){el=document.createElement('div');el.id='job'+j.uid;el.className='job';el.dataset.wiki=r.out;el.innerHTML=`<div class="between"><b></b>${button('cancel','撤单','muted',j.uid)}</div><div class="bar"><i></i></div><div class="between"><small>${r.req[0]}</small><small class="progress"></small></div>`;q.append(el)}let percent=Math.floor(100*(j.start-j.left+j.slots.reduce((a,p)=>a+p/r.time,0))/j.start);if(r.reuse)el.querySelector('small').textContent=Object.keys(r.reuse).map(n=>n+(j.active?' ×'+j.active*r.reuse[n]+' 占用':' 待用')).join('、');el.querySelector('b').textContent=r.out+' ×'+j.left*r.qty;el.querySelector('button').disabled=!here()||!!j.station;el.querySelector('i').style.width=percent+'%';el.querySelector('.progress').textContent=(!j.active?'排队':j.block?'待入库':r.rate&&low?'缺汽':j.active+' / '+have(r.req[0])+' 台')+' · '+percent+'%'}
+ for(let j of S.jobs){
+  const r=by[j.id];let el=$('job'+j.uid);
+  if(!el){el=document.createElement('div');el.id='job'+j.uid;el.className='job';el.dataset.wiki=r.out;el.innerHTML=`<div class="between"><b></b>${button('cancel','撤单','muted',j.uid)}</div><div class="bar"><i></i></div><div class="between"><small></small><small class="progress"></small></div><small class="held" hidden></small>`;q.append(el)}
+  const percent=Math.floor(100*(j.start-j.left+j.slots.reduce((a,p)=>a+p/r.time,0))/j.start);
+  el.querySelector('small').textContent=r.reuse?Object.keys(r.reuse).map(n=>n+(j.active?' ×'+j.active*r.reuse[n]+' 占用':' 待用')).join('、'):r.req[0];
+  el.querySelector('b').textContent=r.out+' ×'+j.left*r.qty;el.querySelector('button').disabled=!here()||!!j.station;
+  el.querySelector('i').style.width=percent+'%';
+  el.querySelector('.progress').textContent=(!j.active?'等待轮换':j.block?'待入库':r.rate&&low?'缺汽':j.active+' / '+have(r.req[0])+' 台')+' · '+percent+'%';
+  const saved=j.slots.slice(j.active).filter(p=>p>0),hint=el.querySelector('.held');
+  hint.hidden=!saved.length;
+  if(saved.length)hint.textContent=`已保留 ${saved.length} 批进度 · 首批 ${Math.floor(100*saved[0]/r.time)}%`
+ }
 }
 function readSave(text,local=false){let t=JSON.parse(text),prev=S,num=x=>Number.isFinite(x)&&x>=0&&x<1e12,whole=x=>num(x)&&Number.isInteger(x),ok=v=>{if(!v)throw Error('存档不兼容')};ok(t&&t.inv&&t.made);
  meRename(t);
@@ -77,7 +88,7 @@ function readSave(text,local=false){let t=JSON.parse(text),prev=S,num=x=>Number.
  }
  ok(Object.entries(t.inv).every(([n,v])=>items.includes(n)&&whole(v))&&Object.entries(t.made).every(([n,v])=>Object.values(by).some(r=>n===r.out||n===r.label+r.out)&&whole(v))&&[1,10,60,600].includes(t.speed)&&[t.seq,t.reserve,t.heat,t.steam,t.total,t.eu].every(num)&&Array.isArray(t.jobs)&&Number.isFinite(t.stamp));
  ok(t.structureRev===1&&(t.inv.高压炉改装||0)<=(t.inv.坎塔尔线圈组||0)&&(t.inv.坎塔尔线圈组||0)<=(t.inv.电力高炉||0));
- for(let j of t.jobs){let r=by[j.id];ok(r?.time&&whole(j.uid)&&whole(j.left)&&j.left>0&&whole(j.start)&&j.start>=j.left&&j.start<=4096&&r.req.every(n=>t.inv[n]));j.slots??=j.p?[j.p]:[];ok(Array.isArray(j.slots)&&j.slots.length<=Math.min(j.left,t.inv[r.req[0]])&&j.slots.every(v=>num(v)&&v<=r.time))}
+ for(let j of t.jobs){let r=by[j.id];ok(r?.time&&whole(j.uid)&&whole(j.left)&&j.left>0&&whole(j.start)&&j.start>=j.left&&j.start<=4096&&r.req.every(n=>t.inv[n]));j.slots??=j.p?[j.p]:[];ok(Array.isArray(j.slots)&&j.slots.length<=Math.min(j.left,t.inv[r.req[0]])&&j.slots.every(v=>num(v)&&v<=r.time));ok(j.turn===undefined||whole(j.turn))}
   try{S=t;meRead(t,ok,whole);ok(furnaceSteps.every((n,i)=>!i||have(n)<=have(furnaceSteps[i-1])));const legacy=t.tanks==null;readStorage(t,whole,ok);t.log=local&&Array.isArray(t.log)?t.log.filter(x=>typeof x==='string'?!/[<>]/.test(x):typeof x?.t==='string'&&!/[<>]/.test(x.t)&&whole(x.n)&&x.n>0).slice(0,35):[];if(!t.version){Object.assign(t,{version:3,chest:{},wear:{},action:null,place:'基地',last:'',gen:{},genT:{},day:0});let extra=capacity().load-2304;if(extra>0){t.inv.木箱=Math.ceil(extra/1728);for(let n of items)if(!installed(n)&&!tools[n])carry(n,Math.ceil(Math.max(0,capacity().load-2304)/unit(n)),true);if(!fits()){t.inv.木箱++;for(let n of items)carry(n,Math.max(0,capacity().load-2304),true)}}record('已继承旧版工坊与库存')}
   // 旧档中的航天氧气罐原先按普通物品计重，必要时补足仓位并安置超出的罐。
   if(legacy&&have('氧气罐')&&t.version===4){

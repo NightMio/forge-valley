@@ -119,7 +119,7 @@ function change(r,k,commit){
  if(!commit||!ok){S.inv=inv;S.chest=chest;S.tanks=oldTanks;S.me.fluid=oldFluid;return !!ok}
  for(let n of r.req)if(tools[n])wear(n,k);if(r.fire)S.heat+=(c.煤炭||0)*8-k;
  if(c['ME 接口']||c.分子装配器){mePortEnsure(S.me);mePortAutoInstall(S.me)}
- if(r.time){S.jobs.push({id:r.id,left:k,start:k,p:0,uid:++S.seq});assign();record('投料 · '+r.out+' ×'+k*r.qty)}else{credit(r,k);if(jigs.has(r.out))assign();record((r.label||'制作')+' · '+r.out+' +'+k*r.qty)}return true}
+ if(r.time){S.jobs.push({id:r.id,left:k,start:k,p:0,uid:++S.seq});assign();record('投料 · '+r.out+' ×'+k*r.qty)}else{credit(r,k);if(jigs.has(r.out)||S.jobs.some(j=>by[j.id].req.includes(r.out)))assign();record((r.label||'制作')+' · '+r.out+' +'+k*r.qty)}return true}
 function cancel(uid){if(!here())return false;let i=S.jobs.findIndex(j=>j.uid===uid);if(i<0||S.jobs[i].station)return false;let j=S.jobs[i],r=by[j.id],inv=S.inv,chest=S.chest;S.inv={...inv};S.chest={...chest};for(let [n,v] of Object.entries(r.cost))if(!receive(n,v*j.left)){S.inv=inv;S.chest=chest;return false}S.jobs.splice(i,1);assign();if(r.fire)S.heat+=j.left;record('撤单 · 退回未完成的原料');return true}
 // 手动装液始终为一桶，不随所持容器数量或规格放大。
 function genMax(k){
